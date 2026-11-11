@@ -1,0 +1,37 @@
+sample_id,assay,value,unit,kit_lot,instrument_id
+C1-NOAA-S00001,glycogen,10.43,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00001,antioxidant_capacity,3.13,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00001,succinate,0.79,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00002,glycogen,14.67,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00002,antioxidant_capacity,2.56,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00002,succinate,0.64,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00003,glycogen,11.35,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00003,antioxidant_capacity,3.17,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00003,succinate,0.85,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00004,glycogen,13.03,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00004,antioxidant_capacity,3.28,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00004,succinate,0.69,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00005,glycogen,15.63,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00005,antioxidant_capacity,3.61,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00005,succinate,0.85,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00006,glycogen,13.08,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00006,antioxidant_capacity,2.62,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00006,succinate,0.68,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00007,glycogen,13.43,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00007,antioxidant_capacity,3.38,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00007,succinate,0.69,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00008,glycogen,10.42,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00008,antioxidant_capacity,2.45,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00008,succinate,0.64,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00009,glycogen,13.27,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00009,antioxidant_capacity,3.52,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00009,succinate,0.74,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00010,glycogen,11.14,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00010,antioxidant_capacity,2.38,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00010,succinate,0.8,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00011,glycogen,12.49,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00011,antioxidant_capacity,3.25,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00011,succinate,0.57,µmol/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00012,glycogen,12.08,mg/g dry tissue,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00012,antioxidant_capacity,4.3,µmol TE/g,KIT-MOCK-01,NOAA-PR02
+C1-NOAA-S00012,succinate,0.69,µmol/g,KIT-MOCK-01,NOAA-PR02

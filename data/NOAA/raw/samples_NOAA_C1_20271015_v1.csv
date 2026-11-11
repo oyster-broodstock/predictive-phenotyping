@@ -1,0 +1,13 @@
+sample_id,source_type,source_id,tissue,collection_date,preservation,storage_location,intended_assays
+C1-NOAA-S00001,unit_pool,C1-ARS-PAC-NET-U001,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00002,unit_pool,C1-ARS-PAC-NET-U002,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00003,unit_pool,C1-ARS-PAC-NET-U003,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00004,unit_pool,C1-ARS-PAC-NET-U004,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00005,unit_pool,C1-ARS-PAC-NET-U005,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00006,unit_pool,C1-ARS-PAC-NET-U006,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00007,unit_pool,C1-ARS-PAC-NET-U007,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00008,unit_pool,C1-ARS-PAC-NET-U008,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00009,unit_pool,C1-ARS-PAC-NET-U009,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00010,unit_pool,C1-ARS-PAC-NET-U010,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00011,unit_pool,C1-ARS-PAC-NET-U011,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
+C1-NOAA-S00012,unit_pool,C1-ARS-PAC-NET-U012,whole,2027-10-22,snap_frozen_-80,NA,qpcr_expr
