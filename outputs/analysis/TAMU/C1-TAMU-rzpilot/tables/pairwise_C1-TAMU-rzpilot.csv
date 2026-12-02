@@ -1,2 +1,4 @@
 metric,factor,level_a,level_b,mean_diff,p_holm
+metabolism,treatment,LOWSAL,CTRL,-0.00117112359222222,0.693601852167073
 metabolism,priming_treatment,LOWSAL,CTRL,-0.00117112359222222,0.693601852167073
+metabolism,group,treatment LOWSAL · priming_treatment LOWSAL,treatment CTRL · priming_treatment CTRL,-0.00117112359222222,0.693601852167073

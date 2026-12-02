@@ -1,2 +1,4 @@
 metric,factor,level_a,level_b,mean_diff,p_holm
+metabolism,treatment,IMM-PIC-VIB,CTRL,0.001401589375,0.674944673038741
 metabolism,priming_treatment,IMM-PIC-VIB,CTRL,0.001401589375,0.674944673038741
+metabolism,group,treatment IMM-PIC-VIB · priming_treatment IMM-PIC-VIB,treatment CTRL · priming_treatment CTRL,0.001401589375,0.674944673038741

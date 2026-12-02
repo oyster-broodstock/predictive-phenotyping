@@ -10,7 +10,12 @@ params:
   size_metric: "length"
 ---
 
-This is the shared resazurin pipeline: it turns the raw tables in the repo into processed tables.
+This is the shared resazurin pipeline. For each experiment it:
+
+1. **Builds the standard tables** (`resazurin_runs`, `resazurin_reads`, `measurements`) from what was uploaded to the experiment's `raw/` folder: the plate-reader exports, the plate metadata sheet(s) and the size sheet(s) (`code/resazurin/build.Rmd`).
+2. **Normalizes** every curve, calculates AUC and curve features.
+
+Everything it writes goes to the experiment's `processed/` folder and is rebuilt from scratch each time.
 
 **How to run it**
 
@@ -24,7 +29,7 @@ This is the shared resazurin pipeline: it turns the raw tables in the repo into 
 
 **Parameters**
 
-- `experiment`: one experiment ID, or several separated by commas. Empty means every experiment that has `resazurin_reads`.
+- `experiment`: one experiment ID, or several separated by commas. Empty means every experiment with a plate metadata sheet (or `resazurin_reads`).
 - `size_metric`: what size to normalize by (dictionary `resazurin_summary.size_metric`; open question OQ-3).
   - `length` (the default) uses `measurements.shell_length_mm`.
   - `weight` uses `measurements.total_weight_g`.
@@ -80,6 +85,9 @@ source_rmd <- function(path, envir = parent.frame()) {
 }
 source_rmd(file.path(root, "code", "oystercap.Rmd"))
 source_rmd(file.path(root, "code", "resazurin", "normalize.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "plate_reader.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "layout.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "build.Rmd"))
 source_rmd(file.path(root, "code", "resazurin", "features.Rmd"))
 ```
 
@@ -234,7 +242,7 @@ process_experiment <- function(exp_id, inv, size_metric, meas_all) {
   dd <- read_dictionary(root)
   out_dir <- file.path(root, "data", node_dir, exp_id, "processed")
   dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
-  date <- max(inv$file_date[inv$experiment_dir == exp_id & inv$stage == "raw" & inv$table %in% c("resazurin_reads", "resazurin_runs")])
+  date <- max(inv$file_date[inv$experiment_dir == exp_id & inv$table %in% c("resazurin_reads", "resazurin_runs")])
   written <- character()
   for (tbl in list(list("resazurin_summary", summary), list("resazurin_metabolism", metab), list("resazurin_curve_features", cf))) {
     name <- tbl[[1]]; df <- tbl[[2]]
@@ -259,9 +267,11 @@ process_experiment <- function(exp_id, inv, size_metric, meas_all) {
 ```{r run}
 size_metric <- params$size_metric
 if (!size_metric %in% names(SIZE_FIELDS)) stop("size_metric must be one of: ", paste(names(SIZE_FIELDS), collapse = ", "))
-inv <- latest_versions(list_data_files(root))
 exps <- if (nzchar(params$experiment)) trimws(strsplit(params$experiment, ",")[[1]]) else
-  unique(inv$experiment_dir[inv$table == "resazurin_reads"])
+  union(experiments_with_sheets(root), unique(latest_versions(list_data_files(root))$experiment_dir[latest_versions(list_data_files(root))$table == "resazurin_reads"]))
+cat("Building standard tables from the uploaded sheets\n")
+for (e in intersect(exps, experiments_with_sheets(root))) build_experiment(e, root)
+inv <- latest_versions(list_data_files(root))
 meas_all <- read_latest(inv, "measurements")
 cat(sprintf("%s, size_metric = %s\n", PIPELINE_VERSION, size_metric))
 summaries <- list()

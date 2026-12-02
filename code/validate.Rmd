@@ -52,6 +52,9 @@ source_rmd <- function(path, envir = parent.frame()) {
   invisible(path)
 }
 source_rmd(file.path(root, "code", "oystercap.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "plate_reader.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "layout.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "build.Rmd"))
 ```
 
 ```{r options}
@@ -243,15 +246,16 @@ if (!is.null(experiments)) {
 
 # Folder and file layout
 
-Raw files go in one folder per day: `data/<NODE>/<EXPERIMENT_ID>/raw/<YYYYMMDD>/`. Processed files go directly in `data/<NODE>/<EXPERIMENT_ID>/processed/`. Each experiment folder needs a README and must be registered in `metadata/experiments.csv`.
+Each experiment folder has two data folders and no subfolders inside them: `data/<NODE>/<EXPERIMENT_ID>/raw/` for what people upload and `processed/` for what code writes. One experiment = one folder, even when it runs over several days. Each experiment folder needs a README and must be registered in `metadata/experiments.csv`.
 
-Inside a dated raw folder:
+In `raw/` go the files people upload:
 
-- **Standard tables** are CSVs named `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv`. The date in the name must be the folder's date, and the table must be known and allowed in this repo.
-- **Plate-reader exports and layouts** (`.txt`, `.csv`, `.tsv`, `.xlsx`, `.xls`) may sit beside them. They are listed in the report but not checked.
-- Anything else (images, PDFs, zips) and any further subfolder is an error. Put those on Drive and link them from the experiment README.
+- **Plate-reader exports** (`.txt`, `.csv`, `.tsv`, `.xlsx`, `.xls`), named `<YYYYMMDD>_<plate>_T<hours>`, where the date is the day the plate was started.
+- **Plate metadata sheet(s)** (`plate_metadata_<EXPERIMENT_ID>.csv` or `.xlsx`) and **size sheet(s)** (`sizes_<EXPERIMENT_ID>.csv` or `.xlsx`). Their contents are checked in the next section.
+- Other dictionary tables that people fill in directly (e.g. `samples`, `physiology`), named `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv`, where the date is the day the data were collected.
+- Anything else (images, PDFs, zips) and any subfolder is an error. Put those on Drive and link them from the experiment README.
 
-The experiment folder itself may also hold an optional `design_<EXPERIMENT_ID>.csv`, which gives each animal's groups for `code/experiment_report.Rmd`.
+`resazurin_runs`, `resazurin_reads` and `measurements` are built by code into `processed/`, so they are an error in `raw/`.
 
 ```{r layout}
 inv <- list_data_files(root)
@@ -260,28 +264,15 @@ MAX_MB <- 10
 real_yyyymmdd <- function(x) grepl(DATE_DIR_RE, x) & !is.na(as.Date(x, format = "%Y%m%d")) &
   format(as.Date(x, format = "%Y%m%d"), "%Y%m%d") == x
 inv$export <- FALSE
-allowed_readme <- (inv$depth %in% 1:3 & inv$file == "README.md") |
-  (inv$depth == 3 & inv$file == paste0("design_", inv$experiment_dir, ".csv"))   # optional group design for code/experiment_report.Rmd
-for (i in which(inv$depth == 3 & inv$file == paste0("design_", inv$experiment_dir, ".csv"))) {
-  des <- tryCatch(read_csv_text(file.path(root, inv$path[i])), error = function(e) NULL)
-  if (is.null(des) || ncol(des) < 2 || !names(des)[1] %in% c("unit_id", "animal_id", "animal_key", "run_id", "plate_id"))
-    err(inv$path[i], "Design file: the first column must be unit_id, animal_id, animal_key, run_id or plate_id, followed by one column per group")
-  else if (any(duplicated(des[[1]]))) err(inv$path[i], paste0("Design file: ", names(des)[1], " values must be unique"))
-}
+allowed_readme <- inv$depth %in% 1:3 & inv$file == "README.md"
 for (i in which(!allowed_readme)) {
   p <- inv$path[i]; st <- inv$stage[i]; dep <- inv$depth[i]
   if (dep < 4 || !st %in% c("raw", "processed")) {
-    err(p, "File is in the wrong place. Data go in data/<NODE>/<EXPERIMENT_ID>/raw/<YYYYMMDD>/ or .../processed/"); next
-  }
-  if (st == "raw" && dep == 4) {
-    err(p, "Raw files go in a dated folder: raw/<YYYYMMDD>/ (the day the data were collected or exported), not directly in raw/"); next
+    err(p, "File is in the wrong place. Data go in data/<NODE>/<EXPERIMENT_ID>/raw/ or .../processed/"); next
   }
   if (st == "processed" && dep != 4) { err(p, "processed/ has no subfolders. Processed files are written there by code/resazurin/process.Rmd"); next }
-  if (st == "raw" && dep > 5) {
-    err(p, "Dated raw folders have no subfolders. Move the file up into raw/<YYYYMMDD>/"); next
-  }
-  if (st == "raw" && !real_yyyymmdd(inv$date_dir[i])) {
-    err(p, paste0("Folder raw/", inv$date_dir[i], "/ must be named with a real date, YYYYMMDD (e.g. raw/20261125/)")); next
+  if (st == "raw" && dep > 4) {
+    err(p, "raw/ has no subfolders. Put the file directly in raw/ (a different experiment gets its own experiment folder)"); next
   }
   mb <- file.info(file.path(root, p))$size / 1024^2
   if (is.na(inv$table[i])) {
@@ -294,9 +285,9 @@ for (i in which(!allowed_readme)) {
       next
     }
     if (grepl("\\.csv$", inv$file[i])) {
-      err(p, "File name must be {table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv, e.g. resazurin_reads_C1-UW-rzpilot_20271101_v1.csv"); next
+      err(p, "File name must be {table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv, e.g. samples_C1-UW-rzpilot_20271101_v1.csv"); next
     }
-    err(p, if (st == "raw") "Only standard tables and plate-reader exports (.txt, .csv, .tsv, .xlsx, .xls) belong in raw/<YYYYMMDD>/. Put images, PDFs and other files on Drive and link them from the experiment README"
+    err(p, if (st == "raw") "Only standard tables, plate-reader exports and the plate metadata and size sheets (.txt, .csv, .tsv, .xlsx, .xls) belong in raw/. Put images, PDFs and other files on Drive and link them from the experiment README"
            else "Only .csv files belong in processed/"); next
   }
   t <- inv$table[i]
@@ -309,17 +300,24 @@ for (i in which(!allowed_readme)) {
     err(p, paste0("Experiment ID in file name (", inv$file_experiment[i], ") doesn't match its folder (", inv$experiment_dir[i], ")"))
   if (!real_yyyymmdd(inv$file_date[i]))
     err(p, "Date in file name is not a real YYYYMMDD date")
-  if (st == "raw" && inv$file_date[i] != inv$date_dir[i])
-    err(p, paste0("Date in file name (", inv$file_date[i], ") doesn't match its folder raw/", inv$date_dir[i], "/"))
   if (t %in% processed_tables && st != "processed")
-    err(p, "This table is produced by the shared pipeline and belongs in processed/")
+    err(p, if (t %in% c("resazurin_runs", "resazurin_reads", "measurements"))
+      "Don't upload this table: it is built by code from the plate-reader files, the plate metadata sheet and the size sheet. Remove it from raw/"
+      else "This table is produced by the shared pipeline and belongs in processed/")
   if (t %in% raw_tables && st == "processed")
-    err(p, "Raw tables belong in raw/<YYYYMMDD>/, not processed/")
+    err(p, "Raw tables belong in raw/, not processed/")
   if (inv$version[i] > 1) {
     prev <- inv$table == t & inv$experiment_dir == inv$experiment_dir[i] & inv$file_date == inv$file_date[i] &
       inv$version == inv$version[i] - 1
     if (!any(prev, na.rm = TRUE)) warn(p, paste0("This is v", inv$version[i], " but v", inv$version[i] - 1, " is not in the folder"))
   }
+}
+
+# Plate-reader uploads: exports, plate metadata sheets and size sheets in each experiment's raw/
+raw_dirs <- unique(inv[inv$stage %in% "raw" & inv$depth == 4, c("node_dir", "experiment_dir")])
+for (i in seq_len(nrow(raw_dirs))) {
+  probs <- check_experiment(file.path(root, "data", raw_dirs$node_dir[i], raw_dirs$experiment_dir[i], "raw"), raw_dirs$experiment_dir[i], root)
+  for (j in seq_len(nrow(probs))) add(probs$level[j], probs$file[j], probs$message[j], row = probs$row[j])
 }
 
 exp_dirs <- unique(inv[inv$depth >= 3, c("node_dir", "experiment_dir")])
@@ -531,19 +529,20 @@ if (nrow(issues)) knitr::kable(issues, row.names = FALSE)
 ```
 
 
-# Dated raw folders
+# Raw folders
 
-Each dated folder under `raw/`, with how many standard tables and plate-reader exports it holds.
+Each experiment's `raw/` folder, with how many plate-reader exports, plate metadata/size sheets and standard tables it holds.
 
 ```{r raw-folders}
-rf <- inv[inv$stage %in% "raw" & inv$depth == 5, ]
+rf <- inv[inv$stage %in% "raw" & inv$depth == 4, ]
 if (nrow(rf)) {
-  rf$kind <- ifelse(!is.na(rf$table), "tables", ifelse(rf$export, "exports", "other"))
-  folders <- aggregate(cbind(tables = kind == "tables", exports = kind == "exports", other = kind == "other") ~
-                         node_dir + experiment_dir + date_dir, data = rf, FUN = sum)
-  names(folders)[1:3] <- c("node", "experiment", "folder")
-  knitr::kable(folders[order(folders$node, folders$experiment, folders$folder), ], row.names = FALSE)
-} else cat("No dated raw folders yet.\n")
+  sheet <- grepl(METADATA_RE, rf$file, perl = TRUE) | grepl(SIZES_RE, rf$file, perl = TRUE) | grepl(TEMPS_RE, rf$file, perl = TRUE)
+  rf$kind <- ifelse(!is.na(rf$table), "tables", ifelse(sheet, "sheets", ifelse(rf$export, "exports", "other")))
+  folders <- aggregate(cbind(exports = kind == "exports", sheets = kind == "sheets", tables = kind == "tables", other = kind == "other") ~
+                         node_dir + experiment_dir, data = rf, FUN = sum)
+  names(folders)[1:2] <- c("node", "experiment")
+  knitr::kable(folders[order(folders$node, folders$experiment), ], row.names = FALSE)
+} else cat("No raw files yet.\n")
 ```
 
 

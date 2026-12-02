@@ -29,9 +29,9 @@ jobs:
         run: |
           Rscript -e 'e <- new.env(); rmarkdown::render("code/resazurin/tests/test_plate_reader.Rmd", output_dir = "outputs/html", envir = e); quit(status = as.integer(e$fails > 0))'
 
-      - name: Dated raw folder tests
+      - name: Upload tests (three-file upload in raw/)
         run: |
-          Rscript -e 'e <- new.env(); rmarkdown::render("code/resazurin/tests/test_dated_folders.Rmd", output_dir = "outputs/html", envir = e); quit(status = as.integer(e$fails > 0))'
+          Rscript -e 'e <- new.env(); rmarkdown::render("code/resazurin/tests/test_upload.Rmd", output_dir = "outputs/html", envir = e); quit(status = as.integer(e$fails > 0))'
 
       - name: Run validator
         env:

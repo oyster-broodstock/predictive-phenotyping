@@ -385,14 +385,21 @@ parse_time_hr <- function(path) {
   vapply(hit, function(h) if (length(h) == 2) as.numeric(h[2]) else NA_real_, 0)
 }
 
-# Plate label from the FILENAME: "20260624_round1_T3.txt" -> "round1"; "plate-C-T0.25.txt" -> "c"; "DemoPlate1T0.xlsx" -> "demoplate1"
+# Plate label from the FILENAME. The date in front and the T<hours> at the end are dropped; if a part of
+# what is left starts with "plate", the label is what follows it ("20250610_21C_plate1_T0.txt" -> "1",
+# "plate-C-T0.25.txt" -> "c"); otherwise it is the whole remainder ("20260624_round1_T3.txt" -> "round1",
+# "DemoPlate1T0.xlsx" -> "demoplate1"). Plate names in the metadata sheet are matched the same way.
 parse_plate_label <- function(path) {
   vapply(path, function(p) {
     base <- sub("\\.[^.]+$", "", basename(p))
-    dated <- regmatches(base, regexec("(?i)^[0-9]{8}[_-](.+?)[_-]T[0-9]+(?:\\.[0-9]+)*$", base, perl = TRUE))[[1]]
-    id <- if (length(dated) == 2) dated[2] else if (!is.na(parse_time_hr(p)))
-      sub("(?i)(?:[_-]|(?<=[0-9]))T[0-9]+(?:\\.[0-9]+)*$", "", base, perl = TRUE) else base
-    id <- sub("^plate[_-]", "", tolower(trimws(id)))
+    id <- sub("^[0-9]{8}[_-]", "", base)
+    if (!is.na(parse_time_hr(p))) id <- sub("(?i)(?:[_-]|(?<=[0-9]))T[0-9]+(?:\\.[0-9]+)*$", "", id, perl = TRUE)
+    parts <- strsplit(tolower(trimws(id)), "[_-]")[[1]]
+    k <- which(grepl("^plate", parts))
+    id <- if (length(k)) {
+      rest <- sub("^plate", "", parts[k[1]])
+      if (nzchar(rest)) rest else if (k[1] < length(parts)) parts[k[1] + 1] else "plate"
+    } else paste(parts, collapse = "_")
     if (!nzchar(id)) "unknown" else id
   }, "", USE.NAMES = FALSE)
 }
@@ -414,7 +421,7 @@ normalize_well_id <- function(x) {
 
 # Finding export files in a folder
 
-`list_export_files()` lists the plate-reader exports in a folder: `.txt`, `.csv`, `.tsv`, `.xls` and `.xlsx` files, leaving out the standard Oyster CAP tables (`resazurin_reads_...csv` and the like), layout files and Office lock files (`~$...`). With `recursive = TRUE` it also looks inside the dated subfolders of `raw/`.
+`list_export_files()` lists the plate-reader exports in a folder: `.txt`, `.csv`, `.tsv`, `.xls` and `.xlsx` files, leaving out the standard Oyster CAP tables (`resazurin_reads_...csv` and the like), layout files, the plate metadata and size sheets, and Office lock files (`~$...`). With `recursive = TRUE` it also looks inside subfolders.
 
 ```{r list-exports}
 EXPORT_EXT_RE <- "(?i)\\.(txt|csv|tsv|xlsx|xls)$"
@@ -425,7 +432,7 @@ list_export_files <- function(dir, pattern = EXPORT_EXT_RE, recursive = FALSE) {
   f <- f[!dir.exists(f)]
   b <- basename(f)
   f[grepl(pattern, b, perl = TRUE) & !grepl(STANDARD_TABLE_RE, b) &
-    !grepl("(?i)layout|imagej|plate_?map|design", b, perl = TRUE) & !startsWith(b, "~$")]
+    !grepl("(?i)layout|imagej|plate_?map|plate_?metadata|^sizes?([_. -]|\\.)|^temperatures?([_. -]|\\.)|design", b, perl = TRUE) & !startsWith(b, "~$")]
 }
 ```
 

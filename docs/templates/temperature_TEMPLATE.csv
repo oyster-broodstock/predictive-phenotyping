@@ -1,0 +1,10 @@
+experiment_id,date,plate,timepoint_h,well,temperature_c,read_time,instrument_id,operator_id,notes
+C1-UW-heatpriming,20271021,plate1,0,A2,20.1,09:02,,UW-OP04,
+C1-UW-heatpriming,20271021,plate1,0,C5,20.0,09:02,,UW-OP04,
+C1-UW-heatpriming,20271021,plate1,0,D8,19.9,09:03,,UW-OP04,
+C1-UW-heatpriming,20271021,plate1,1,A2,20.3,10:01,,UW-OP04,
+C1-UW-heatpriming,20271021,plate1,1,C5,20.2,10:01,,UW-OP04,
+C1-UW-heatpriming,20271021,plate1,1,D8,20.2,10:02,,UW-OP04,
+C1-UW-heatpriming,20271021,plate2,0,A2,35.8,09:05,,UW-OP04,
+C1-UW-heatpriming,20271021,plate2,0,C5,36.1,09:05,,UW-OP04,
+C1-UW-heatpriming,20271021,plate2,0,D8,36.0,09:06,,UW-OP04,

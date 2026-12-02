@@ -56,7 +56,7 @@ FILE_RE <- "^([a-z_]+)_(C[0-9]+-[A-Z]+-[a-z0-9]+)_([0-9]{8})_v([0-9]+)\\.csv$"
 
 EXP_RE  <- "^C[0-9]+-(ARS|NOAA|TAMU|UW|VIMS|HUB)-[a-z0-9]+$"
 
-# Dated folder inside raw/: one folder per day of data, e.g. raw/20261125/
+# YYYYMMDD date (e.g. the report date parameter)
 DATE_DIR_RE <- "^[0-9]{8}$"
 ```
 
@@ -130,21 +130,21 @@ dictionary_version <- function(root = repo_root()) {
 
 # Inventory of data files and loading tables
 
-`list_data_files()` parses every path under `data/` into node, experiment, stage (raw or processed), date folder, table, date and version. Raw files sit one level down, in a dated folder: `data/<NODE>/<EXPERIMENT_ID>/raw/<YYYYMMDD>/`. Processed files sit directly in `processed/`. `latest_versions()` keeps only the newest version of each table for each date in each experiment. `load_table()` combines one table across all experiments and converts its columns to the types the dictionary specifies.
+`list_data_files()` parses every path under `data/` into node, experiment, stage (raw or processed), table, date and version. Raw files sit directly in `data/<NODE>/<EXPERIMENT_ID>/raw/` and processed files directly in `processed/`; neither has subfolders. An experiment that runs over several days keeps all its files in the one `raw/` folder. `latest_versions()` keeps only the newest version of each table for each date in each experiment. `load_table()` combines one table across all experiments and converts its columns to the types the dictionary specifies.
 
 ```r
 data/VIMS/C1-VIMS-rzpilot/
 ├── README.md
 ├── raw/
-│   ├── 20261112/     <- everything from one day: plate-reader exports + the standard tables made from them
-│   └── 20261125/
+│   ├── 20261112_plate1_T0.xlsx …          <- plate-reader exports
+│   ├── plate_metadata_C1-VIMS-rzpilot.csv <- what is in each well
+│   └── sizes_C1-VIMS-rzpilot.csv          <- size of each oyster
 └── processed/        <- written by code/resazurin/process.Rmd
 ```
 
 ```{r load}
 # Inventory of every file under data/, parsed into its parts.
-#   depth 4: data/<node>/<experiment>/<stage>/<file>             (processed/ files)
-#   depth 5: data/<node>/<experiment>/raw/<YYYYMMDD>/<file>      (raw files, one folder per date)
+#   depth 4: data/<node>/<experiment>/<stage>/<file>   (raw/ and processed/ files; no subfolders)
 list_data_files <- function(root = repo_root()) {
   files <- list.files(file.path(root, "data"), recursive = TRUE, all.files = FALSE)
   files <- files[!grepl("(^|/)(\\.DS_Store|Thumbs\\.db|desktop\\.ini)$|(^|/)~\\$", files)]
@@ -152,7 +152,7 @@ list_data_files <- function(root = repo_root()) {
   depth <- lengths(parts)
   get <- function(i) vapply(parts, function(p) if (length(p) >= i) p[i] else NA_character_, "")
   inv <- data.frame(path = file.path("data", files), node_dir = get(1), experiment_dir = get(2),
-                    stage = get(3), date_dir = ifelse(depth == 5, get(4), NA_character_),
+                    stage = get(3), date_dir = NA_character_,
                     file = vapply(parts, function(p) p[length(p)], ""),
                     depth = depth, stringsAsFactors = FALSE)
   m <- regmatches(inv$file, regexec(FILE_RE, inv$file))
@@ -160,10 +160,8 @@ list_data_files <- function(root = repo_root()) {
   inv$file_experiment <- vapply(m, function(x) if (length(x)) x[3] else NA_character_, "")
   inv$file_date <- vapply(m, function(x) if (length(x)) x[4] else NA_character_, "")
   inv$version <- as.integer(vapply(m, function(x) if (length(x)) x[5] else NA_character_, ""))
-  # A standard table in its proper place: raw/<YYYYMMDD>/ or processed/
-  inv$in_place <- !is.na(inv$table) &
-    ((inv$stage == "raw" & inv$depth == 5 & grepl(DATE_DIR_RE, inv$date_dir)) |
-     (inv$stage == "processed" & inv$depth == 4))
+  # A standard table in its proper place: directly in raw/ or processed/
+  inv$in_place <- !is.na(inv$table) & inv$stage %in% c("raw", "processed") & inv$depth == 4
   inv
 }
 
@@ -174,15 +172,6 @@ latest_versions <- function(inv) {
   key <- paste(inv$experiment_dir, inv$stage, inv$table, inv$file_date)
   keep <- ave(inv$version, key, FUN = max) == inv$version
   inv[keep, ]
-}
-
-# Folder for one day's raw files of an experiment (created if needed)
-raw_date_dir <- function(exp_id, date, root = repo_root(), create = TRUE) {
-  if (!grepl(DATE_DIR_RE, date)) stop("date must be YYYYMMDD, got ", date)
-  node <- strsplit(exp_id, "-")[[1]][2]
-  d <- file.path(root, "data", if (node == "HUB") "hub" else node, exp_id, "raw", date)
-  if (create) dir.create(d, recursive = TRUE, showWarnings = FALSE)
-  d
 }
 
 load_table <- function(table, nodes = NULL, latest = TRUE, root = repo_root()) {

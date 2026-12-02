@@ -1,8 +1,9 @@
 experiment_id,node,cycle,title,assays,start_date,end_date,status,contact_operator_id,drive_folder,notes
 C1-ARS-rzpilot,ARS,C1,Cycle 1 resazurin pilot (MOCK),measurements;resazurin_runs;resazurin_reads;resazurin_summary,2027-10-22,2027-10-22,complete,ARS-OP04,NA,MOCK DATA
-C1-NOAA-rzpilot,NOAA,C1,Cycle 1 resazurin pilot (MOCK),measurements;resazurin_runs;resazurin_reads;resazurin_summary;samples;physiology,2027-10-22,2027-10-22,complete,NOAA-OP04,NA,MOCK DATA
+C1-NOAA-rzpilot,NOAA,C1,Cycle 1 resazurin pilot (MOCK),measurements;resazurin_runs;resazurin_reads;resazurin_summary;samples;physiology,2027-10-23,2027-10-23,complete,NOAA-OP04,NA,MOCK DATA
 C1-TAMU-rzpilot,TAMU,C1,Cycle 1 resazurin pilot (MOCK),measurements;resazurin_runs;resazurin_reads;resazurin_summary,2027-10-19,2027-10-19,complete,TAMU-OP04,NA,MOCK DATA
 C1-UW-rzpilot,UW,C1,Cycle 1 resazurin pilot (MOCK),measurements;resazurin_runs;resazurin_reads;resazurin_summary;samples;physiology,2027-10-21,2027-10-21,complete,UW-OP04,NA,MOCK DATA
 C1-VIMS-rzpilot,VIMS,C1,Cycle 1 resazurin pilot (MOCK),measurements;resazurin_runs;resazurin_reads;resazurin_summary,2027-10-20,2027-10-20,complete,VIMS-OP04,NA,MOCK DATA
 C1-HUB-ring1,HUB,C1,Cycle 1 resazurin ring trial RT-C1-1 (MOCK),resazurin_runs;ring_trials,2028-02-15,2028-03-01,complete,HUB-OP01,NA,MOCK DATA
 C1-VIMS-tumbledemo,VIMS,C1,USDA team demo: tumbled vs not tumbled oysters at 36 and ~24 C (12-well plates),resazurin_runs;resazurin_reads,2026-11-12,2026-11-12,complete,VIMS-OP01,NA,DEMO from VIMS 2026-11-12 (USDA-CAP-MetaData.xlsx); no shell sizes
+C1-UW-rztemptest,UW,C1,TEST: resazurin at six temperatures (21-45 C) on seed oysters,resazurin_runs;resazurin_reads;measurements,2025-06-01,2025-08-20,complete,UW-OP01,NA,TEST data set for the pipeline (2025 runs); oyster source and operator are placeholders

@@ -1,0 +1,570 @@
+---
+title: "build: standard resazurin tables from what people upload"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+params:
+  experiment: ""
+---
+
+People upload four kinds of files into the experiment's raw folder, `data/<NODE>/<EXPERIMENT_ID>/raw/` (no subfolders):
+
+1. **Plate-reader exports**, one per plate per timepoint, named `<YYYYMMDD>_<plate>_T<hours>.<ext>`, e.g. `20271021_plate1_T0.txt`. The date is the day the plate was started (its T0), even when later reads fall on later days, so every file of one plate carries the same date.
+2. **A plate metadata sheet**, `plate_metadata_<EXPERIMENT_ID>.csv` (or `.xlsx`): one row per used well, with the plate's start date, saying what is in it. An experiment may also split it into several sheets (e.g. one per run day); they are combined.
+3. **A size sheet**, `sizes_<EXPERIMENT_ID>.csv` (or `.xlsx`): one row per oyster, with its shell length. Several sheets are combined too.
+4. **A temperature log**, `temperature_<EXPERIMENT_ID>.csv` (or `.xlsx`): 3-5 temperatures measured in the wells of each plate at each timepoint, so the incubation temperatures can be checked against their targets. Several logs are combined too.
+
+A plate is identified by its date and label, so `plate1` may be used again on another day.
+
+The functions here check those files and turn the first three into the standard dictionary tables `resazurin_runs`, `resazurin_reads` and `measurements`, which are written to the experiment's `processed/` folder. Nobody makes those tables by hand. `process.Rmd` calls `build_experiment()` first; `validate.Rmd` calls `check_experiment()` for every experiment's raw folder; `experiment_report.Rmd` uses `build_experiment(write = FALSE)` to get each well's groups.
+
+Knit this file with an `experiment` parameter to see what would be built, without writing anything.
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+source_rmd(file.path(root, "code", "oystercap.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "plate_reader.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "layout.Rmd"))
+```
+
+# The upload sheets
+
+Column names are matched loosely: case, spaces and dots don't matter, and common alternatives are accepted (`type` for `well_type`, `temperature` for `temperature_c`, `length.mm` for `shell_length_mm`). Wells may be written `A1` or `A01`. Plate names are matched by their number, so `plate1`, `Plate 1` and `plate-1` are the same plate, and in an export name the `plate…` part is found wherever it is (`20250610_21C_plate1_T0.txt` is plate 1).
+
+```{r sheets}
+METADATA_RE <- "(?i)^plate_?metadata.*\\.(csv|xlsx|xls)$"
+SIZES_RE    <- "(?i)^sizes?([_. -].*)?\\.(csv|xlsx|xls)$"
+TEMPS_RE    <- "(?i)^temperatures?([_. -].*)?\\.(csv|xlsx|xls)$"
+TEMP_TOL_C  <- 2      # a plate's mean temperature at a timepoint more than this far from its target is reported
+TEMP_MIN_N  <- 3      # readings expected per plate per timepoint (3-5)
+
+# Columns of the plate metadata sheet. Anything not listed is a group (treatment) column.
+META_ALIASES <- list(
+  date = c("date", "run_date", "read_date"),
+  plate = c("plate", "plate_id", "plate_label", "plate_number", "plate_no"),
+  well = c("well", "well_id", "position", "plate_well"),
+  well_type = c("well_type", "type", "content", "sample_type"),
+  unit_id = c("unit_id", "unit"),
+  animal_id = c("animal_id"),
+  temperature_c = c("temperature_c", "temperature", "temp_c", "temp", "incubation_temp_c", "incubation_temperature", "incubation_temperature_c"),
+  run = c("run", "run_number"),
+  exclude = c("exclude", "exclude_from_analysis", "omit"),
+  exclude_reason = c("exclude_reason"),
+  notes = c("notes", "note", "comments", "comment"))
+# Run details: one value per run, repeated on each row (fill down)
+RUN_FIELDS <- list(operator_id = "operator_id", instrument_id = "instrument_id",
+                   reagent_lot = c("reagent_lot", "resazurin_lot", "lot"), resazurin_ug_ml = "resazurin_ug_ml",
+                   antibiotic = "antibiotic", volume_ul = c("volume_ul", "volume"), gain = "gain",
+                   protocol_version = c("protocol_version", "protocol"), sop_deviations = c("sop_deviations", "deviations"),
+                   excitation_nm = "excitation_nm", emission_nm = "emission_nm",
+                   run_qc_flag = c("run_qc_flag", "run_flag"), run_notes = c("run_notes", "run_note"))
+
+SIZE_ALIASES <- list(
+  date = c("date", "obs_date"), plate = META_ALIASES$plate, well = META_ALIASES$well,
+  shell_length_mm = c("shell_length_mm", "length_mm", "length", "shell_length", "sl_mm"),
+  shell_width_mm = c("shell_width_mm", "width_mm", "width"), shell_depth_mm = c("shell_depth_mm", "depth_mm", "depth"),
+  total_weight_g = c("total_weight_g", "weight_g", "weight", "total_weight"), qc_flag = c("qc_flag", "flag"),
+  notes = c("notes", "note", "comments"))
+
+NODE_TZ <- c(UW = "America/Los_Angeles", ARS = "America/Los_Angeles", NOAA = "America/Los_Angeles",
+             VIMS = "America/New_York", TAMU = "America/Chicago", HUB = "America/Los_Angeles")
+
+# Plate label: number/letters after "plate", lower case ("plate1" -> "1", "Plate-C" -> "c"); other labels lower case
+normalize_plate <- function(x) {
+  x <- tolower(gsub("[[:space:]]", "", as.character(x)))
+  ifelse(grepl("^plate[_-]?.+", x), sub("^plate[_-]?", "", x), x)
+}
+
+# Read a CSV or the first sheet of an xlsx as text, with snake_case names
+read_sheet <- function(path) {
+  ext <- tolower(tools::file_ext(path))
+  df <- if (ext %in% c("xlsx", "xls")) {
+    if (!requireNamespace("readxl", quietly = TRUE)) stop("Reading ", basename(path), " needs the 'readxl' package")
+    as.data.frame(readxl::read_excel(path, sheet = 1, col_types = "text", .name_repair = "minimal"), stringsAsFactors = FALSE)
+  } else utils::read.csv(path, colClasses = "character", check.names = FALSE, na.strings = c("", "NA"),
+                         strip.white = TRUE, fileEncoding = "UTF-8-BOM")
+  df <- df[, nzchar(names(df)), drop = FALSE]
+  names(df) <- snake(names(df))
+  df[] <- lapply(df, function(v) { v <- trimws(as.character(v)); v[v %in% c("", "NA", "na", "N/A")] <- NA; v })
+  df[rowSums(!is.na(df)) > 0, , drop = FALSE]
+}
+
+rename_aliases <- function(df, aliases) {
+  for (std in names(aliases)) {
+    hit <- intersect(aliases[[std]], names(df))
+    if (length(hit) && !std %in% names(df)) names(df)[names(df) == hit[1]] <- std
+  }
+  df
+}
+
+# Excel may store 20271021 as a number or a date; return YYYYMMDD text
+as_yyyymmdd <- function(x) {
+  x <- as.character(x)
+  out <- gsub("-", "", x)
+  num <- grepl("^[0-9]{5}(\\.0+)?$", x)                           # Excel serial date
+  out[num] <- format(as.Date(as.numeric(x[num]), origin = "1899-12-30"), "%Y%m%d")
+  out
+}
+
+read_plate_metadata <- function(path) {
+  m <- rename_aliases(read_sheet(path), META_ALIASES)
+  for (k in c("date", "plate", "well", "well_type")) if (!k %in% names(m)) m[[k]] <- NA_character_
+  m$plate_raw <- m$plate
+  m$plate <- normalize_plate(m$plate)
+  m$well <- normalize_well_id(m$well)
+  m$well_type <- tolower(m$well_type)
+  if ("date" %in% names(m)) m$date <- as_yyyymmdd(m$date)
+  for (k in c("unit_id", "animal_id", "temperature_c", "run", "exclude_reason", "notes")) if (!k %in% names(m)) m[[k]] <- NA_character_
+  m$exclude <- if ("exclude" %in% names(m)) truthy(m$exclude) else FALSE
+  for (k in names(RUN_FIELDS)) {
+    hit <- intersect(RUN_FIELDS[[k]], names(m))
+    m[[k]] <- if (length(hit)) m[[hit[1]]] else NA_character_
+    if (length(hit) && hit[1] != k) m[[hit[1]]] <- NULL
+  }
+  known <- c(names(META_ALIASES), "plate_raw", names(RUN_FIELDS))
+  attr(m, "group_cols") <- setdiff(names(m), known)
+  m
+}
+
+# Temperature log: one row per temperature reading, taken in a well of a plate at a timepoint
+TEMP_ALIASES <- list(
+  experiment_id = c("experiment_id", "experiment"), date = c("date", "run_date", "start_date"), plate = META_ALIASES$plate,
+  timepoint_h = c("timepoint_h", "timepoint", "time_point", "timepoint_hr", "hours", "t"), well = META_ALIASES$well,
+  temperature_c = c("temperature_c", "temperature", "temp_c", "temp", "well_temperature_c"),
+  read_time = c("read_time", "time", "clock_time"), instrument_id = c("instrument_id", "thermometer", "probe", "probe_id"),
+  operator_id = c("operator_id", "operator"), notes = c("notes", "note", "comments"))
+
+read_temperatures <- function(path) {
+  t <- rename_aliases(read_sheet(path), TEMP_ALIASES)
+  for (k in names(TEMP_ALIASES)) if (!k %in% names(t)) t[[k]] <- NA_character_
+  t$plate_raw <- t$plate
+  t$plate <- normalize_plate(t$plate); t$well <- normalize_well_id(t$well)
+  t$date <- as_yyyymmdd(t$date)
+  t$timepoint_raw <- t$timepoint_h
+  t$timepoint_h <- suppressWarnings(as.numeric(sub("(?i)^t", "", sub("(?i)\\s*h(ours?)?$", "", trimws(t$timepoint_h)), perl = TRUE)))
+  t$temperature_c <- suppressWarnings(as.numeric(t$temperature_c))
+  t
+}
+
+read_sizes <- function(path) {
+  s <- rename_aliases(read_sheet(path), SIZE_ALIASES)
+  for (k in names(SIZE_ALIASES)) if (!k %in% names(s)) s[[k]] <- NA_character_
+  s$plate <- normalize_plate(s$plate); s$well <- normalize_well_id(s$well)
+  s$date <- as_yyyymmdd(s$date)
+  s
+}
+
+# What is in an experiment's raw folder
+# Sheets with the same name except for _v2, _v3 ... : only the highest version is used
+newest_versions <- function(x) {
+  if (length(x) < 2) return(x)
+  b <- basename(x)
+  v <- suppressWarnings(as.integer(sub("(?i)^.*_v([0-9]+)\\.[a-z]+$", "\\1", b, perl = TRUE))); v[is.na(v)] <- 1L
+  base <- sub("(?i)(_v[0-9]+)?\\.[a-z]+$", "", b, perl = TRUE)
+  x[ave(v, base, FUN = max) == v]
+}
+
+# Run start date at the front of an export name (20271021_plate1_T0.txt -> "20271021"), else NA
+export_date <- function(f) {
+  d <- sub("^([0-9]{8})[_. -].*$", "\\1", basename(f))
+  ok <- grepl("^[0-9]{8}$", d) & !is.na(as.Date(d, "%Y%m%d"))
+  ifelse(ok, d, NA_character_)
+}
+
+# The upload files in an experiment's raw/ folder
+raw_files <- function(dir) {
+  f <- list.files(dir, full.names = TRUE); f <- f[!dir.exists(f)]
+  b <- basename(f)
+  meta <- newest_versions(f[grepl(METADATA_RE, b, perl = TRUE)])
+  sizes <- newest_versions(f[grepl(SIZES_RE, b, perl = TRUE)])
+  temps <- newest_versions(f[grepl(TEMPS_RE, b, perl = TRUE)])
+  exports <- setdiff(list_export_files(dir), f[grepl(METADATA_RE, b, perl = TRUE) | grepl(SIZES_RE, b, perl = TRUE) | grepl(TEMPS_RE, b, perl = TRUE)])
+  # A bad export is kept as a record but left out by putting EXCLUDED in its name, e.g. 20261112_plate9_T0_EXCLUDED.xlsx
+  excluded <- exports[grepl("(?i)excluded", basename(exports), perl = TRUE)]
+  exports <- setdiff(exports, excluded)
+  timed <- !is.na(parse_time_hr(exports))
+  list(meta = meta, sizes = sizes, temps = temps, exports = exports[timed], untimed = exports[!timed], excluded = excluded)
+}
+
+# All plate metadata (or size) sheets of an experiment as one table, with .file and .row for messages
+read_sheets <- function(files, reader) {
+  parts <- lapply(files, function(f) { d <- reader(f); g <- attr(d, "group_cols")
+    d$.file <- rep(f, nrow(d)); d$.row <- if (nrow(d)) seq_len(nrow(d)) + 1L else integer(); attr(d, "group_cols") <- g; d })
+  if (!length(parts)) return(NULL)
+  cols <- unique(unlist(lapply(parts, names)))
+  out <- do.call(rbind, lapply(parts, function(d) { for (cc in setdiff(cols, names(d))) d[[cc]] <- NA; d[, cols, drop = FALSE] }))
+  attr(out, "group_cols") <- unique(unlist(lapply(parts, attr, "group_cols")))
+  out
+}
+```
+
+# Checking an experiment's raw folder
+
+`check_experiment()` returns one row per problem (level, file, row, message). The validator reports them on every pull request, so these messages are what uploaders read.
+
+```{r check}
+WELL_TYPES <- c("sample", "blank", "standard")
+
+check_experiment <- function(dir, exp_id, root = repo_root()) {
+  out <- data.frame(level = character(), file = character(), row = character(), message = character(), stringsAsFactors = FALSE)
+  rel <- function(p) substring(p, nchar(root) + 2)
+  add <- function(level, file, msg, row = "") out[nrow(out) + 1, ] <<- list(level, rel(file), paste(row, collapse = ","), msg)
+  fl <- raw_files(dir)
+  if (!length(fl$meta) && !length(fl$exports) && !length(fl$untimed)) return(out)   # no resazurin data (e.g. samples only)
+  for (u in fl$untimed) add("ERROR", u, "Plate-reader file without a timepoint in its name. Name exports <YYYYMMDD>_<plate>_T<hours>, e.g. 20271021_plate1_T0.txt (or move a stray sheet to Drive)")
+  ex_date <- export_date(fl$exports)
+  for (u in fl$exports[is.na(ex_date)]) add("ERROR", u, "Plate-reader file name must start with the date the plate was started (its T0), as YYYYMMDD, e.g. 20271021_plate1_T0.txt")
+  if (!length(fl$meta)) { add("ERROR", dir, paste0("Plate-reader files but no plate metadata sheet. Add plate_metadata_", exp_id, ".csv (template: docs/templates/plate_metadata_TEMPLATE.csv)")); return(out) }
+  if (!length(fl$exports)) add("ERROR", fl$meta[1], "Plate metadata sheet but no plate-reader files in raw/")
+  for (f in c(fl$meta, fl$sizes)) {
+    want <- if (f %in% fl$meta) "plate_metadata" else "sizes"
+    if (!startsWith(basename(f), paste0(want, "_", exp_id)))
+      add("WARNING", f, paste0("Name it ", want, "_", exp_id, ".csv so it is easy to find"))
+  }
+
+  m <- tryCatch(read_sheets(fl$meta, read_plate_metadata), error = function(e) { add("ERROR", fl$meta[1], paste("Could not read the sheet:", conditionMessage(e))); NULL })
+  if (is.null(m)) return(out)
+  flag <- function(level, rows, msg) for (f in unique(m$.file[rows])) add(level, f, msg, m$.row[rows & m$.file == f])
+  for (k in c("date", "plate", "well", "well_type")) for (f in fl$meta) if (all(is.na(m[[k]][m$.file == f])))
+    add("ERROR", f, paste0("Missing column '", k, "' (see docs/templates/plate_metadata_TEMPLATE.csv)"))
+  bad_date <- !is.na(m$date) & (!grepl("^[0-9]{8}$", m$date) | is.na(as.Date(m$date, "%Y%m%d")))
+  if (any(bad_date)) flag("ERROR", bad_date, "date must be the day the plate was started, as YYYYMMDD (e.g. 20271021)")
+  if (any(is.na(m$date))) flag("ERROR", is.na(m$date), "date is missing: every row needs the day the plate was started (YYYYMMDD)")
+  if (any(is.na(m$well))) flag("ERROR", is.na(m$well), "Well is missing or not a well like A1 or A01")
+  bad_t <- !m$well_type %in% WELL_TYPES
+  if (any(bad_t)) flag("ERROR", bad_t, "well_type must be sample, blank or standard")
+  dup <- duplicated(paste(m$date, m$plate, m$well)) & !is.na(m$well)
+  if (any(dup)) flag("ERROR", dup, "The same date, plate and well appear twice")
+  samp <- m$well_type %in% "sample"
+  no_id <- samp & is.na(m$unit_id) & is.na(m$animal_id)
+  if (any(no_id)) flag("ERROR", no_id, "Sample wells need a unit_id (the oyster's bag/tray, from metadata/units.csv) or an animal_id")
+  units <- tryCatch(read_csv_text(file.path(root, "metadata", "units.csv"))$unit_id, error = function(e) character())
+  unreg <- samp & !is.na(m$unit_id) & !m$unit_id %in% units
+  if (any(unreg)) flag("ERROR", unreg, paste0("unit_id not in metadata/units.csv (add it there first): ", paste(head(unique(m$unit_id[unreg]), 5), collapse = ", ")))
+  if (any(!is.na(m$unit_id) & !samp)) flag("WARNING", !is.na(m$unit_id) & !samp, "Blank and standard wells shouldn't have a unit_id")
+  tnum <- suppressWarnings(as.numeric(m$temperature_c))
+  if (any(!is.na(m$temperature_c) & is.na(tnum))) flag("ERROR", !is.na(m$temperature_c) & is.na(tnum), "temperature_c must be a number (\u00b0C)")
+  pk <- paste(m$date, m$plate)
+  for (k in c("temperature_c", "run", names(RUN_FIELDS))) {
+    v <- tapply(m[[k]], pk, function(z) length(unique(na.omit(z))))
+    if (any(v > 1, na.rm = TRUE)) add("ERROR", fl$meta[1], paste0(k, " must be the same for every well of a plate (plates: ", paste(names(v)[v > 1], collapse = ", "), ")"))
+  }
+  if (all(is.na(m$sop_deviations))) add("WARNING", fl$meta[1], "Add a sop_deviations column (write 'none' if the SOP was followed)")
+  rq <- m$run_qc_flag %in% c("3", "4") & is.na(m$run_notes)
+  if (any(rq)) flag("ERROR", rq, "run_qc_flag 3/4 needs an explanation in run_notes")
+
+  # plates in the sheets vs plates in the exports (a plate = its start date + label)
+  ok <- !is.na(ex_date)
+  ex <- fl$exports[ok]; ex_key <- paste(ex_date[ok], parse_plate_label(ex)); ex_time <- parse_time_hr(ex)
+  for (k in setdiff(unique(ex_key), unique(pk))) {
+    f <- ex[ex_key == k][1]
+    add("ERROR", f, paste0("Plate '", sub("^[0-9]+ ", "", k), "' started ", sub(" .*", "", k), " has plate-reader files but no rows in the plate metadata sheet (check the date and plate columns)"))
+  }
+  for (k in setdiff(unique(pk[!is.na(m$date)]), unique(ex_key))) {
+    r <- which(pk == k)[1]
+    add("ERROR", m$.file[r], paste0("Plate '", m$plate_raw[r], "' on ", m$date[r], " is in the metadata sheet but has no plate-reader files (expected names like ",
+                                   m$date[r], "_plate", m$plate[r], "_T0.txt)"))
+  }
+  dupx <- duplicated(paste(ex_key, ex_time))
+  for (i in which(dupx)) add("ERROR", ex[i], paste0("Two files for the same plate and timepoint (T", ex_time[i], "): plate names must be unique within a start date"))
+  for (k in unique(ex_key)) if (!0 %in% ex_time[ex_key == k])
+    add("WARNING", ex[ex_key == k][1], paste0("Plate '", sub("^[0-9]+ ", "", k), "' (", sub(" .*", "", k), ") has no T0 file, so its curves can't be calculated"))
+
+  # sizes
+  if (!length(fl$sizes)) {
+    if (any(samp)) add("WARNING", dir, paste0("No size sheet (sizes_", exp_id, ".csv): results will not be normalized by shell size"))
+  } else {
+    s <- tryCatch(read_sheets(fl$sizes, read_sizes), error = function(e) { add("ERROR", fl$sizes[1], paste("Could not read the sheet:", conditionMessage(e))); NULL })
+    if (!is.null(s)) {
+      sflag <- function(level, rows, msg) for (f in unique(s$.file[rows])) add(level, f, msg, s$.row[rows & s$.file == f])
+      for (f in fl$sizes) if (all(is.na(s$shell_length_mm[s$.file == f]))) add("ERROR", f, "Missing column 'shell_length_mm' (see docs/templates/sizes_TEMPLATE.csv)")
+      if (any(is.na(s$date))) sflag("ERROR", is.na(s$date), "date is missing: use the plate's start date (YYYYMMDD), as in the metadata sheet")
+      key_s <- paste(s$date, s$plate, s$well); key_m <- paste(m$date, m$plate, m$well)[samp]
+      nomatch <- !key_s %in% key_m & !is.na(s$date)
+      if (any(nomatch)) sflag("ERROR", nomatch, "No sample well with this date, plate and well in the plate metadata sheet")
+      if (any(duplicated(key_s))) sflag("ERROR", duplicated(key_s), "The same date, plate and well appear twice")
+      fl3 <- s$qc_flag %in% c("3", "4") & is.na(s$notes)
+      if (any(fl3)) sflag("ERROR", fl3, "qc_flag 3/4 needs an explanation in notes")
+      for (k in c("shell_length_mm", "shell_width_mm", "shell_depth_mm", "total_weight_g")) {
+        v <- suppressWarnings(as.numeric(s[[k]])); bad <- !is.na(s[[k]]) & (is.na(v) | v <= 0)
+        if (any(bad)) sflag("ERROR", bad, paste0(k, " must be a positive number, with no units in the cell"))
+      }
+      missing_size <- setdiff(key_m, key_s)
+      if (length(missing_size)) add("WARNING", fl$sizes[1], paste0(length(missing_size), " sample well(s) have no size: ", paste(head(missing_size, 6), collapse = "; ")))
+    }
+  }
+
+  # temperature log
+  if (!length(fl$temps)) {
+    add("WARNING", dir, paste0("No temperature log (temperature_", exp_id, ".csv): the incubation temperatures can't be checked"))
+  } else {
+    tl <- tryCatch(read_sheets(fl$temps, read_temperatures), error = function(e) { add("ERROR", fl$temps[1], paste("Could not read the sheet:", conditionMessage(e))); NULL })
+    if (!is.null(tl)) {
+      tflag <- function(level, rows, msg) for (f in unique(tl$.file[rows])) add(level, f, msg, tl$.row[rows & tl$.file == f])
+      for (f in fl$temps) {
+        if (!startsWith(basename(f), paste0("temperature_", exp_id))) add("WARNING", f, paste0("Name it temperature_", exp_id, ".csv so it is easy to find"))
+        for (k in c("date", "plate", "timepoint_h", "temperature_c"))
+          if (all(is.na(tl[[if (k == "timepoint_h") "timepoint_raw" else k]][tl$.file == f])))
+            add("ERROR", f, paste0("Missing column '", k, "' or no values in it (see docs/templates/temperature_TEMPLATE.csv)"))
+      }
+      bad_exp <- !is.na(tl$experiment_id) & tl$experiment_id != exp_id
+      if (any(bad_exp)) tflag("ERROR", bad_exp, paste0("experiment_id must be ", exp_id, " (this experiment's folder)"))
+      if (any(is.na(tl$date))) tflag("ERROR", is.na(tl$date), "date is missing: use the plate's start date (YYYYMMDD), as in the metadata sheet")
+      bad_tp <- is.na(tl$timepoint_h) | tl$timepoint_h < 0
+      if (any(bad_tp)) tflag("ERROR", bad_tp, "timepoint_h must be the hours since T0, as a number (e.g. 0, 1, 1.5, 24)")
+      bad_t <- is.na(tl$temperature_c) | tl$temperature_c < -5 | tl$temperature_c > 60
+      if (any(bad_t)) tflag("ERROR", bad_t, "temperature_c must be a number in \u00b0C (between -5 and 60), with no units in the cell")
+      tk <- paste(tl$date, tl$plate)
+      unknown <- !is.na(tl$date) & !tk %in% pk
+      if (any(unknown)) tflag("ERROR", unknown, "No plate with this date and plate label in the plate metadata sheet")
+      no_t <- setdiff(unique(pk[!is.na(m$date)]), tk)
+      if (length(no_t)) add("WARNING", fl$temps[1], paste0(length(no_t), " plate(s) have no temperature readings: ", paste(head(no_t, 6), collapse = "; ")))
+      ok <- !unknown & !bad_tp & !bad_t
+      if (any(ok)) {
+        g <- aggregate(temperature_c ~ date + plate + timepoint_h, data = tl[ok, ], FUN = function(v) c(n = length(v), mean = mean(v)))
+        g <- data.frame(g[, 1:3], n = g$temperature_c[, "n"], mean = g$temperature_c[, "mean"])
+        few <- g[g$n < TEMP_MIN_N, ]
+        if (nrow(few)) add("WARNING", fl$temps[1], paste0(nrow(few), " plate/timepoint(s) have fewer than ", TEMP_MIN_N, " readings (3-5 expected): ",
+                                                         paste(head(sprintf("%s %s T%s (%d)", few$date, few$plate, few$timepoint_h, few$n), 6), collapse = "; ")))
+        target <- suppressWarnings(as.numeric(m$temperature_c[match(paste(g$date, g$plate), pk)]))
+        off <- g[!is.na(target) & abs(g$mean - target) > TEMP_TOL_C, ]; ot <- target[!is.na(target) & abs(g$mean - target) > TEMP_TOL_C]
+        if (nrow(off)) add("WARNING", fl$temps[1], paste0(nrow(off), " plate/timepoint(s) averaged more than ", TEMP_TOL_C, " \u00b0C from their target temperature: ",
+                                                         paste(head(sprintf("%s %s T%s %.1f \u00b0C (target %s)", off$date, off$plate, off$timepoint_h, off$mean, ot), 6), collapse = "; ")))
+      }
+    }
+  }
+  out
+}
+```
+
+# Building the standard tables
+
+`build_date()` takes the plates started on one date: it groups them into runs, reads every export, and returns the `resazurin_runs`, `resazurin_reads` and `measurements` rows plus a well map (plate label → `plate_id`, groups). A run is the set of plates started that day with the same `run` value, or, without a `run` column, the same `temperature_c`. Runs are numbered `{NODE}-RZ-{YYYYMMDD}-01`, `-02` … in plate order. Reads on later days (e.g. T24) keep their own clock time from the export.
+
+```{r build}
+iso_with_offset <- function(local, tz) {
+  p <- as.POSIXct(local, format = "%Y-%m-%dT%H:%M:%S", tz = tz)
+  off <- format(p, "%z")
+  ifelse(is.na(p), NA, paste0(format(p, "%Y-%m-%dT%H:%M:%S"), substr(off, 1, 3), ":", substr(off, 4, 5)))
+}
+fmt_num <- function(x) ifelse(is.na(x), "NA", trimws(formatC(x, digits = 10, format = "fg")))
+natural_order <- function(x) {
+  num <- suppressWarnings(as.numeric(gsub("[^0-9.]", "", x)))
+  order(gsub("[0-9.]+", "", x), ifelse(is.na(num), Inf, num), x)
+}
+na_txt <- function(x) ifelse(is.na(x) | x == "", "NA", as.character(x))
+
+build_date <- function(date, m, s, exports, excluded, exp_id) {
+  node <- strsplit(exp_id, "-")[[1]][2]
+  run_node <- if (node == "HUB") "UW" else node
+  tz <- NODE_TZ[[node]]
+  groups <- attr(m, "group_cols")
+  m <- m[!is.na(m$well) & m$well_type %in% WELL_TYPES, ]
+  if (!nrow(m) || !length(exports)) return(NULL)
+
+  # runs: by `run`, else by temperature, numbered in plate order
+  key <- ifelse(!is.na(m$run), paste("run", m$run), paste("temp", m$temperature_c))
+  plates <- unique(m$plate); plates <- plates[natural_order(plates)]
+  first_plate <- tapply(match(m$plate, plates), key, min)
+  run_keys <- names(sort(first_plate))
+  m$run_id <- sprintf("%s-RZ-%s-%02d", run_node, date, match(key, run_keys))
+
+  # measurement IDs: {unit_id or animal_id}-{date}-{nn}, numbered per unit in plate/well order
+  m <- m[order(match(m$plate, plates), match(substr(m$well, 1, 1), LETTERS), as.integer(substring(m$well, 2))), ]
+  m$size_row <- if (!is.null(s) && nrow(s)) match(paste(m$plate, m$well), paste(s$plate, s$well)) else NA
+  has_size <- m$well_type == "sample" & !is.na(m$size_row)
+  owner <- ifelse(!is.na(m$animal_id), m$animal_id, m$unit_id)
+  nn <- ave(seq_len(nrow(m)), owner, has_size, FUN = seq_along)
+  m$measurement_id <- ifelse(has_size & !is.na(owner), sprintf("%s-%s-%02d", owner, date, nn), NA)
+  day_excluded <- excluded[export_date(excluded) %in% date]
+
+  reads_all <- list(); runs_all <- list(); wells_all <- list()
+  for (rid in unique(m$run_id)) {
+    x <- m[m$run_id == rid, ]
+    rp <- unique(x$plate); rp <- rp[natural_order(rp)]
+    files <- exports[parse_plate_label(exports) %in% rp]
+    layout <- data.frame(plate_label = x$plate, well = x$well, well_type = x$well_type, unit_id = x$unit_id,
+                         animal_id = x$animal_id, measurement_id = x$measurement_id, sample_key = NA_character_,
+                         timepoint_label = NA_character_, layout_time_hr = NA_real_, exclude = x$exclude,
+                         exclude_reason = x$exclude_reason, stringsAsFactors = FALSE)
+    d <- suppressMessages(assemble_reads(files, layout))
+    info <- attr(d, "info")
+    d <- d[d$in_layout, ]
+    plate_map <- stats::setNames(paste0(rid, "-P", seq_along(rp)), rp)
+    d$plate_id <- unname(plate_map[d$plate_label])
+    meta <- lapply(info$parsed, `[[`, "metadata")
+    pick <- function(field) { v <- unlist(lapply(meta, `[[`, field)); v <- v[!is.na(v)]; if (length(v)) v[1] else NA }
+    local <- d$file_datetime
+    no_clock <- is.na(local) | !grepl("T", local)
+    if (any(no_clock)) local[no_clock] <- format(as.POSIXct(paste0(substr(date, 1, 4), "-", substr(date, 5, 6), "-", substr(date, 7, 8)), tz = "UTC") +
+                                                   d$time_hr[no_clock] * 3600, "%Y-%m-%dT%H:%M:%S")
+    d$qc_flag <- "1"; d$notes <- "NA"
+    over <- d$value_flag == "overflow" | is.na(d$value)
+    d$qc_flag[over] <- "4"; d$notes[over] <- "plate reader overflow/saturated or unreadable value"
+    d$qc_flag[d$exclude] <- "4"
+    d$notes[d$exclude] <- paste0("excluded in plate metadata", ifelse(is.na(d$exclude_reason[d$exclude]), "", paste0(": ", d$exclude_reason[d$exclude])))
+    reads <- data.frame(run_id = rid, plate_id = d$plate_id, well = d$well, well_type = d$well_type,
+                        animal_id = na_txt(d$animal_id), unit_id = na_txt(d$unit_id), measurement_id = na_txt(d$measurement_id),
+                        timepoint_h = fmt_num(d$time_hr), read_datetime = iso_with_offset(local, tz),
+                        fluorescence_rfu = fmt_num(d$value), qc_flag = d$qc_flag, notes = d$notes, stringsAsFactors = FALSE)
+    reads <- reads[order(reads$plate_id, d$time_hr, match(substr(reads$well, 1, 1), LETTERS), as.integer(substring(reads$well, 2))), ]
+    first <- function(k) { v <- na.omit(x[[k]]); if (length(v)) as.character(v[1]) else NA_character_ }
+    rf <- function(k, default = NA_character_) { v <- first(k); if (is.na(v)) default else v }
+    run <- data.frame(run_id = rid, experiment_id = exp_id, node = run_node,
+                      run_date = paste(substr(date, 1, 4), substr(date, 5, 6), substr(date, 7, 8), sep = "-"),
+                      protocol_version = rf("protocol_version", "1.0.0"), reagent_lot = rf("reagent_lot"),
+                      resazurin_ug_ml = rf("resazurin_ug_ml", "111"), antibiotic = rf("antibiotic"),
+                      incubation_temp_c = rf("temperature_c"), container_format = unique(d$container_format)[1],
+                      volume_ul = rf("volume_ul"), instrument_id = rf("instrument_id"),
+                      excitation_nm = if (!is.na(pick("excitation_nm"))) fmt_num(pick("excitation_nm")) else rf("excitation_nm"),
+                      emission_nm = if (!is.na(pick("emission_nm"))) fmt_num(pick("emission_nm")) else rf("emission_nm"),
+                      gain = if (!is.na(pick("gain"))) as.character(pick("gain")) else rf("gain"),
+                      calibration_standard_id = NA_character_, operator_id = rf("operator_id"), ring_trial_id = NA_character_,
+                      sop_deviations = rf("sop_deviations"), qc_flag = "2", notes = NA_character_, stringsAsFactors = FALSE)
+    req <- c("reagent_lot", "antibiotic", "volume_ul", "instrument_id", "operator_id", "gain", "excitation_nm", "emission_nm",
+             "incubation_temp_c", "sop_deviations")
+    miss <- req[is.na(unlist(run[1, req]))]
+    run$notes <- paste0("plates: ", paste(paste0(names(plate_map), " = ", sub(".*-", "", plate_map)), collapse = "; "),
+                        "; built from ", length(unique(d$file)), " export(s) started ", date, " (", unique(d$detector)[1], ")",
+                        if (length(day_excluded)) paste0("; left out: ", paste(basename(day_excluded), collapse = " ")) else "",
+                        if (any(no_clock)) "; no clock time in the exports, so read_datetime = date + nominal hours" else "",
+                        if (length(miss)) paste0("; not in the plate metadata sheet: ", paste(miss, collapse = ", ")) else "")
+    if (length(miss)) run$qc_flag <- "9"
+    given <- rf("run_qc_flag")
+    if (given %in% c("3", "4")) run$qc_flag <- given
+    if (!is.na(rf("run_notes"))) run$notes <- paste0(rf("run_notes"), "; ", run$notes)
+    run[] <- lapply(run, na_txt)
+    reads_all[[rid]] <- reads; runs_all[[rid]] <- run
+    wells_all[[rid]] <- data.frame(date = date, run_id = rid, plate = x$plate, plate_id = unname(plate_map[x$plate]), well = x$well,
+                                   well_type = x$well_type, unit_id = x$unit_id, animal_id = x$animal_id,
+                                   temperature_c = x$temperature_c, x[, groups, drop = FALSE], stringsAsFactors = FALSE)
+  }
+
+  meas <- NULL
+  if (!is.null(s) && nrow(s)) {
+    k <- m[has_size & !is.na(m$measurement_id), ]
+    z <- s[k$size_row, ]
+    meas <- data.frame(measurement_id = k$measurement_id, unit_id = na_txt(k$unit_id), animal_id = na_txt(k$animal_id),
+                       obs_date = paste(substr(date, 1, 4), substr(date, 5, 6), substr(date, 7, 8), sep = "-"),
+                       shell_length_mm = na_txt(z$shell_length_mm), shell_width_mm = na_txt(z$shell_width_mm),
+                       shell_depth_mm = na_txt(z$shell_depth_mm), total_weight_g = na_txt(z$total_weight_g),
+                       wet_meat_weight_g = "NA", dry_meat_weight_g = "NA", condition_index = "NA",
+                       operator_id = na_txt(m$operator_id[match(k$measurement_id, m$measurement_id)]),
+                       qc_flag = ifelse(is.na(z$shell_length_mm), "9", ifelse(z$qc_flag %in% c("1", "2", "3", "4", "9"), z$qc_flag, "1")),
+                       notes = ifelse(is.na(z$notes), ifelse(is.na(z$shell_length_mm), "no shell length", "NA"), z$notes),
+                       stringsAsFactors = FALSE)
+  }
+  list(runs = do.call(rbind, runs_all), reads = do.call(rbind, reads_all), measurements = meas,
+       wells = do.call(rbind, wells_all), groups = groups)
+}
+
+exp_raw_dir <- function(exp_id, root = repo_root()) {
+  node <- strsplit(exp_id, "-")[[1]][2]
+  file.path(root, "data", if (node == "HUB") "hub" else node, exp_id, "raw")
+}
+
+# Everything uploaded to an experiment's raw/ folder. With write = TRUE the three standard tables go to
+# processed/ as {table}_{EXPERIMENT_ID}_{latest run date}_v1.csv (older ones are replaced).
+build_experiment <- function(exp_id, root = repo_root(), write = TRUE) {
+  raw <- exp_raw_dir(exp_id, root); exp_dir <- dirname(raw)
+  fl <- raw_files(raw)
+  if (!length(fl$meta) || !length(fl$exports)) return(invisible(NULL))
+  m <- tryCatch(read_sheets(fl$meta, read_plate_metadata), error = function(e) {
+    message("  ", exp_id, ": could not read the plate metadata (", conditionMessage(e), "); see the validator report"); NULL })
+  if (is.null(m)) return(invisible(NULL))
+  s <- if (length(fl$sizes)) tryCatch(read_sheets(fl$sizes, read_sizes), error = function(e) NULL) else NULL
+  ex_date <- export_date(fl$exports)
+  dates <- sort(unique(na.omit(m$date)))
+  res <- lapply(dates, function(dt) {
+    md <- m[m$date %in% dt, ]; attr(md, "group_cols") <- attr(m, "group_cols")
+    sd <- if (is.null(s)) NULL else s[s$date %in% dt, ]
+    tryCatch(build_date(dt, md, sd, fl$exports[ex_date %in% dt], fl$excluded, exp_id), error = function(e) {
+      message("  ", exp_id, " ", dt, ": could not build (", conditionMessage(e), "); see the validator report"); NULL })
+  })
+  names(res) <- dates
+  res <- res[!vapply(res, is.null, TRUE)]
+  if (!length(res)) return(invisible(NULL))
+  bind <- function(k) { x <- lapply(res, `[[`, k); x <- x[!vapply(x, is.null, TRUE)]; if (length(x)) do.call(rbind, x) else NULL }
+  wl <- lapply(res, `[[`, "wells"); cols <- unique(unlist(lapply(wl, names)))
+  wells <- do.call(rbind, lapply(wl, function(w) { for (cc in setdiff(cols, names(w))) w[[cc]] <- NA; w[, cols] }))
+  out <- list(runs = bind("runs"), reads = bind("reads"), measurements = bind("measurements"), wells = wells,
+              groups = unique(unlist(lapply(res, `[[`, "groups"))))
+  rownames(out$runs) <- NULL; rownames(out$reads) <- NULL
+  if (write) {
+    dd <- read_dictionary(root)
+    pdir <- file.path(exp_dir, "processed"); dir.create(pdir, showWarnings = FALSE)
+    latest <- max(names(res))
+    for (t in c("resazurin_runs", "resazurin_reads", "measurements")) {
+      df <- out[[c(resazurin_runs = "runs", resazurin_reads = "reads", measurements = "measurements")[[t]]]]
+      if (is.null(df) || !nrow(df)) next
+      target <- file.path(pdir, sprintf("%s_%s_%s_v1.csv", t, exp_id, latest))
+      for (o in setdiff(list.files(pdir, paste0("^", t, "_.*\\.csv$"), full.names = TRUE), target)) file.remove(o)
+      write_csv_std(df[, dd$field[dd$table == t]], target)
+    }
+    cat(sprintf("  %s: built %d run(s), %d read(s), %d size measurement(s) from plates started on %d date(s)\n", exp_id, nrow(out$runs),
+                nrow(out$reads), if (is.null(out$measurements)) 0L else nrow(out$measurements), length(res)))
+  }
+  invisible(out)
+}
+
+# Every temperature reading of an experiment, with its plate's target temperature (from the plate metadata
+# sheet) and, when the experiment builds, its run_id and plate_id. NULL when there is no temperature log.
+experiment_temperatures <- function(exp_id, root = repo_root(), wells = NULL) {
+  fl <- raw_files(exp_raw_dir(exp_id, root))
+  if (!length(fl$temps)) return(NULL)
+  tl <- tryCatch(read_sheets(fl$temps, read_temperatures), error = function(e) NULL)
+  if (is.null(tl) || !nrow(tl)) return(NULL)
+  m <- if (length(fl$meta)) tryCatch(read_sheets(fl$meta, read_plate_metadata), error = function(e) NULL) else NULL
+  key <- paste(tl$date, tl$plate)
+  tl$target_c <- if (!is.null(m)) suppressWarnings(as.numeric(m$temperature_c[match(key, paste(m$date, m$plate))])) else NA_real_
+  if (!is.null(wells)) {
+    w <- unique(wells[, c("date", "plate", "run_id", "plate_id")])
+    i <- match(key, paste(w$date, w$plate)); tl$run_id <- w$run_id[i]; tl$plate_id <- w$plate_id[i]
+  } else { tl$run_id <- NA_character_; tl$plate_id <- NA_character_ }
+  tl <- tl[!is.na(tl$temperature_c) & !is.na(tl$timepoint_h), ]
+  tl[order(tl$date, tl$plate, tl$timepoint_h), c("date", "plate", "plate_raw", "run_id", "plate_id", "timepoint_h", "well", "temperature_c",
+                                                 "target_c", "read_time", "instrument_id", "operator_id", "notes")]
+}
+
+# Experiments whose raw folder holds a plate metadata sheet
+experiments_with_sheets <- function(root = repo_root()) {
+  f <- list.files(file.path(root, "data"), recursive = TRUE)
+  f <- f[grepl(METADATA_RE, basename(f), perl = TRUE) & grepl("^[^/]+/[^/]+/raw/[^/]+$", f)]
+  sort(unique(vapply(strsplit(f, "/"), `[`, "", 2)))
+}
+```
+
+# Preview
+
+```{r preview, purl = FALSE}
+exps <- if (nzchar(params$experiment)) trimws(strsplit(params$experiment, ",")[[1]]) else experiments_with_sheets(root)
+for (e in exps) {
+  probs <- check_experiment(exp_raw_dir(e, root), e, root)
+  cat("\n##", e, "\n"); if (nrow(probs)) print(knitr::kable(probs)) else cat("No problems.\n")
+  b <- build_experiment(e, root, write = FALSE)
+  if (!is.null(b)) print(knitr::kable(b$runs[, c("run_id", "run_date", "incubation_temp_c", "container_format", "qc_flag")]))
+}
+```

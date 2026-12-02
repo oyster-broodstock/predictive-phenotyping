@@ -1,2 +1,0 @@
-run_id,experiment_id,node,run_date,protocol_version,reagent_lot,resazurin_ug_ml,antibiotic,incubation_temp_c,container_format,volume_ul,instrument_id,excitation_nm,emission_nm,gain,calibration_standard_id,operator_id,ring_trial_id,sop_deviations,qc_flag,notes
-NOAA-RZ-20271022-01,C1-NOAA-rzpilot,NOAA,2027-10-22,1.0.0,R-27-001A,111,none,20,24_well,1000,NOAA-PR01,530,590,auto,CAL-2027-A,NOAA-OP04,NA,none,1,MOCK DATA

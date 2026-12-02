@@ -80,12 +80,14 @@ if (requireNamespace("readxl", quietly = TRUE)) {
 check(inherits(tryCatch(read_plate_export(file.path(fx, "not_a_plate.txt")), error = function(e) e), "error"), "non-plate file is rejected")
 check(identical(parse_time_hr(c("plate-C-T0.25.txt", "x_T18.75.0.txt", "20260624_round1_T3.txt", "plate-D.txt", "DemoPlate12T3.xlsx", "PLATE.xlsx")),
                 c(0.25, 18.75, 3, NA, 3, NA)), "timepoint from file name")
-check(identical(parse_plate_label(c("plate-C-T0.25.txt", "20260624_round1_T3.txt", "plate-D.txt", "DemoPlate12T3.xlsx")),
-                c("c", "round1", "d", "demoplate12")), "plate label from file name")
+check(identical(parse_plate_label(c("plate-C-T0.25.txt", "20260624_round1_T3.txt", "plate-D.txt", "DemoPlate12T3.xlsx",
+                                   "20250610_21C_plate1_T0.txt", "20271021_Plate-B_T0.csv", "20271021_tank3_plate_2_T0.xlsx")),
+                c("c", "round1", "d", "demoplate12", "1", "b", "2")), "plate label from file name (the part starting with 'plate', else the middle part)")
 td <- file.path(tempdir(), "exports_list"); unlink(td, recursive = TRUE); dir.create(file.path(td, "20261125"), recursive = TRUE)
-for (f in c("P1_T0.csv", "P1_T1.xlsx", "resazurin_layout_run01.csv", "resazurin_reads_C1-UW-rzpilot_20261125_v1.csv", "~$P1_T1.xlsx", "photo.jpg", "20261125/P2_T0.txt"))
+for (f in c("P1_T0.csv", "P1_T1.xlsx", "resazurin_layout_run01.csv", "resazurin_reads_C1-UW-rzpilot_20261125_v1.csv", "~$P1_T1.xlsx", "photo.jpg", "20261125/P2_T0.txt",
+           "plate_metadata_C1-UW-rzpilot_20261125.csv", "sizes_C1-UW-rzpilot_20261125.xlsx"))
   writeLines("x", file.path(td, f))
-check(identical(sort(basename(list_export_files(td))), c("P1_T0.csv", "P1_T1.xlsx")), "list_export_files skips tables, layouts, lock files and other files")
+check(identical(sort(basename(list_export_files(td))), c("P1_T0.csv", "P1_T1.xlsx")), "list_export_files skips tables, metadata and size sheets, lock files and other files")
 check(identical(sort(basename(list_export_files(td, recursive = TRUE))), c("P1_T0.csv", "P1_T1.xlsx", "P2_T0.txt")), "list_export_files recursive looks in dated subfolders")
 check(isTRUE(all.equal(parse_timepoint_hr(c("T0", "1.5", "4h", "90min")), c(0, 1.5, 4, 1.5))), "layout timepoint labels")
 ```

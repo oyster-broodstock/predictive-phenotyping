@@ -1,0 +1,7 @@
+date,plate,well,well_type,unit_id,temperature_c,treatment,operator_id,instrument_id,reagent_lot,resazurin_ug_ml,antibiotic,volume_ul,gain,protocol_version,sop_deviations,exclude,exclude_reason,notes
+20271021,plate1,A1,blank,,20,,UW-OP04,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,FALSE,,
+20271021,plate1,A2,sample,C1-UW-PAC-NET-U001,20,control,UW-OP04,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,FALSE,,
+20271021,plate1,A3,sample,C1-UW-PAC-NET-U002,20,control,UW-OP04,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,TRUE,oyster gaping before T0,
+20271021,plate1,A4,sample,C1-UW-PAC-NET-U003,20,heat-hardened,UW-OP04,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,FALSE,,
+20271021,plate2,A1,blank,,36,,UW-OP04,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,FALSE,,
+20271021,plate2,A2,sample,C1-UW-PAC-NET-U004,36,control,UW-OP04,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,FALSE,,

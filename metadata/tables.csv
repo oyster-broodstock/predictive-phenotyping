@@ -6,9 +6,9 @@ families,one family or spawn batch,family_id,Node,per cycle,Ag Data Commons,All,
 animals,one tagged offspring,animal_id,Node,quarterly,Ag Data Commons,"TAMU, ARS (tagged)",raw,Draft,
 deployment_units,one basket/bag/cage,unit_id,Node,quarterly,Ag Data Commons,All,raw,Draft,
 field_survival,one unit count on one date,unit_id + obs_date,Node,quarterly,Ag Data Commons,All,raw,Draft,
-measurements,one animal measured once,measurement_id,Node,quarterly,Ag Data Commons,All,raw,Draft,
-resazurin_runs,one plate-reader session,run_id,Node,quarterly,Ag Data Commons,All,raw,Draft,
-resazurin_reads,one well at one timepoint (raw),plate_id + well + timepoint_h,Node,quarterly,Ag Data Commons,All,raw,Draft,
+measurements,one animal measured once,measurement_id,Node,quarterly,Ag Data Commons,All,processed,Draft,"built by code/resazurin/build.Rmd from the plate-reader exports, plate metadata sheet and size sheet in raw/ (proposed 2026-12-02)"
+resazurin_runs,one plate-reader session,run_id,Node,quarterly,Ag Data Commons,All,processed,Draft,"built by code/resazurin/build.Rmd from the plate-reader exports, plate metadata sheet and size sheet in raw/ (proposed 2026-12-02)"
+resazurin_reads,one well at one timepoint (raw),plate_id + well + timepoint_h,Node,quarterly,Ag Data Commons,All,processed,Draft,"built by code/resazurin/build.Rmd from the plate-reader exports, plate metadata sheet and size sheet in raw/ (proposed 2026-12-02)"
 resazurin_summary,one animal per run (derived),animal_key + run_id,Coordinator pipeline,quarterly,Ag Data Commons,All,processed,Draft,
 physiology,one sample x assay,sample_id + assay,Node,quarterly,Ag Data Commons,TBD,raw,Draft,
 disease_qpcr,one sample x pathogen,sample_id + target,Node,quarterly,Ag Data Commons,VIMS (Dermo/MSX); ARS (OsHV-1),raw,Draft,

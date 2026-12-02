@@ -27,3 +27,6 @@ outputs/html/
 code/**/*.html
 code/**/*_files/
 *.knit.md
+
+# scratch folder for files Claude hands over (not part of the repo)
+Claude outputs/

@@ -1,6 +1,0 @@
-plate,well,well_type,unit_id,animal_id,measurement_id,timepoint,exclude,exclude_reason
-C,A1,sample,C1-UW-PAC-NET-U001,NA,C1-UW-PAC-NET-U001-20271021-01,,FALSE,
-C,A2,sample,C1-UW-PAC-NET-U002,NA,C1-UW-PAC-NET-U002-20271021-01,,FALSE,
-C,A3,sample,C1-UW-PAC-NET-U003,NA,C1-UW-PAC-NET-U003-20271021-01,,TRUE,animal gaping before T0
-C,D5,blank,NA,NA,NA,,FALSE,
-C,D6,blank,NA,NA,NA,,FALSE,
