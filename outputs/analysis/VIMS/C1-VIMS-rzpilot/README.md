@@ -1,6 +1,6 @@
 # Analysis outputs: C1-VIMS-rzpilot
 
-Made on 2026-12-02 by `code/experiment_report.Rmd`, rz-pipeline v1.0.0. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
+Made on 2026-12-02 by `code/experiment_report.Rmd`, rz-pipeline v1.0.0, commit 0a89534. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
 
 Data report: [`data_report_C1-VIMS-rzpilot_20261202.md`](../../../data_reports/VIMS/C1-VIMS-rzpilot/data_report_C1-VIMS-rzpilot_20261202.md)
 

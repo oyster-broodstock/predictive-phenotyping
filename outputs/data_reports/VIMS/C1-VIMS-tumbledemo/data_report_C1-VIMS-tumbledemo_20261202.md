@@ -1,8 +1,8 @@
 # Data report: C1-VIMS-tumbledemo
 
-2026-12-02 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0
+2026-12-02 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit 0a89534
 
-**C1-VIMS-tumbledemo** (VIMS node) has 50 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261112), 12 plate(s) and 99 animal(s) analysed. Validation: **0 error(s)**, 2 warning(s) for this experiment. ANOVA on AUC (corrected_fc): temp_c (between plates) F = 1.898, p = 0.211; tumbled (between plates) F = 0.2399, p = 0.639; temp_c:tumbled (between plates) F = 0.261, p = 0.625; tumbled (within plates) F = 7.023, p = 0.010; temp_c:tumbled (within plates) F = 0.07288, p = 0.788.
+**C1-VIMS-tumbledemo** (VIMS node) has 2 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261112), 12 plate(s) and 99 animal(s) analysed. Validation: **13 error(s)**, 2 warning(s) for this experiment. ANOVA on AUC (corrected_fc): temp_c (between plates) F = 2.277, p = 0.166.
 
 > **Note:** No shell sizes, so results use the blank-corrected fold change (`corrected_fc`), not size-normalized metabolism.
 
@@ -15,8 +15,8 @@
 | cycle | C1 |
 | title | USDA team demo: tumbled vs not tumbled oysters at 36 and ~24 C (12-well plates) |
 | assays | resazurin_runs;resazurin_reads |
-| start_date | 2026-11-12 |
-| end_date | 2026-11-12 |
+| start_date | 11/12/26 |
+| end_date | 11/12/26 |
 | status | complete |
 | contact_operator_id | VIMS-OP01 |
 | drive_folder | NA |
@@ -28,7 +28,7 @@ Experiment README: [README.md](../../../../data/VIMS/C1-VIMS-tumbledemo/README.m
 
 | folder | tables | upload_sheets | plate_reader_files |
 |---|---|---|---|
-| raw/ |  | plate_metadata_C1-VIMS-tumbledemo.csv, temperature_C1-VIMS-tumbledemo.csv | 48 |
+| raw/ |  | plate_metadata_C1-VIMS-tumbledemo.csv, temperature_C1-VIMS-tumbledemo.csv | 0 |
 | processed/ | resazurin_curve_features, resazurin_metabolism, resazurin_reads, resazurin_runs, resazurin_summary |  | 0 |
 
 | table | stage | rows | qc_flags |
@@ -43,8 +43,21 @@ Experiment README: [README.md](../../../../data/VIMS/C1-VIMS-tumbledemo/README.m
 
 | level | file | row | field | message |
 |---|---|---|---|---|
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate metadata sheet but no plate-reader files in raw/ |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate1' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate1_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate2' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate2_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate3' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate3_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate4' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate4_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate5' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate5_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate6' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate6_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate7' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate7_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate8' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate8_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate9' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate9_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate10' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate10_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate11' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate11_T0.txt) |
+| ERROR | data/VIMS/C1-VIMS-tumbledemo/raw/plate_metadata_C1-VIMS-tumbledemo.csv |  |  | Plate 'plate12' on 20261112 is in the metadata sheet but has no plate-reader files (expected names like 20261112_plate12_T0.txt) |
+| WARNING | data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_runs_C1-VIMS-tumbledemo_20261112_v1.csv | 2,3 | run_date | run_date is outside the experiment's start/end dates in metadata/experiments.csv |
 | WARNING | data/VIMS/C1-VIMS-tumbledemo/raw |  |  | No size sheet (sizes_C1-VIMS-tumbledemo.csv): results will not be normalized by shell size |
-| WARNING | data/VIMS/C1-VIMS-tumbledemo/raw/20261112_plate9_T1.xlsx |  |  | Plate '9' (20261112) has no T0 file, so its curves can't be calculated |
 
 ## Resazurin runs
 
@@ -79,8 +92,7 @@ From the temperature log: 196 readings. Points are single readings, the line is 
 
 | run | plates | timepoints | readings | target_c | mean_c | range_c | max_deviation_c | check |
 |---|---|---|---|---|---|---|---|---|
-| VIMS-RZ-20261112-01 | 6 | 4 | 100 | 36 | 35.93 | 35.1 to 36.7 | -0.65 | ok |
-| VIMS-RZ-20261112-02 | 6 | 4 | 96 | 24 | 23.89 | 23.1 to 24.5 | -0.55 | ok |
+| 20261112 (no run) | 12 | 4 | 196 | 24, 36 | 30.03 | 23.1 to 36.7 | -0.65 | ok |
 
 Every plate stayed within the tolerance of its target at every timepoint.
 
@@ -92,16 +104,16 @@ Every plate and timepoint: [temperature_summary_C1-VIMS-tumbledemo.csv](../../..
 
 | table | qc_flag | reason (notes) | records |
 |---|---|---|---|
-| resazurin_metabolism | 9 | no T0 read for this animal | 27 |
 | resazurin_summary | 9 | no shell_length_mm for this animal | 99 |
 | resazurin_summary | 9 | no shell_length_mm for this animal; no T0 read | 9 |
+| resazurin_metabolism | 9 | no T0 read for this animal | 27 |
 | resazurin_runs | 9 | plates: 1 = P1; 2 = P2; 5 = P3; 6 = P4; 9 = P5; 10 = P6; built from 23 export(s) starte... | 1 |
 | resazurin_runs | 9 | plates: 3 = P1; 4 = P2; 7 = P3; 8 = P4; 11 = P5; 12 = P6; built from 24 export(s) start... | 1 |
 | resazurin_metabolism | 9 | see resazurin_summary for this animal | 396 |
 
 ## Results
 
-Each animal's AUC of `corrected_fc`. 99 animal(s) analysed; 9 left out because they are flagged 4 or 9 or have no AUC. Groups: `temp_c`, `tumbled`.
+Each animal's AUC of `corrected_fc`. 99 animal(s) analysed; 9 left out because they are flagged 4 or 9 or have no AUC. Groups: `temp_c`.
 
 ![curves_mean_by_group_C1-VIMS-tumbledemo.png](data_report_C1-VIMS-tumbledemo_20261202_files/curves_mean_by_group_C1-VIMS-tumbledemo.png)
 
@@ -111,41 +123,24 @@ Each animal's AUC of `corrected_fc`. 99 animal(s) analysed; 9 left out because t
 
 | group_by | group | n | mean_auc | sd | se | median | min | max |
 |---|---|---|---|---|---|---|---|---|
-| group | temp_c 24 · tumbled no | 27 | 24.84 | 22.2 | 4.273 | 18.7 | 1.695 | 97.64 |
-| group | temp_c 24 · tumbled yes | 27 | 17.23 | 12.35 | 2.376 | 13.83 | 1.475 | 64.85 |
-| group | temp_c 36 · tumbled no | 21 | 35.91 | 20.38 | 4.448 | 29.35 | 5.032 | 83.93 |
-| group | temp_c 36 · tumbled yes | 24 | 27.22 | 6.368 | 1.3 | 25.71 | 15.91 | 38.86 |
-| temp_c | 24 | 54 | 21.04 | 18.2 | 2.477 | 16.36 | 1.475 | 97.64 |
-| temp_c | 36 | 45 | 31.27 | 15.14 | 2.257 | 27.23 | 5.032 | 83.93 |
-| tumbled | no | 48 | 29.68 | 21.92 | 3.163 | 23.21 | 1.695 | 97.64 |
-| tumbled | yes | 51 | 21.93 | 11.1 | 1.555 | 21.87 | 1.475 | 64.85 |
+| group | temp_c 24 | 54 | 21.04 | 18.2 | 2.477 | 16.36 | 1.475 | 97.64 |
+| group | temp_c 36 | 45 | 31.27 | 15.14 | 2.257 | 27.23 | 5.032 | 83.93 |
 
 ### ANOVA
 
-Model: `y ~ temp_c * tumbled + Error(plate_id)`
+Model: `y ~ temp_c + Error(plate_id)`
 
 | stratum | term | df | sum_sq | mean_sq | F | p |
 |---|---|---|---|---|---|---|
-| between plates | temp_c | 1 | 2572 | 2572 | 1.898 | 0.211 |
-| between plates | tumbled | 1 | 325.1 | 325.1 | 0.2399 | 0.639 |
-| between plates | temp_c:tumbled | 1 | 353.7 | 353.7 | 0.261 | 0.625 |
-| between plates | Residuals | 7 | 9486 | 1355 |  |  |
-| within plates | tumbled | 1 | 1319 | 1319 | 7.023 | 0.010 |
-| within plates | temp_c:tumbled | 1 | 13.69 | 13.69 | 0.07288 | 0.788 |
-| within plates | Residuals | 86 | 16150 | 187.8 |  |  |
+| between plates | temp_c | 1 | 2572 | 2572 | 2.277 | 0.166 |
+| between plates | Residuals | 9 | 10160 | 1129 |  |  |
+| within plates | Residuals | 88 | 17490 | 198.7 |  |  |
 
 ### Pairwise comparisons (t-tests, Holm-adjusted)
 
 | factor | level_a | level_b | mean_diff | p_holm |
 |---|---|---|---|---|
 | temp_c | 36 | 24 | 10.24 | 0.003 |
-| tumbled | yes | no | -7.749 | 0.027 |
-| group | temp_c 24 · tumbled yes | temp_c 24 · tumbled no | -7.605 | 0.246 |
-| group | temp_c 36 · tumbled no | temp_c 24 · tumbled no | 11.07 | 0.119 |
-| group | temp_c 36 · tumbled yes | temp_c 24 · tumbled no | 2.379 | 0.610 |
-| group | temp_c 36 · tumbled no | temp_c 24 · tumbled yes | 18.67 | 0.001 |
-| group | temp_c 36 · tumbled yes | temp_c 24 · tumbled yes | 9.984 | 0.136 |
-| group | temp_c 36 · tumbled yes | temp_c 36 · tumbled no | -8.689 | 0.246 |
 
 ## All outputs
 

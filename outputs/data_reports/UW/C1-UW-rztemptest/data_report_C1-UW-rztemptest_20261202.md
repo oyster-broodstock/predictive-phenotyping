@@ -1,8 +1,8 @@
 # Data report: C1-UW-rztemptest
 
-2026-12-02 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0
+2026-12-02 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit 0a89534
 
-**C1-UW-rztemptest** (UW node) has 38 raw file(s), with 6 resazurin run(s) started on 5 date(s) (20250601, 20250610, 20250620, 20250627, 20250820), 6 plate(s) and 144 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): temp_c F = 13.41, p = <0.001.
+**C1-UW-rztemptest** (UW node) has 38 raw file(s), with 6 resazurin run(s) started on 5 date(s) (20250601, 20250610, 20250620, 20250627, 20250820), 6 plate(s) and 144 animal(s) analysed. Validation: **0 error(s)**, 1 warning(s) for this experiment. ANOVA on AUC (metabolism): temp_c F = 13.41, p = <0.001.
 
 > **Note:** Each `temp_c` group was on its own plate, so group and plate effects can't be separated. The tests treat animals as replicates; a difference could come from the plate rather than the treatment.
 
@@ -15,8 +15,8 @@
 | cycle | C1 |
 | title | TEST: resazurin at six temperatures (21-45 C) on seed oysters |
 | assays | resazurin_runs;resazurin_reads;measurements |
-| start_date | 2025-06-01 |
-| end_date | 2025-08-20 |
+| start_date | 6/1/25 |
+| end_date | 8/20/25 |
 | status | complete |
 | contact_operator_id | UW-OP01 |
 | drive_folder | NA |
@@ -42,7 +42,9 @@ Experiment README: [README.md](../../../../data/UW/C1-UW-rztemptest/README.md)
 
 ## Validation
 
-All checks passed for this experiment.
+| level | file | row | field | message |
+|---|---|---|---|---|
+| WARNING | data/UW/C1-UW-rztemptest/processed/resazurin_runs_C1-UW-rztemptest_20250820_v1.csv | 2,3,4,5,6,7 | run_date | run_date is outside the experiment's start/end dates in metadata/experiments.csv |
 
 ## Resazurin runs
 

@@ -1,6 +1,6 @@
 # Data report: C1-HUB-ring1
 
-2026-12-02 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments
+2026-12-02 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments · commit 0a89534
 
 **C1-HUB-ring1** (HUB node) has 1 raw file(s). Validation: **0 error(s)**, 0 warning(s) for this experiment.
 
@@ -13,8 +13,8 @@
 | cycle | C1 |
 | title | Cycle 1 resazurin ring trial RT-C1-1 (MOCK) |
 | assays | resazurin_runs;ring_trials |
-| start_date | 2028-02-15 |
-| end_date | 2028-03-01 |
+| start_date | 2/15/28 |
+| end_date | 3/1/28 |
 | status | complete |
 | contact_operator_id | HUB-OP01 |
 | drive_folder | NA |

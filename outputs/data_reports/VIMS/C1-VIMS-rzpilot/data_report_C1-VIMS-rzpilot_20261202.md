@@ -1,8 +1,8 @@
 # Data report: C1-VIMS-rzpilot
 
-2026-12-02 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0
+2026-12-02 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit 0a89534
 
-**C1-VIMS-rzpilot** (VIMS node) has 8 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271020), 1 plate(s) and 20 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): treatment F = 0.7314, p = 0.404.
+**C1-VIMS-rzpilot** (VIMS node) has 8 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271020), 1 plate(s) and 20 animal(s) analysed. Validation: **0 error(s)**, 1 warning(s) for this experiment. ANOVA on AUC (metabolism): treatment F = 0.7314, p = 0.404.
 
 ## Experiment
 
@@ -13,8 +13,8 @@
 | cycle | C1 |
 | title | Cycle 1 resazurin pilot (MOCK) |
 | assays | measurements;resazurin_runs;resazurin_reads;resazurin_summary |
-| start_date | 2027-10-20 |
-| end_date | 2027-10-20 |
+| start_date | 10/20/27 |
+| end_date | 10/20/27 |
 | status | complete |
 | contact_operator_id | VIMS-OP04 |
 | drive_folder | NA |
@@ -40,7 +40,9 @@ Experiment README: [README.md](../../../../data/VIMS/C1-VIMS-rzpilot/README.md)
 
 ## Validation
 
-All checks passed for this experiment.
+| level | file | row | field | message |
+|---|---|---|---|---|
+| WARNING | data/VIMS/C1-VIMS-rzpilot/processed/resazurin_runs_C1-VIMS-rzpilot_20271020_v1.csv | 2 | run_date | run_date is outside the experiment's start/end dates in metadata/experiments.csv |
 
 ## Resazurin runs
 
