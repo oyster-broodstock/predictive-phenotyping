@@ -52,7 +52,7 @@ jobs:
           INPUT: ${{ inputs.experiment }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
-            list=$(git diff --name-only "origin/$BASE...HEAD" -- 'data/*/*/raw' | awk -F/ 'NF>=4 {print $3}' | sort -u | paste -sd, -)
+            list=$(git diff --name-only "origin/$BASE...HEAD" -- 'data/*/*/raw/*' | awk -F/ 'NF>=4 {print $3}' | sort -u | paste -sd, -)
             [ -n "$list" ] || { echo "No raw data changed"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; }
           else
             list="$INPUT"
