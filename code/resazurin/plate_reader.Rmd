@@ -1,0 +1,455 @@
+---
+title: "plate_reader: read fluorescence out of any plate-reader export"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+params:
+  files: ""
+---
+
+These functions read fluorescence values out of plate-reader export files, whichever instrument wrote them. Base R only; `.xlsx` files also need the `readxl` package. Other notebooks load them with `source_rmd()`.
+
+```r
+x <- read_plate_export("plate-C-T0.25.txt")
+x$reads      # data.frame: row, col, well, value, value_flag
+x$format     # "96_well" / "48_well" / "24_well" / "12_well" / "6_well"
+x$metadata   # datetime, reader, serial, excitation_nm, emission_nm, gain, temperature_c, plate_type
+x$detector   # which layout was recognised
+```
+
+**Check a new instrument's files.** Knit with parameters and set `files` to a folder or a file path (relative paths are relative to the repo). The report at the end shows what was detected in each file. With `files` left empty, it runs on the test files in `code/resazurin/tests/fixtures/plate_formats/`.
+
+**Layouts recognised**, tried in this order:
+
+1. **`gen5_results`.** Agilent/BioTek Gen5 text export: a `Results` line followed by a grid.
+2. **`skanit`.** Thermo Scientific SkanIt export (`.xlsx`): a `Measurement results` sheet whose grid's corner cell is the unit (`RFU`). Read time comes from the ISO time stamp under the file name and Ex/Em from the `Ex 530 nm, Em 590 nm` line. The second grid in the sheet (`Sample`, the well contents) is ignored.
+3. **`grid`.** Any plate-shaped grid: a header row of column numbers 1..N followed by rows that start A, B, C… This covers Tecan (Magellan and i-control, including the `<>` corner cell), Molecular Devices SoftMax Pro (rows carry a temperature instead of letters), PerkinElmer/Revvity, BMG "matrix" exports and hand-made CSV grids. Delimiters can be tab, comma or semicolon, and decimal commas are handled.
+4. **`long`.** One row per well: a column named Well, Well ID or Position (or separate Row and Column columns) plus a value column such as Raw Data, RFU, Fluorescence, Value, Result or Signal. This covers BMG CLARIOstar/Omega "table" exports and LIMS dumps.
+
+**Plate format** comes from the number of columns in the grid (12 → 96, 8 → 48, 6 → 24, 4 → 12, 3 → 6). For one-row-per-well tables it comes from the largest row letter and column number, and it is cross-checked against the file's "Plate Type" line. Saturated reads (`OVRFLW`, `Overflow`, `Sat`, …) become `NA` with `value_flag = "overflow"`.
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+
+```
+
+# Plate formats
+
+```{r formats}
+PLATE_FORMATS <- data.frame(
+  format = c("96_well", "48_well", "24_well", "12_well", "6_well"),
+  rows   = c(8, 6, 4, 3, 2),
+  cols   = c(12, 8, 6, 4, 3),
+  stringsAsFactors = FALSE)
+
+# Corner cell of a grid that names the unit (Thermo SkanIt writes "RFU")
+UNIT_CORNER <- c("rfu", "rlu", "od", "abs", "fluorescence", "value", "values", "raw data")
+
+OVERFLOW_TOKENS <- c("ovrflw", "overflow", "over", "sat", "saturated", "*", "#sat", "high", ">max")
+```
+
+
+# Reading the file as text
+
+`.txt`, `.csv` and `.tsv` exports are read as text, including UTF-16 "Unicode" text from Windows instruments and Latin-1. `.xlsx` workbooks are converted sheet by sheet into tab-separated lines, so all the detectors below work on the same input.
+
+```{r text-input}
+read_export_lines <- function(path) {
+  ext <- tolower(tools::file_ext(path))
+  if (ext %in% c("xlsx", "xls", "xlsm")) {
+    if (!requireNamespace("readxl", quietly = TRUE))
+      stop("Reading ", basename(path), " needs the 'readxl' package: install.packages('readxl'), ",
+           "or export the plate as .txt/.csv from the instrument software.")
+    out <- character()
+    for (sh in readxl::excel_sheets(path)) {
+      m <- suppressMessages(readxl::read_excel(path, sheet = sh, col_names = FALSE,
+                                               col_types = "text", .name_repair = "minimal"))
+      if (!nrow(m)) next
+      m <- as.matrix(m); m[is.na(m)] <- ""
+      out <- c(out, paste0("##sheet\t", sh), apply(m, 1, paste, collapse = "\t"))
+    }
+    return(out)
+  }
+  bytes <- readBin(path, "raw", file.info(path)$size)
+  if (length(bytes) >= 2 && ((bytes[1] == as.raw(0xFF) && bytes[2] == as.raw(0xFE)) ||
+                             (bytes[1] == as.raw(0xFE) && bytes[2] == as.raw(0xFF)))) {
+    txt <- iconv(list(bytes), from = "UTF-16", to = "UTF-8")       # Windows "Unicode" text
+  } else {
+    if (length(bytes) >= 3 && all(bytes[1:3] == as.raw(c(0xEF, 0xBB, 0xBF)))) bytes <- bytes[-(1:3)]
+    bytes <- bytes[bytes != as.raw(0)]
+    txt <- rawToChar(bytes)
+    if (!validUTF8(txt)) txt <- iconv(txt, from = "latin1", to = "UTF-8")
+  }
+  lines <- strsplit(txt, "\r\n|\n|\r")[[1]]
+  lines
+}
+
+# Split one line into cells, guessing the delimiter
+split_cells <- function(line) {
+  delim <- if (grepl("\t", line)) "\t" else {
+    n_semi <- lengths(regmatches(line, gregexpr(";", line)))
+    n_comma <- lengths(regmatches(line, gregexpr(",", line)))
+    if (n_semi > 0 && n_semi >= n_comma) ";" else ","
+  }
+  cells <- if (delim == ",") {
+    tryCatch(scan(text = line, what = "", sep = ",", quote = "\"", quiet = TRUE,
+                  na.strings = character(0), strip.white = TRUE, blank.lines.skip = FALSE),
+             error = function(e) strsplit(line, ",", fixed = TRUE)[[1]])
+  } else strsplit(line, delim, fixed = TRUE)[[1]]
+  cells <- trimws(gsub('^"|"$', "", cells))
+  attr(cells, "delim") <- delim
+  cells
+}
+
+# Cell text -> number; overflow / saturated reads become NA with a flag
+parse_number <- function(x, decimal_comma = FALSE) {
+  x <- trimws(x)
+  flag <- ifelse(tolower(x) %in% OVERFLOW_TOKENS, "overflow", "")
+  y <- x
+  if (decimal_comma) y <- gsub(",", ".", y, fixed = TRUE)
+  y <- gsub("[[:space:]]", "", y)
+  num <- suppressWarnings(as.numeric(y))
+  flag[is.na(num) & flag == "" & nzchar(x)] <- "non_numeric"
+  list(value = num, flag = flag)
+}
+```
+
+
+# Detectors
+
+`find_grids()` finds every block made of a header of column numbers 1..N followed by rows A, B, C… `find_long()` finds a table with a well column and a value column.
+
+```{r detectors}
+# Every "header of column numbers 1..N then rows A, B, C..." block in the file
+find_grids <- function(lines) {
+  grids <- list()
+  i <- 1
+  while (i <= length(lines)) {
+    cells <- split_cells(lines[i])
+    ints <- suppressWarnings(as.integer(cells))
+    pos <- which(!is.na(ints) & grepl("^[0-9]+$", cells))
+    lead_hdr <- if (length(pos)) cells[seq_len(min(pos) - 1)] else character()
+    hdr_ok <- length(pos) >= 3 && identical(ints[pos], seq_along(pos)) &&
+      length(pos) %in% PLATE_FORMATS$cols &&
+      all(diff(pos) == 1) && length(lead_hdr) <= 2 &&
+      all(lead_hdr == "" | tolower(lead_hdr) %in% c("<>", "well", "row", "#", UNIT_CORNER) | grepl("^temp", tolower(lead_hdr)))
+    if (!hdr_ok) { i <- i + 1; next }
+    letterless_ok <- any(grepl("^temp", tolower(lead_hdr)))   # SoftMax Pro: rows carry temperature, not letters
+    n_col <- length(pos)
+    rows <- list(); j <- i + 1
+    while (j <= length(lines)) {
+      rc <- split_cells(lines[j])
+      expect <- LETTERS[length(rows) + 1]
+      if (max(pos) > length(rc) || all(!nzchar(rc[pos]))) break
+      lead <- rc[seq_len(max(min(pos) - 1, 1))]
+      letter <- toupper(lead[grepl("^[A-Za-z]$", lead)][1])
+      if (is.na(letter) && letterless_ok && length(rows) < 8) letter <- expect
+      if (is.na(letter) || letter != expect) break
+      rows[[length(rows) + 1]] <- rc[pos]
+      j <- j + 1
+    }
+    if (length(rows)) {
+      fmt <- PLATE_FORMATS[PLATE_FORMATS$cols == n_col, ]
+      label <- ""
+      k <- i - 1
+      while (k >= 1 && k >= i - 3) { if (nzchar(trimws(lines[k]))) { label <- trimws(lines[k]); break }; k <- k - 1 }
+      delim <- attr(split_cells(lines[i]), "delim")
+      raw <- do.call(rbind, rows)
+      dc <- delim == ";" && any(grepl("^-?[0-9]+,[0-9]+$", raw))
+      pv <- parse_number(as.vector(t(raw)), decimal_comma = dc)
+      grids[[length(grids) + 1]] <- list(
+        line = i, label = label, format = fmt$format, n_rows = length(rows), n_cols = n_col,
+        expected_rows = fmt$rows,
+        reads = data.frame(row = rep(LETTERS[seq_along(rows)], each = n_col),
+                           col = rep(seq_len(n_col), times = length(rows)),
+                           value = pv$value, value_flag = pv$flag, raw = as.vector(t(raw)),
+                           stringsAsFactors = FALSE))
+    }
+    i <- max(j, i + 1)
+  }
+  grids
+}
+
+WELL_COL_RE  <- "^(well|well ?id|well ?name|well ?position|position|wells|sample ?well)$"
+
+VALUE_COL_RE <- "(raw ?data|rfu|fluor|value|result|signal|counts|measurement|intensity|reading|^read|blank corrected)"
+
+find_long <- function(lines) {
+  for (i in seq_along(lines)) {
+    cells <- split_cells(lines[i])
+    low <- tolower(cells)
+    wcol <- which(grepl(WELL_COL_RE, low))[1]
+    rcol <- which(low %in% c("row", "well row"))[1]; ccol <- which(low %in% c("col", "column", "well col", "well column"))[1]
+    if (is.na(wcol) && (is.na(rcol) || is.na(ccol))) next
+    # collect the table body
+    body <- list(); j <- i + 1
+    while (j <= length(lines) && nzchar(trimws(lines[j]))) {
+      rc <- split_cells(lines[j]); length(rc) <- length(cells); rc[is.na(rc)] <- ""
+      body[[length(body) + 1]] <- rc; j <- j + 1
+    }
+    if (length(body) < 2) next
+    body <- do.call(rbind, body)
+    well <- if (!is.na(wcol)) toupper(gsub("[[:space:]]", "", body[, wcol])) else
+      paste0(toupper(body[, rcol]), body[, ccol])
+    m <- regmatches(well, regexec("^([A-H])0*([0-9]{1,2})$", well))
+    ok <- lengths(m) == 3
+    if (mean(ok) < 0.8) next
+    # value column: named like a measurement, else the most numeric remaining column
+    cand <- setdiff(seq_along(cells), c(wcol, rcol, ccol))
+    named <- cand[grepl(VALUE_COL_RE, low[cand])]
+    numeric_share <- vapply(cand, function(k) mean(!is.na(suppressWarnings(as.numeric(gsub(",", ".", body[ok, k]))))), 0)
+    vcol <- if (length(named)) named[which.max(numeric_share[match(named, cand)])] else cand[which.max(numeric_share)]
+    if (!length(vcol) || is.na(vcol)) next
+    dc <- attr(split_cells(lines[i]), "delim") == ";"
+    pv <- parse_number(body[ok, vcol], decimal_comma = dc)
+    rows <- vapply(m[ok], `[`, "", 2); cols <- as.integer(vapply(m[ok], `[`, "", 3))
+    r_idx <- match(rows, LETTERS)
+    fits <- PLATE_FORMATS[PLATE_FORMATS$rows >= max(r_idx) & PLATE_FORMATS$cols >= max(cols), ]
+    fmt <- fits[which.min(fits$rows * fits$cols), ]
+    if (!nrow(fmt)) next
+    return(list(list(line = i, label = cells[vcol], format = fmt$format, n_rows = max(r_idx),
+                     n_cols = max(cols), expected_rows = fmt$rows,
+                     reads = data.frame(row = rows, col = cols, value = pv$value, value_flag = pv$flag,
+                                        raw = body[ok, vcol], stringsAsFactors = FALSE))))
+  }
+  list()
+}
+```
+
+
+# Run metadata from the file header
+
+Read date and time, reader model and serial, plate type, excitation and emission, gain, and temperature are taken from the header when present.
+
+```{r metadata}
+kv <- function(lines, key_re) {
+  hit <- grep(key_re, lines, ignore.case = TRUE, perl = TRUE, value = TRUE)
+  if (!length(hit)) return(NA_character_)
+  v <- sub(paste0(".*?", key_re, "[[:space:]:=;,\t]*"), "", hit[1], ignore.case = TRUE, perl = TRUE)
+  v <- trimws(gsub("[\t;]+", " ", v))
+  if (nzchar(v)) v else NA_character_
+}
+
+parse_datetime_text <- function(date_txt, time_txt) {
+  if (is.na(date_txt)) return(NA_character_)
+  d <- NA
+  for (f in c("%m/%d/%Y", "%Y-%m-%d", "%Y/%m/%d", "%d.%m.%Y", "%d/%m/%Y", "%m/%d/%y", "%d-%b-%Y", "%B %d, %Y")) {
+    d <- as.Date(sub(" .*$", "", date_txt), format = f)
+    if (f == "%B %d, %Y") d <- as.Date(date_txt, format = f)
+    if (!is.na(d) && d > as.Date("1990-01-01")) break
+  }
+  if (is.na(d)) return(NA_character_)
+  tm <- NA_character_
+  src <- if (!is.na(time_txt)) time_txt else sub("^[^ ]+ ?", "", date_txt)
+  for (f in c("%I:%M:%S %p", "%I:%M %p", "%H:%M:%S", "%H:%M")) {
+    p <- strptime(trimws(src), f, tz = "UTC")
+    if (!is.na(p)) { tm <- format(p, "%H:%M:%S"); break }
+  }
+  if (is.na(tm)) format(d) else paste0(format(d), "T", tm)
+}
+
+extract_metadata <- function(lines) {
+  txt <- paste(lines, collapse = "\n")
+  num_after <- function(re) {
+    m <- regmatches(txt, regexpr(re, txt, ignore.case = TRUE, perl = TRUE))
+    if (!length(m)) return(NA_real_)
+    as.numeric(sub(".*?([0-9]+(\\.[0-9]+)?)[^0-9]*$", "\\1", m, perl = TRUE))
+  }
+  date_txt <- kv(lines, "^(Date|Date of measurement|Measurement date|Read date)\\b:?")
+  time_txt <- kv(lines, "^(Time|Time of measurement|Read time)\\b:?")
+  plate_type <- NA_character_
+  for (key in c("^Plate Type\\b:?", "^Plate format\\b:?", "^Microplate\\b:?", "^Plate definition\\b:?", "^Plate\\b:?")) {
+    plate_type <- kv(lines, key)
+    loose_key <- key %in% c("^Plate Type\\b:?", "^Plate format\\b:?")
+    if (!is.na(plate_type) && grepl(if (loose_key) "well|[^0-9](96|48|24|12|6)[^0-9]" else "(96|48|24|12|6)[ -]?well",
+                                    paste0(" ", plate_type, " "), ignore.case = TRUE)) break
+    plate_type <- NA_character_
+  }
+  pw <- suppressWarnings(as.integer(sub("^.*?\\b(96|48|24|12|6)[ -]?(well|wells|-well)?\\b.*$", "\\1", plate_type, perl = TRUE, ignore.case = TRUE)))
+  gain <- kv(lines, "Gain")
+  gain <- if (!is.na(gain)) sub("^([0-9]+|auto|optimal|manual)\\b.*$", "\\1", gain, ignore.case = TRUE, perl = TRUE) else NA
+  ex <- num_after("(Excitation|\\bEx\\b)[^0-9\\n]{0,30}[0-9]{3}")
+  em <- num_after("(Emission|\\bEm\\b)[^0-9\\n]{0,30}[0-9]{3}")
+  if (is.na(ex) || is.na(em)) {            # BMG style "Raw Data (530-20/590-20)" or "528/20,590/20"
+    m <- regmatches(txt, regexpr("\\b([3-8][0-9]{2})[-/][0-9]{1,2}\\s*[,/]\\s*([3-8][0-9]{2})[-/][0-9]{1,2}\\b", txt, perl = TRUE))
+    if (length(m)) {
+      w <- as.numeric(regmatches(m, gregexpr("[3-8][0-9]{2}(?=[-/])", m, perl = TRUE))[[1]])
+      if (length(w) >= 2) { ex <- w[1]; em <- w[2] }
+    }
+  }
+  dt <- parse_datetime_text(date_txt, time_txt)
+  if (is.na(dt)) {                         # SkanIt: a bare ISO 8601 time stamp line, e.g. 2026-11-12T10:05:29-05:00
+    iso <- regmatches(txt, regexpr("(?m)^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?", txt, perl = TRUE))
+    if (length(iso)) dt <- if (nchar(iso) == 16) paste0(iso, ":00") else iso
+  }
+  list(
+    datetime      = dt,
+    reader        = kv(lines, "^(Reader Type|Instrument|Device|Reader|Instrument type)\\b:?"),
+    serial        = kv(lines, "^(Reader Serial Number|Serial number|Serial No\\.?|Instrument serial number|Serial)\\b:?"),
+    software      = kv(lines, "^(Software Version|Software|Application)\\b:?"),
+    plate_type    = plate_type,
+    plate_wells   = pw,
+    excitation_nm = ex,
+    emission_nm   = em,
+    gain          = gain,
+    temperature_c = num_after("(Actual Temperature|Temperature)[^0-9\\n]{0,20}[0-9]+(\\.[0-9]+)?")
+  )
+}
+```
+
+
+# Main entry: `read_plate_export()`
+
+This tries Gen5 first, then any grid, then a one-row-per-well table. It returns the reads, plate format, metadata and any warnings (several blocks found, missing rows, a header that disagrees with the grid, saturated wells).
+
+```{r main}
+read_plate_export <- function(path, block = NULL) {
+  lines <- read_export_lines(path)
+  warn <- character()
+  detector <- NA_character_
+  grids <- list()
+  res_idx <- which(trimws(sub("\t.*$", "", lines)) == "Results")
+  all_grids <- find_grids(lines)
+  if (length(res_idx) && length(all_grids)) {
+    after <- vapply(all_grids, function(g) g$line > res_idx[1], logical(1))
+    if (any(after)) { grids <- all_grids[after]; detector <- "gen5_results" }
+  }
+  if (!length(grids) && length(all_grids)) {
+    grids <- all_grids
+    detector <- if (any(grepl("(?i)\\.ska[ex]?\\b|^Measurement results\\b", lines, perl = TRUE))) "skanit" else "grid"
+  }
+  if (!length(grids)) { grids <- find_long(lines); if (length(grids)) detector <- "long" }
+  if (!length(grids))
+    stop("No plate measurements recognised in ", basename(path),
+         ". Expected a plate grid (column numbers 1..N with rows A, B, ...) or a table with a Well column.")
+  if (length(grids) > 1) {
+    pick <- if (is.null(block)) 1 else block
+    warn <- c(warn, sprintf("%d measurement blocks found (%s); using block %d. Pass block = k to choose another.",
+                            length(grids), paste(vapply(grids, `[[`, "", "label"), collapse = " | "), pick))
+    g <- grids[[pick]]
+  } else g <- grids[[1]]
+
+  meta <- extract_metadata(lines)
+  if (g$n_rows < g$expected_rows)
+    warn <- c(warn, sprintf("Only rows A-%s present; a %s plate has %d rows.", LETTERS[g$n_rows], g$format, g$expected_rows))
+  if (!is.na(meta$plate_wells) && paste0(meta$plate_wells, "_well") != g$format)
+    warn <- c(warn, sprintf("File header says %s-well plate but the data grid looks like %s.", meta$plate_wells, g$format))
+  n_over <- sum(g$reads$value_flag == "overflow")
+  if (n_over) warn <- c(warn, sprintf("%d well(s) saturated/overflow; value set to NA.", n_over))
+
+  reads <- g$reads
+  reads$well <- paste0(reads$row, reads$col)
+  reads <- reads[!(is.na(reads$value) & reads$value_flag == "non_numeric" & !nzchar(trimws(reads$raw))), ]
+  reads$value_flag[reads$value_flag == "non_numeric" & !nzchar(trimws(reads$raw))] <- ""
+  list(file = path, detector = detector, format = g$format, n_rows = g$n_rows, n_cols = g$n_cols,
+       block_label = g$label, metadata = meta,
+       reads = reads[, c("row", "col", "well", "value", "value_flag")], warnings = warn)
+}
+```
+
+
+# Plate and timepoint from the file name
+
+These helpers are ported from sormi `01.00`. The plate label and timepoint come from names like `plate-C-T0.25.txt`, `20260624_round1_T3.txt` or `plate-C-T18.75.0.txt`. Layout timepoints can be written `T0`, `1.5`, `4h` or `90min`.
+
+```{r file-names}
+# The "T<hours>" part at the end of a file name: after _ or -, or straight after a digit ("DemoPlate1T0")
+TIME_SUFFIX_RE <- "(?:[_-]|(?<=[0-9]))T([0-9]+(?:\\.[0-9]+)?)"
+
+# Timepoint in the FILENAME, e.g. "..._T3.txt" -> 3; "_T0.0" -> 0; "-T18.75.0" -> 18.75; "DemoPlate1T2.xlsx" -> 2
+parse_time_hr <- function(path) {
+  hit <- regmatches(basename(path), regexec(paste0("(?i)", TIME_SUFFIX_RE, "(?:\\.0)?\\.[^.]+$"), basename(path), perl = TRUE))
+  vapply(hit, function(h) if (length(h) == 2) as.numeric(h[2]) else NA_real_, 0)
+}
+
+# Plate label from the FILENAME: "20260624_round1_T3.txt" -> "round1"; "plate-C-T0.25.txt" -> "c"; "DemoPlate1T0.xlsx" -> "demoplate1"
+parse_plate_label <- function(path) {
+  vapply(path, function(p) {
+    base <- sub("\\.[^.]+$", "", basename(p))
+    dated <- regmatches(base, regexec("(?i)^[0-9]{8}[_-](.+?)[_-]T[0-9]+(?:\\.[0-9]+)*$", base, perl = TRUE))[[1]]
+    id <- if (length(dated) == 2) dated[2] else if (!is.na(parse_time_hr(p)))
+      sub("(?i)(?:[_-]|(?<=[0-9]))T[0-9]+(?:\\.[0-9]+)*$", "", base, perl = TRUE) else base
+    id <- sub("^plate[_-]", "", tolower(trimws(id)))
+    if (!nzchar(id)) "unknown" else id
+  }, "", USE.NAMES = FALSE)
+}
+
+# "T0", "1.5", "4h", "90min" -> hours
+parse_timepoint_hr <- function(x) {
+  x <- trimws(as.character(x))
+  num <- suppressWarnings(as.numeric(sub("^[^0-9]*([0-9]+(\\.[0-9]+)?).*$", "\\1", x)))
+  ifelse(grepl("min", tolower(x)) & !is.na(num), num / 60, num)
+}
+
+normalize_well_id <- function(x) {
+  x <- toupper(gsub("[[:space:]]", "", x))
+  m <- regmatches(x, regexec("^([A-Z]+)0*([0-9]+)$", x))
+  vapply(m, function(z) if (length(z) == 3) paste0(z[2], as.integer(z[3])) else NA_character_, "")
+}
+```
+
+
+# Finding export files in a folder
+
+`list_export_files()` lists the plate-reader exports in a folder: `.txt`, `.csv`, `.tsv`, `.xls` and `.xlsx` files, leaving out the standard Oyster CAP tables (`resazurin_reads_...csv` and the like), layout files and Office lock files (`~$...`). With `recursive = TRUE` it also looks inside the dated subfolders of `raw/`.
+
+```{r list-exports}
+EXPORT_EXT_RE <- "(?i)\\.(txt|csv|tsv|xlsx|xls)$"
+STANDARD_TABLE_RE <- "^[a-z_]+_C[0-9]+-[A-Z]+-[a-z0-9]+_[0-9]{8}_v[0-9]+\\.csv$"
+
+list_export_files <- function(dir, pattern = EXPORT_EXT_RE, recursive = FALSE) {
+  f <- list.files(dir, full.names = TRUE, recursive = recursive)
+  f <- f[!dir.exists(f)]
+  b <- basename(f)
+  f[grepl(pattern, b, perl = TRUE) & !grepl(STANDARD_TABLE_RE, b) &
+    !grepl("(?i)layout|imagej|plate_?map|design", b, perl = TRUE) & !startsWith(b, "~$")]
+}
+```
+
+
+# What the parser sees
+
+```{r check-files, purl = FALSE}
+f <- params$files
+if (!nzchar(f)) f <- file.path(root, "code", "resazurin", "tests", "fixtures", "plate_formats")
+if (!grepl("^(/|~)", f)) f <- file.path(root, f)
+f <- path.expand(f)
+files <- if (dir.exists(f)) list_export_files(f) else Sys.glob(f)
+report <- do.call(rbind, lapply(files, function(p) {
+  x <- tryCatch(read_plate_export(p), error = function(e) e)
+  if (inherits(x, "error"))
+    return(data.frame(file = basename(p), detector = "NOT RECOGNISED", format = "", wells = NA, time_h = NA,
+                      plate = "", ex_em = "", gain = "", read_time = "", reader = "", notes = conditionMessage(x)))
+  m <- x$metadata
+  data.frame(file = basename(p), detector = x$detector, format = x$format, wells = sum(!is.na(x$reads$value)),
+             time_h = parse_time_hr(p), plate = parse_plate_label(p),
+             ex_em = paste(m$excitation_nm, m$emission_nm, sep = "/"), gain = as.character(m$gain),
+             read_time = as.character(m$datetime), reader = as.character(m$reader),
+             notes = paste(x$warnings, collapse = " "))
+}))
+knitr::kable(report)
+```
+

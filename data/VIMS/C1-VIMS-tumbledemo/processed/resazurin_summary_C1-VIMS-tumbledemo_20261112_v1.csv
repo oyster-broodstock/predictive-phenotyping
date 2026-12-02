@@ -1,0 +1,109 @@
+animal_key,run_id,size_mm,size_metric,auc,max_fold_change,pipeline_version,alive_post_assay,qc_flag,notes
+C1-VIMS-ATL-YRK-U101|P1-A2,VIMS-RZ-20261112-01,NA,length,NA,22.96153019,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-A4,VIMS-RZ-20261112-01,NA,length,NA,34.00788392,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-B2,VIMS-RZ-20261112-01,NA,length,NA,29.81084008,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-B4,VIMS-RZ-20261112-01,NA,length,NA,24.88427303,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-C2,VIMS-RZ-20261112-01,NA,length,NA,41.47155716,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-C4,VIMS-RZ-20261112-01,NA,length,NA,48.45938989,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P2-A3,VIMS-RZ-20261112-01,NA,length,NA,21.4012486,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P2-B3,VIMS-RZ-20261112-01,NA,length,NA,29.21170327,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P2-C3,VIMS-RZ-20261112-01,NA,length,NA,32.30849241,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-A2,VIMS-RZ-20261112-01,NA,length,NA,18.50066078,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-A4,VIMS-RZ-20261112-01,NA,length,NA,14.72225788,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-B2,VIMS-RZ-20261112-01,NA,length,NA,22.42383536,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-B4,VIMS-RZ-20261112-01,NA,length,NA,17.00148772,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-C2,VIMS-RZ-20261112-01,NA,length,NA,14.23686114,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-C4,VIMS-RZ-20261112-01,NA,length,NA,19.80116739,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P4-A3,VIMS-RZ-20261112-01,NA,length,NA,12.43285705,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P4-B3,VIMS-RZ-20261112-01,NA,length,NA,19.25508479,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P4-C3,VIMS-RZ-20261112-01,NA,length,NA,9.865565379,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P5-A2,VIMS-RZ-20261112-01,NA,length,NA,NA,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal; no T0 read
+C1-VIMS-ATL-YRK-U101|P5-A4,VIMS-RZ-20261112-01,NA,length,NA,NA,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal; no T0 read
+C1-VIMS-ATL-YRK-U101|P5-B2,VIMS-RZ-20261112-01,NA,length,NA,NA,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal; no T0 read
+C1-VIMS-ATL-YRK-U101|P5-B4,VIMS-RZ-20261112-01,NA,length,NA,NA,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal; no T0 read
+C1-VIMS-ATL-YRK-U101|P5-C2,VIMS-RZ-20261112-01,NA,length,NA,NA,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal; no T0 read
+C1-VIMS-ATL-YRK-U101|P5-C4,VIMS-RZ-20261112-01,NA,length,NA,NA,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal; no T0 read
+C1-VIMS-ATL-YRK-U101|P6-A3,VIMS-RZ-20261112-01,NA,length,NA,3.065277462,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P6-B3,VIMS-RZ-20261112-01,NA,length,NA,7.316725378,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P6-C3,VIMS-RZ-20261112-01,NA,length,NA,23.91206781,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P1-A3,VIMS-RZ-20261112-01,NA,length,NA,16.00243149,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P1-B3,VIMS-RZ-20261112-01,NA,length,NA,18.56889863,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P1-C3,VIMS-RZ-20261112-01,NA,length,NA,22.28315904,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-A2,VIMS-RZ-20261112-01,NA,length,NA,17.01200972,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-A4,VIMS-RZ-20261112-01,NA,length,NA,43.28964681,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-B2,VIMS-RZ-20261112-01,NA,length,NA,34.1335556,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-B4,VIMS-RZ-20261112-01,NA,length,NA,23.65875172,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-C2,VIMS-RZ-20261112-01,NA,length,NA,16.56532771,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-C4,VIMS-RZ-20261112-01,NA,length,NA,18.07213984,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P3-A3,VIMS-RZ-20261112-01,NA,length,NA,15.18088879,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P3-B3,VIMS-RZ-20261112-01,NA,length,NA,12.59449452,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P3-C3,VIMS-RZ-20261112-01,NA,length,NA,18.11935047,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-A2,VIMS-RZ-20261112-01,NA,length,NA,13.56887285,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-A4,VIMS-RZ-20261112-01,NA,length,NA,14.94485305,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-B2,VIMS-RZ-20261112-01,NA,length,NA,18.31775124,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-B4,VIMS-RZ-20261112-01,NA,length,NA,17.71198421,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-C2,VIMS-RZ-20261112-01,NA,length,NA,19.85239534,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-C4,VIMS-RZ-20261112-01,NA,length,NA,20.87502178,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P5-A3,VIMS-RZ-20261112-01,NA,length,NA,NA,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal; no T0 read
+C1-VIMS-ATL-YRK-U102|P5-B3,VIMS-RZ-20261112-01,NA,length,NA,NA,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal; no T0 read
+C1-VIMS-ATL-YRK-U102|P5-C3,VIMS-RZ-20261112-01,NA,length,NA,NA,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal; no T0 read
+C1-VIMS-ATL-YRK-U102|P6-A2,VIMS-RZ-20261112-01,NA,length,NA,11.37400911,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-A4,VIMS-RZ-20261112-01,NA,length,NA,17.30698831,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-B2,VIMS-RZ-20261112-01,NA,length,NA,15.18364517,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-B4,VIMS-RZ-20261112-01,NA,length,NA,19.08843119,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-C2,VIMS-RZ-20261112-01,NA,length,NA,14.79743627,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-C4,VIMS-RZ-20261112-01,NA,length,NA,25.09578601,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-A2,VIMS-RZ-20261112-02,NA,length,NA,57.38320416,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-A4,VIMS-RZ-20261112-02,NA,length,NA,22.5375729,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-B2,VIMS-RZ-20261112-02,NA,length,NA,55.52246395,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-B4,VIMS-RZ-20261112-02,NA,length,NA,15.5708369,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-C2,VIMS-RZ-20261112-02,NA,length,NA,13.63572401,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P1-C4,VIMS-RZ-20261112-02,NA,length,NA,13.31852332,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P2-A3,VIMS-RZ-20261112-02,NA,length,NA,14.31187904,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P2-B3,VIMS-RZ-20261112-02,NA,length,NA,32.24430283,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P2-C3,VIMS-RZ-20261112-02,NA,length,NA,28.58840803,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-A2,VIMS-RZ-20261112-02,NA,length,NA,11.58032901,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-A4,VIMS-RZ-20261112-02,NA,length,NA,10.91215451,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-B2,VIMS-RZ-20261112-02,NA,length,NA,16.24126384,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-B4,VIMS-RZ-20261112-02,NA,length,NA,7.857365638,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-C2,VIMS-RZ-20261112-02,NA,length,NA,15.39283433,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P3-C4,VIMS-RZ-20261112-02,NA,length,NA,7.917946376,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P4-A3,VIMS-RZ-20261112-02,NA,length,NA,11.69393602,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P4-B3,VIMS-RZ-20261112-02,NA,length,NA,10.31613888,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P4-C3,VIMS-RZ-20261112-02,NA,length,NA,27.01892516,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P5-A2,VIMS-RZ-20261112-02,NA,length,NA,1.328212417,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P5-A4,VIMS-RZ-20261112-02,NA,length,NA,2.816041848,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P5-B2,VIMS-RZ-20261112-02,NA,length,NA,3.58416757,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P5-B4,VIMS-RZ-20261112-02,NA,length,NA,13.14771993,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P5-C2,VIMS-RZ-20261112-02,NA,length,NA,8.038475289,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P5-C4,VIMS-RZ-20261112-02,NA,length,NA,3.131271605,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P6-A3,VIMS-RZ-20261112-02,NA,length,NA,6.019627381,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P6-B3,VIMS-RZ-20261112-02,NA,length,NA,7.014111528,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U101|P6-C3,VIMS-RZ-20261112-02,NA,length,NA,4.687500212,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P1-A3,VIMS-RZ-20261112-02,NA,length,NA,17.37292523,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P1-B3,VIMS-RZ-20261112-02,NA,length,NA,16.41312573,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P1-C3,VIMS-RZ-20261112-02,NA,length,NA,13.81533433,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-A2,VIMS-RZ-20261112-02,NA,length,NA,14.41273996,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-A4,VIMS-RZ-20261112-02,NA,length,NA,14.12308182,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-B2,VIMS-RZ-20261112-02,NA,length,NA,44.27161151,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-B4,VIMS-RZ-20261112-02,NA,length,NA,7.137750269,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-C2,VIMS-RZ-20261112-02,NA,length,NA,12.00128597,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P2-C4,VIMS-RZ-20261112-02,NA,length,NA,20.37182203,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P3-A3,VIMS-RZ-20261112-02,NA,length,NA,4.435636731,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P3-B3,VIMS-RZ-20261112-02,NA,length,NA,20.17116759,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P3-C3,VIMS-RZ-20261112-02,NA,length,NA,9.59557472,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-A2,VIMS-RZ-20261112-02,NA,length,NA,8.036010119,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-A4,VIMS-RZ-20261112-02,NA,length,NA,6.96758522,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-B2,VIMS-RZ-20261112-02,NA,length,NA,7.225281929,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-B4,VIMS-RZ-20261112-02,NA,length,NA,8.289113279,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-C2,VIMS-RZ-20261112-02,NA,length,NA,5.657638898,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P4-C4,VIMS-RZ-20261112-02,NA,length,NA,9.433359916,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P5-A3,VIMS-RZ-20261112-02,NA,length,NA,6.912921767,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P5-B3,VIMS-RZ-20261112-02,NA,length,NA,1.459173972,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P5-C3,VIMS-RZ-20261112-02,NA,length,NA,13.74885917,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-A2,VIMS-RZ-20261112-02,NA,length,NA,12.99597632,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-A4,VIMS-RZ-20261112-02,NA,length,NA,6.810182483,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-B2,VIMS-RZ-20261112-02,NA,length,NA,7.165579239,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-B4,VIMS-RZ-20261112-02,NA,length,NA,5.690422469,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-C2,VIMS-RZ-20261112-02,NA,length,NA,7.509735217,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal
+C1-VIMS-ATL-YRK-U102|P6-C4,VIMS-RZ-20261112-02,NA,length,NA,4.386181823,rz-pipeline v1.0.0,NA,9,no shell_length_mm for this animal

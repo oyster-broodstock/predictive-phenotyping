@@ -1,0 +1,10 @@
+table,record,qc_flag,notes,file
+resazurin_curve_features,C1-TAMU-GULF-P02-U008|P1-B2 | TAMU-RZ-20271019-01 | corrected_fc,4,size measurement C1-TAMU-GULF-P02-U008-20271019-08 flagged 4,data/TAMU/C1-TAMU-rzpilot/processed/resazurin_curve_features_C1-TAMU-rzpilot_20271101_v1.csv
+resazurin_curve_features,C1-TAMU-GULF-P02-U008|P1-B2 | TAMU-RZ-20271019-01 | metabolism,4,size measurement C1-TAMU-GULF-P02-U008-20271019-08 flagged 4,data/TAMU/C1-TAMU-rzpilot/processed/resazurin_curve_features_C1-TAMU-rzpilot_20271101_v1.csv
+resazurin_metabolism,TAMU-RZ-20271019-01 | TAMU-RZ-20271019-01-P1 | B2 | 0,4,see resazurin_summary for this animal,data/TAMU/C1-TAMU-rzpilot/processed/resazurin_metabolism_C1-TAMU-rzpilot_20271101_v1.csv
+resazurin_metabolism,TAMU-RZ-20271019-01 | TAMU-RZ-20271019-01-P1 | B2 | 1,4,see resazurin_summary for this animal,data/TAMU/C1-TAMU-rzpilot/processed/resazurin_metabolism_C1-TAMU-rzpilot_20271101_v1.csv
+resazurin_metabolism,TAMU-RZ-20271019-01 | TAMU-RZ-20271019-01-P1 | B2 | 2,4,see resazurin_summary for this animal,data/TAMU/C1-TAMU-rzpilot/processed/resazurin_metabolism_C1-TAMU-rzpilot_20271101_v1.csv
+resazurin_metabolism,TAMU-RZ-20271019-01 | TAMU-RZ-20271019-01-P1 | B2 | 3,4,see resazurin_summary for this animal,data/TAMU/C1-TAMU-rzpilot/processed/resazurin_metabolism_C1-TAMU-rzpilot_20271101_v1.csv
+resazurin_metabolism,TAMU-RZ-20271019-01 | TAMU-RZ-20271019-01-P1 | B2 | 4,4,see resazurin_summary for this animal,data/TAMU/C1-TAMU-rzpilot/processed/resazurin_metabolism_C1-TAMU-rzpilot_20271101_v1.csv
+resazurin_summary,C1-TAMU-GULF-P02-U008|P1-B2 | TAMU-RZ-20271019-01,4,size measurement C1-TAMU-GULF-P02-U008-20271019-08 flagged 4,data/TAMU/C1-TAMU-rzpilot/processed/resazurin_summary_C1-TAMU-rzpilot_20271101_v1.csv
+measurements,C1-TAMU-GULF-P02-U008-20271019-08,4,"MOCK DATA; shell broken during handling, weight unusable",data/TAMU/C1-TAMU-rzpilot/raw/20271101/measurements_C1-TAMU-rzpilot_20271101_v1.csv

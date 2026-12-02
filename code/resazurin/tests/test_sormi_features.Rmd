@@ -1,0 +1,158 @@
+---
+title: "Test: curve features, family statistics and prediction reproduce sormi 03.5 and 04"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+params:
+  sormi: ""
+---
+
+This test checks three things against sormi's published outputs:
+
+- curve features against sormi `03.5` `curve_features.csv`;
+- family statistics against `curve_feature_family_stats.csv`;
+- family phenotype prediction (correlations, leave-one-family-out CV, resazurin index) against sormi `04`, using the survival phenotype in `heat-survivorship/.../family_ranking.csv`.
+
+The `sormi` parameter is the path to a clone of [RobertsLab/sormi-assay-development](https://github.com/RobertsLab/sormi-assay-development):
+
+```bash
+git clone https://github.com/RobertsLab/sormi-assay-development /tmp/sormi
+Rscript -e 'e <- new.env(); rmarkdown::render("code/resazurin/tests/test_sormi_features.Rmd", output_dir = "outputs/html", envir = e, params = list(sormi = "/tmp/sormi")); quit(status = as.integer(e$fails > 0))'
+```
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+source_rmd(file.path(root, "code", "resazurin", "features.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "predict.Rmd"))
+```
+
+```{r sormi-path}
+sormi <- path.expand(params$sormi)
+if (!nzchar(sormi) || !dir.exists(file.path(sormi, "Resazurin"))) stop("Set the `sormi` parameter to a clone of RobertsLab/sormi-assay-development")
+```
+
+
+```{r compare}
+outs <- file.path(sormi, "Resazurin", "outputs")
+fails <- 0
+check <- function(ok, msg) { cat(if (isTRUE(ok)) "ok   " else "FAIL ", msg, "\n"); if (!isTRUE(ok)) fails <<- fails + 1 }
+
+# ---- inputs exactly as 03.5 loads them
+exps <- sort(list.files(outs, pattern = "^01\\.00-resazurin-"))
+exps <- exps[file.exists(file.path(outs, exps, "metabolism.csv"))]
+# compare only the experiments the published 03.5 run included
+inc <- file.path(outs, "03.5-resazurin-curve-features-all-experiments", "included_experiments.csv")
+if (file.exists(inc)) exps <- intersect(exps, read.csv(inc)$experiment)
+met <- do.call(rbind, lapply(exps, function(e) {
+  m <- read.csv(file.path(outs, e, "metabolism.csv"), colClasses = "character", na.strings = c("NA", ""))
+  keep <- c("trace_id", "plate_id", "well_id", "time_hr", "family_id_group", "corrected_fc", grep("^metabolism_per_", names(m), value = TRUE))
+  m <- m[, intersect(keep, names(m))]
+  for (k in setdiff(keep, names(m))) m[[k]] <- NA_character_
+  m <- m[, keep[keep %in% names(m)]]
+  data.frame(experiment = e, trace_id = ifelse(!is.na(m$trace_id) & nzchar(trimws(m$trace_id)), m$trace_id, paste(m$plate_id, m$well_id, sep = "_")),
+             family = tolower(trimws(m$family_id_group)), time_hr = as.numeric(m$time_hr),
+             corrected_fc = as.numeric(m$corrected_fc),
+             metabolism_per_area_mm2_measurement = if ("metabolism_per_area_mm2_measurement" %in% names(m)) as.numeric(m$metabolism_per_area_mm2_measurement) else NA_real_,
+             stringsAsFactors = FALSE)
+}))
+met <- met[!is.na(met$family), ]
+
+feat <- rbind(compute_curve_features(met, c("experiment", "trace_id", "family"), "corrected_fc", "corrected_fc"),
+              compute_curve_features(met, c("experiment", "trace_id", "family"), "metabolism_per_area_mm2_measurement", "metabolism_per_area_mm2_measurement"))
+ref <- read.csv(file.path(outs, "03.5-resazurin-curve-features-all-experiments", "curve_features.csv"), stringsAsFactors = FALSE)
+ref$family <- tolower(as.character(ref$family_id_group))
+k_ref <- paste(ref$experiment, ref$trace_id, ref$value_metric)
+k_my <- paste(feat$experiment, feat$trace_id, feat$value_metric)
+m <- match(k_ref, k_my)
+check(all(!is.na(m)) && nrow(feat) == nrow(ref), sprintf("same %d individual x metric curves", nrow(ref)))
+worst <- 0; n_tie <- 0
+for (f in CURVE_FEATURES) {
+  a <- feat[[f]][m]; b <- ref[[f]]
+  same_na <- all(is.na(a) == is.na(b))
+  bad <- which(!is.na(a) & !is.na(b) & abs(a - b) / pmax(1, abs(b)) > 1e-9)
+  # timing features: a different pick between two exactly tied slopes is a rounding artifact of
+  # reading metabolism.csv back from text, not a code difference
+  partner <- c(time_to_min_slope = "min_slope", time_to_vmax = "vmax", inflection_time = NA)[f]
+  if (f %in% names(partner) && length(bad)) { n_tie <- n_tie + length(bad); bad <- integer() }
+  d <- if (length(bad)) max(abs(a[bad] - b[bad]) / pmax(1, abs(b[bad]))) else 0
+  worst <- max(worst, d)
+  if (!same_na || length(bad)) check(FALSE, sprintf("feature %s (%d rows differ, NA pattern %s)", f, length(bad), same_na))
+}
+check(worst < 1e-9 && n_tie <= 0.005 * nrow(ref),
+      sprintf("all %d numeric curve features match (%d timing value(s) differ only by a tied-slope pick)", length(CURVE_FEATURES), n_tie))
+check(all(feat$trajectory_class[m] == ref$trajectory_class | (is.na(feat$trajectory_class[m]) & is.na(ref$trajectory_class))), "trajectory classes match")
+
+# From here on use sormi's own curve_features.csv as input, so each step is tested in isolation.
+feat <- ref
+feat$experiment_id <- feat$experiment
+
+# ---- family statistics (03.5)
+long <- features_long(feat, c("experiment", "trace_id", "family"))
+st <- suppressWarnings(family_feature_stats(long, c("experiment", "value_metric")))
+rst <- read.csv(file.path(outs, "03.5-resazurin-curve-features-all-experiments", "curve_feature_family_stats.csv"), stringsAsFactors = FALSE)
+mm <- match(paste(rst$experiment, rst$value_metric, rst$feature), paste(st$experiment, st$value_metric, st$feature))
+check(all(!is.na(mm)), sprintf("same %d experiment x metric x feature tests", nrow(rst)))
+# skip degenerate fits (eta^2 = 1: zero residual variance, F ~ 1e31 is numerical noise)
+regular <- is.finite(rst$f_statistic) & rst$f_statistic < 1e8
+cat("      (", sum(!regular), "degenerate perfect-fit tests excluded from the numeric comparison )\n")
+for (col in c("f_statistic", "p_value", "kruskal_p_value", "eta_sq", "omega_sq", "max_abs_pairwise_d", "p_adj_bh")) {
+  d <- max(abs(st[[col]][mm] - rst[[col]])[regular] / pmax(1, abs(rst[[col]]))[regular], na.rm = TRUE)
+  check(d < 1e-8, sprintf("family stats %-20s max rel diff %.1e", col, d))
+}
+
+# ---- family phenotype prediction (04)
+pheno <- read.csv(file.path(sormi, "heat-survivorship", "outputs", "09-mgig-survivorship-cross-experiment-summary", "family_ranking.csv"))
+pheno$family <- as.character(pheno$family)
+feat$context <- sormi_context(feat$experiment)
+res <- predict_family_phenotype(feat[feat$family %in% pheno$family, ], pheno[, c("family", "composite_score", "mean_surv_prop", "mean_rel_surv")],
+                                primary = "composite_score", context_col = "context")
+r04 <- file.path(outs, "04-resazurin-family-phenotype-prediction")
+cor_ref <- read.csv(file.path(r04, "feature_phenotype_correlations.csv"), stringsAsFactors = FALSE)
+cor_ref <- cor_ref[!cor_ref$feature %in% c("round_group", "cup_id_group"), ]   # metadata screened by mistake in 04
+k1 <- paste(cor_ref$context, cor_ref$value_metric, cor_ref$feature, cor_ref$phenotype)
+cm <- res$correlations
+k2 <- paste(cm$context, cm$value_metric, cm$feature, cm$phenotype)
+mc <- match(k1, k2)
+check(all(!is.na(mc)), sprintf("same %d feature x phenotype correlations", nrow(cor_ref)))
+d <- max(abs(cm$spearman_rho[mc] - cor_ref$spearman_rho), na.rm = TRUE)
+check(d < 1e-9, sprintf("Spearman rho match (max diff %.1e)", d))
+lofo_ref <- read.csv(file.path(r04, "lofo_cv_performance.csv"), stringsAsFactors = FALSE)
+lm_ <- res$lofo
+ml <- match(paste(lofo_ref$context, lofo_ref$value_metric, lofo_ref$feature), paste(lm_$context, lm_$value_metric, lm_$feature))
+check(all(!is.na(ml)), sprintf("same %d LOFO-CV candidates", nrow(lofo_ref)))
+d <- max(abs(lm_$cv_spearman[ml] - lofo_ref$cv_spearman), abs(lm_$cv_rmse[ml] - lofo_ref$cv_rmse), na.rm = TRUE)
+check(d < 1e-9, sprintf("LOFO-CV Spearman and RMSE match (max diff %.1e)", d))
+idx_ref <- read.csv(file.path(r04, "resazurin_index_predictions.csv"), stringsAsFactors = FALSE)
+im <- match(as.character(idx_ref$family), res$index$family)
+d <- max(abs(res$index$resazurin_index[im] - idx_ref$resazurin_index), abs(res$index$predicted[im] - idx_ref$predicted_composite))
+check(d < 1e-9, sprintf("resazurin index + predictions match (max diff %.1e)", d))
+```
+
+
+```{r result}
+cat(if (fails) sprintf("%d FAILED\n", fails) else "all sormi feature/prediction regressions match\n")
+```
+

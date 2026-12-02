@@ -1,0 +1,88 @@
+action,table,field,after,description,type,unit,format,required,example,access,source,status,notes
+add_field,resazurin_runs,experiment_id,run_id,Repo experiment this run belongs to (must match the folder),string,,FK experiments.experiment_id,Y,C1-VIMS-heatpriming,Shared,Repo standard (2026-11-24),Proposed,Links runs to data/<NODE>/<EXPERIMENT_ID>/
+add_field,resazurin_runs,sop_deviations,ring_trial_id,"Every departure from the SOP, or exactly 'none'",string,,max 500 chars,Y,none,Shared,Data management chat (deviations are required metadata),Proposed,'none' is a positive statement that the SOP was followed
+add_field,resazurin_reads,measurement_id,unit_id,Size measurement of the animal in this well (used for size normalization),string,,FK measurements.measurement_id,Cond,C1-VIMS-ATL-YRK-U045-20271020-07,Shared,Pipeline (size normalization link),Proposed,Required when a unit has more than one measured animal on the run date; otherwise the pipeline matches by unit
+add_field,resazurin_reads,qc_flag,fluorescence_rfu,"Read-level QC flag (4 = overflow/saturated or excluded in the layout; value may then be NA)",integer,,vocab:qc_flag,Y,1,Shared,Charter s6 (flag every lab table),Proposed,Written by code/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
+add_field,resazurin_reads,notes,qc_flag,Free-text comments (e.g. overflow; exclusion reason),string,,max 500 chars,N,,Shared,,Proposed,
+add_field,physiology,qc_flag,instrument_id,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,Y,1,Shared,Charter s6 (flag every lab table),Proposed,Physiology was the only lab table without a flag
+add_field,physiology,notes,qc_flag,Free-text comments; do not put data values here,string,,max 500 chars,N,,Shared,,Proposed,
+add_vocab,container_format,6_well,,6-well plate,,,,,,,,Proposed,Pipeline autodetects 96/48/24/12/6-well exports
+add_table,resazurin_metabolism,,,"one well x timepoint after normalization (derived)",,,"run_id + plate_id + well + timepoint_h",,,,Coordinator pipeline,Proposed,"Output of code/resazurin/process.Rmd; processed/ only"
+add_field,resazurin_metabolism,run_id,,Run,string,,FK resazurin_runs.run_id,Y,VIMS-RZ-20271020-01,Shared,,Proposed,
+add_field,resazurin_metabolism,plate_id,run_id,Plate,string,,{run_id}-P{n},Y,VIMS-RZ-20271020-01-P1,Shared,,Proposed,
+add_field,resazurin_metabolism,well,plate_id,Well,string,,A1-H12 or cup number,Y,B3,Shared,,Proposed,
+add_field,resazurin_metabolism,animal_key,well,"animal_id, or unit_id + plate + well for untagged animals (unit|P{n}-well)",string,,,Y,C1-VIMS-ATL-YRK-U045|P1-B3,Shared,,Proposed,
+add_field,resazurin_metabolism,timepoint_h,animal_key,Hours since solution added,decimal,h,,Y,1,Shared,,Proposed,
+add_field,resazurin_metabolism,fluorescence_rfu,timepoint_h,Raw fluorescence,decimal,RFU,,Y,18342,Shared,,Proposed,
+add_field,resazurin_metabolism,fold_change,fluorescence_rfu,RFU / the same animal's T0 RFU,decimal,,,Y,1.42,Shared,Huffmyer et al. 2025; sormi 01.00,Proposed,
+add_field,resazurin_metabolism,blank_fold_change,fold_change,Plate mean blank RFU at this timepoint / pooled run mean blank RFU at T0 (0 if no blanks),decimal,,,Y,1.01,Shared,sormi 01.00,Proposed,
+add_field,resazurin_metabolism,corrected_fc,blank_fold_change,fold_change - blank_fold_change,decimal,,,Y,0.41,Shared,sormi 01.00,Proposed,
+add_field,resazurin_metabolism,size_mm,corrected_fc,Size used for normalization,decimal,,,N,38.6,Shared,,Proposed,NA when no matching measurement
+add_field,resazurin_metabolism,metabolism,size_mm,corrected_fc / size_mm,decimal,,,N,0.0106,Shared,Huffmyer et al. 2025,Proposed,
+add_field,resazurin_metabolism,pipeline_version,metabolism,Version of shared analysis code,string,,git tag,Y,rz-pipeline v1.0.0,Shared,,Proposed,
+add_field,resazurin_metabolism,qc_flag,pipeline_version,Record-level QC flag,integer,,vocab:qc_flag,Y,1,Shared,,Proposed,
+add_field,resazurin_metabolism,notes,qc_flag,Free-text comments,string,,max 500 chars,N,,Shared,,Proposed,
+add_table,resazurin_curve_features,,,"one animal x run x value metric (derived curve traits)",,,"animal_key + run_id + value_metric",,,,Coordinator pipeline,Proposed,"Port of sormi 03.5 curve features"
+add_field,resazurin_curve_features,animal_key,,"animal_id, or unit_id + plate + well for untagged animals (unit|P{n}-well)",string,,,Y,C1-VIMS-ATL-YRK-U045|P1-B3,Shared,,Proposed,
+add_field,resazurin_curve_features,run_id,animal_key,Run,string,,FK resazurin_runs.run_id,Y,VIMS-RZ-20271020-01,Shared,,Proposed,
+add_field,resazurin_curve_features,value_metric,run_id,Curve the features describe,categorical,,corrected_fc | metabolism,Y,metabolism,Shared,,Proposed,
+add_field,resazurin_curve_features,baseline_value,value_metric,Value at T0,decimal,,,Y,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,final_value,baseline_value,Value at the last timepoint,decimal,,,Y,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,peak_value,final_value,Maximum value,decimal,,,Y,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,trough_value,peak_value,Minimum value,decimal,,,Y,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,time_to_peak,trough_value,Time of maximum,decimal,h,,Y,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,time_to_trough,time_to_peak,Time of minimum,decimal,h,,Y,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,auc_total,time_to_trough,Trapezoidal AUC over all timepoints,decimal,,,Y,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,auc_early,auc_total,AUC of segments whose midpoint <= median segment midpoint,decimal,,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,auc_late,auc_early,AUC of the remaining (later) segments,decimal,,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,delta_auc_late_minus_early,auc_late,auc_late - auc_early,decimal,,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,late_early_auc_ratio,delta_auc_late_minus_early,auc_late / auc_early,decimal,,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,initial_slope,late_early_auc_ratio,Slope of the first interval,decimal,per h,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,vmax,initial_slope,Maximum interval slope,decimal,per h,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,time_to_vmax,vmax,Midpoint time of the steepest interval,decimal,h,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,min_slope,time_to_vmax,Minimum interval slope,decimal,per h,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,time_to_min_slope,min_slope,Midpoint time of the minimum slope,decimal,h,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,inflection_time,time_to_min_slope,Midpoint time of the largest change in slope,decimal,h,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,metabolic_scope,inflection_time,peak_value - baseline_value,decimal,,,Y,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,final_delta,metabolic_scope,final_value - baseline_value,decimal,,,Y,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,depression_abs,final_delta,Drop from peak to final value (0 if the peak is last),decimal,,,Y,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,metabolic_depression_index,depression_abs,depression_abs / |metabolic_scope|,decimal,,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,resilience_ratio,metabolic_depression_index,final_value / peak_value,decimal,,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,stability_cv,resilience_ratio,SD / |mean| across timepoints,decimal,,,N,,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,trajectory_class,stability_cv,Shape class from the sign sequence of slopes,categorical,,monotonic_increase | monotonic_decrease | rise_then_depress | depress_then_recover | stable | complex,N,monotonic_increase,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,n_timepoints,trajectory_class,Timepoints used,integer,,>=0,Y,5,Shared,sormi 03.5,Proposed,
+add_field,resazurin_curve_features,pipeline_version,n_timepoints,Version of shared analysis code,string,,git tag,Y,rz-pipeline v1.0.0,Shared,,Proposed,
+add_field,resazurin_curve_features,qc_flag,pipeline_version,Record-level QC flag (inherited worst flag of the animal's reads),integer,,vocab:qc_flag,Y,1,Shared,,Proposed,
+add_field,resazurin_curve_features,notes,qc_flag,Free-text comments,string,,max 500 chars,N,,Shared,,Proposed,
+add_table,experiments,,,one repo experiment (registry),,,experiment_id,,,,Data manager,Proposed,metadata/experiments.csv
+add_field,experiments,experiment_id,,Repo experiment,string,,C{cycle}-{NODE}-{shortname},Y,C1-VIMS-heatpriming,Shared,Repo standard,Proposed,Primary key
+add_field,experiments,node,experiment_id,Owning node (HUB for cross-node),categorical,,UW | VIMS | TAMU | ARS | NOAA | HUB,Y,VIMS,Shared,,Proposed,
+add_field,experiments,cycle,node,Production cycle,categorical,,vocab:cycle,Y,C1,Shared,,Proposed,
+add_field,experiments,title,cycle,Human-readable title,string,,,Y,,Shared,,Proposed,
+add_field,experiments,assays,title,Semicolon list of tables expected,string,,,Y,resazurin_runs;resazurin_reads,Shared,,Proposed,
+add_field,experiments,start_date,assays,Start,date,,YYYY-MM-DD,Y,2027-10-20,Shared,,Proposed,
+add_field,experiments,end_date,start_date,End (NA while running),date,,YYYY-MM-DD,N,,Shared,,Proposed,
+add_field,experiments,status,end_date,Status,categorical,,planned | in_progress | complete,Y,complete,Shared,,Proposed,
+add_field,experiments,contact_operator_id,status,Point of contact,string,,FK registry operator_id,Y,VIMS-OP02,Shared,,Proposed,
+add_field,experiments,drive_folder,contact_operator_id,Link to the Drive folder with instrument exports and images,string,,,N,,Shared,,Proposed,
+add_field,experiments,notes,drive_folder,Free text,string,,max 500 chars,N,,Shared,,Proposed,
+add_table,units,,,one deployment unit (interim registry until deployment_units tables are submitted),,,unit_id,,,,Data manager,Proposed,metadata/units.csv; lookups to deployment_units.unit_id also check this registry
+add_field,units,unit_id,,Unit,string,,ID_Scheme: unit_id,Y,C1-VIMS-ATL-YRK-U045,Shared,,Proposed,Primary key
+add_field,units,family_id,unit_id,Family (or POOLED),string,,ID_Scheme: family_id,Y,C1-VIMS-F012,Shared,,Proposed,Used to aggregate phenotypes to families
+add_field,units,site_id,family_id,Site,string,,ID_Scheme: site_id,Y,ATL-YRK,Shared,,Proposed,
+add_field,units,priming_treatment,site_id,Treatment group,categorical,,vocab:priming_treatment,Y,CTRL,Shared,,Proposed,
+add_field,units,notes,priming_treatment,Free text,string,,max 500 chars,N,,Shared,,Proposed,
+add_table,operators,,,one person (registry; names kept in the restricted roster),,,operator_id,,,,Coordinator,Draft,ID_Scheme: registry links to name
+add_field,operators,operator_id,,Person,string,,{NODE}-OP{nn},Y,VIMS-OP02,Shared,ID_Scheme,Draft,Primary key; never reused
+add_field,operators,node,operator_id,Home node,categorical,,UW | VIMS | TAMU | ARS | NOAA | HUB,Y,VIMS,Shared,,Draft,
+add_field,operators,role,node,Role,string,,,Y,technician,Shared,,Draft,
+add_field,operators,active,role,Currently active,boolean,,TRUE | FALSE,Y,TRUE,Shared,,Draft,
+add_table,instruments,,,one instrument or sensor (registry),,,instrument_id,,,,Coordinator,Draft,ID_Scheme: registry with make/model/serial
+add_field,instruments,instrument_id,,Instrument or sensor,string,,{NODE}-{TYPE}{nn},Y,VIMS-PR01,Shared,ID_Scheme,Draft,Primary key
+add_field,instruments,node,instrument_id,Node,categorical,,vocab:node,Y,VIMS,Shared,,Draft,
+add_field,instruments,type,node,Instrument type,string,,,Y,plate_reader,Shared,,Draft,
+add_field,instruments,make,type,Manufacturer,string,,,Y,Agilent BioTek,Shared,,Draft,
+add_field,instruments,model,make,Model,string,,,Y,Synergy HTX,Shared,,Draft,
+add_field,instruments,serial,model,Serial number,string,,,N,,Shared,,Draft,Used to check plate-reader exports against the run's instrument_id
+add_field,instruments,notes,serial,Free text,string,,max 500 chars,N,,Shared,,Draft,
+modify_field,resazurin_summary,animal_key,,"animal_id, or unit_id + plate + well for untagged animals (unit|P{n}-well)",,,,,C1-VIMS-ATL-YRK-U045|P1-B3,,,Proposed,"Plate added 2026-12-01: the same unit in the same well on two plates of one run is two animals"

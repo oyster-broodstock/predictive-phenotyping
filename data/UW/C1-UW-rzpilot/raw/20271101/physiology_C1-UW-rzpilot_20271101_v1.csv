@@ -1,0 +1,37 @@
+sample_id,assay,value,unit,kit_lot,instrument_id,qc_flag,notes
+C1-UW-S00001,glycogen,12.15,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00001,antioxidant_capacity,3.26,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00001,succinate,0.91,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00002,glycogen,12.89,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00002,antioxidant_capacity,3.11,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00002,succinate,0.81,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00003,glycogen,10.94,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00003,antioxidant_capacity,3.46,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00003,succinate,0.84,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00004,glycogen,11.37,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00004,antioxidant_capacity,3.53,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00004,succinate,0.89,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00005,glycogen,13.59,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00005,antioxidant_capacity,3.67,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00005,succinate,0.89,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00006,glycogen,12.65,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00006,antioxidant_capacity,3.73,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00006,succinate,0.72,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00007,glycogen,11.33,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00007,antioxidant_capacity,2.85,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00007,succinate,0.75,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00008,glycogen,12.39,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00008,antioxidant_capacity,3.04,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00008,succinate,0.65,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00009,glycogen,13.46,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00009,antioxidant_capacity,3.0,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00009,succinate,0.91,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00010,glycogen,12.08,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00010,antioxidant_capacity,3.65,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00010,succinate,0.71,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00011,glycogen,14.37,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00011,antioxidant_capacity,2.65,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00011,succinate,0.79,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00012,glycogen,11.46,mg/g dry tissue,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00012,antioxidant_capacity,2.6,µmol TE/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA
+C1-UW-S00012,succinate,0.91,µmol/g,KIT-MOCK-01,UW-PR02,1,MOCK DATA

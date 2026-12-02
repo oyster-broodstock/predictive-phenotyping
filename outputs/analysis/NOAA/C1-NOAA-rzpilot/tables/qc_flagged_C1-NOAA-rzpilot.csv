@@ -1,0 +1,2 @@
+table,record,qc_flag,notes,file
+physiology,C1-NOAA-S00002 | antioxidant_capacity,4,"MOCK DATA; standard curve failed, value unusable",data/NOAA/C1-NOAA-rzpilot/raw/20271101/physiology_C1-NOAA-rzpilot_20271101_v1.csv
