@@ -1,8 +1,8 @@
 # Analysis outputs: C1-VIMS-tumbledemo
 
-Made on 2026-12-01 by `code/experiment_report.Rmd`, rz-pipeline v1.0.0. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
+Made on 2026-12-02 by `code/experiment_report.Rmd`, rz-pipeline v1.0.0, commit f9a1636. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
 
-Data report: [`data_report_C1-VIMS-tumbledemo_20261201.md`](../../../data_reports/VIMS/C1-VIMS-tumbledemo/data_report_C1-VIMS-tumbledemo_20261201.md)
+Data report: [`data_report_C1-VIMS-tumbledemo_20261202.md`](../../../data_reports/VIMS/C1-VIMS-tumbledemo/data_report_C1-VIMS-tumbledemo_20261202.md)
 
 Statistics use the AUC of `corrected_fc`, grouped by `temp_c` and `tumbled`.
 
