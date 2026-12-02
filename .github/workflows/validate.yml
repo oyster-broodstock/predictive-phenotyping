@@ -1,0 +1,50 @@
+name: Validate data
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, needed for the raw-file immutability check
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install rmarkdown and readxl
+        run: Rscript -e 'install.packages(c("rmarkdown", "readxl"))'
+
+      - name: Plate-reader parser tests
+        run: |
+          Rscript -e 'e <- new.env(); rmarkdown::render("code/resazurin/tests/test_plate_reader.Rmd", output_dir = "outputs/html", envir = e); quit(status = as.integer(e$fails > 0))'
+
+      - name: Dated raw folder tests
+        run: |
+          Rscript -e 'e <- new.env(); rmarkdown::render("code/resazurin/tests/test_dated_folders.Rmd", output_dir = "outputs/html", envir = e); quit(status = as.integer(e$fails > 0))'
+
+      - name: Run validator
+        env:
+          # A maintainer can add the 'raw-change-approved' label to a PR to allow
+          # an exceptional change to already-committed raw files (e.g. a repo restructure).
+          ALLOW_RAW_CHANGES: ${{ contains(github.event.pull_request.labels.*.name, 'raw-change-approved') }}
+          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: |
+          Rscript -e 'e <- new.env(); rmarkdown::render("code/validate.Rmd", output_dir = "outputs/html", envir = e, params = list(base = Sys.getenv("BASE_REF"))); quit(status = as.integer(e$n_err > 0))'
+
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-report
+          path: outputs/html/

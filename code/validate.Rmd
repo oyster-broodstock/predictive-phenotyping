@@ -1,0 +1,564 @@
+---
+title: "Oyster CAP data validation"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+params:
+  base: ""
+  allow_raw_changes: FALSE
+---
+
+This notebook checks every data file in the repo against the Oyster CAP data dictionary. All rules come from `metadata/`: `data_dictionary.csv`, `tables.csv`, `vocab.csv` and the registries. Those files are built from the EC-reviewed workbook by `code/tools/build_dictionary.py`. The **[Result](#result)** section at the end lists every problem, with file, row and column.
+
+**How to run it**
+
+- **RStudio:** open this file and click **Knit**. To also check that no merged raw file was changed, choose **Knit with Parameters** and set `base` to `origin/main`.
+- **Command line**, from the repo folder. The exit status is 1 if there are errors, which is how the pull-request check fails:
+
+  ```bash
+  Rscript -e 'e <- new.env(); rmarkdown::render("code/validate.Rmd", output_dir = "outputs/html", envir = e); quit(status = as.integer(e$n_err > 0))'
+  ```
+
+**Parameters**
+
+- `base`: a git ref such as `origin/main`. When set, any already-committed file in a `raw/` folder that was changed, renamed or deleted relative to `base` is an error. Raw data are write-once.
+- `allow_raw_changes`: when `TRUE`, or when the PR has the `raw-change-approved` label, those changes are reported as warnings instead.
+
+ERRORs fail the check; WARNINGs are reported but don't fail it.
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+source_rmd(file.path(root, "code", "oystercap.Rmd"))
+```
+
+```{r options}
+base_ref <- if (nzchar(params$base)) params$base else NULL
+```
+
+
+# Reporting helpers
+
+```{r reporting}
+issues <- data.frame(level = character(), file = character(), row = character(),
+                     field = character(), message = character(), stringsAsFactors = FALSE)
+add <- function(level, file, message, row = "", field = "") {
+  issues[nrow(issues) + 1, ] <<- list(level, file, as.character(row), field, message)
+  invisible(NULL)
+}
+err  <- function(...) add("ERROR", ...)
+warn <- function(...) add("WARNING", ...)
+add_rows <- function(level, file, field, message, rows, max_show = 8) {
+  if (!length(rows)) return(invisible(NULL))
+  shown <- paste(head(rows, max_show), collapse = ",")
+  if (length(rows) > max_show) shown <- paste0(shown, ",... (", length(rows), " rows)")
+  add(level, file, message, row = shown, field = field)
+  invisible(NULL)
+}
+
+dd     <- read_dictionary(root)
+vocab  <- read_vocab(root)
+tabs   <- read_tables(root)
+registry_tables  <- tables_in("registry", root)
+processed_tables <- tables_in("processed", root)
+raw_tables       <- tables_in("raw", root)
+never_tables     <- tabs$table[tabs$repo_location == "never in this repo"]
+
+is_blank <- function(x) !nzchar(trimws(x))
+is_na    <- function(x) x == "NA"
+
+valid_date <- function(x) {
+  ok <- grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", x)
+  ok[ok] <- !is.na(as.Date(x[ok], format = "%Y-%m-%d")) &
+            format(as.Date(x[ok], format = "%Y-%m-%d")) == x[ok]
+  ok
+}
+valid_datetime <- function(x) {
+  grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})$", x) &
+    valid_date(substr(x, 1, 10))
+}
+# "[0,120]", "(0,)", "[-1,1]" -> function(x) TRUE if inside
+in_range <- function(x, rng) {
+  m <- regmatches(rng, regexec("^([\\[(])(-?[0-9.]*),(-?[0-9.]*)([\\])])$", rng))[[1]]
+  lo <- suppressWarnings(as.numeric(m[3])); hi <- suppressWarnings(as.numeric(m[4]))
+  ok <- rep(TRUE, length(x))
+  if (!is.na(lo)) ok <- ok & (if (m[2] == "[") x >= lo else x > lo)
+  if (!is.na(hi)) ok <- ok & (if (m[5] == "]") x <= hi else x < hi)
+  ok
+}
+
+# Plate geometry for container_format (wells must fit the plate)
+PLATE_DIMS <- list("96_well" = c(8, 12), "48_well" = c(6, 8), "24_well" = c(4, 6),
+                   "12_well" = c(3, 4), "6_well" = c(2, 3))
+well_fits <- function(well, fmt) {
+  d <- PLATE_DIMS[[fmt]]
+  if (is.null(d)) return(rep(TRUE, length(well)))  # cups: any number
+  r <- match(substr(well, 1, 1), LETTERS); c <- suppressWarnings(as.integer(substring(well, 2)))
+  !is.na(r) & !is.na(c) & r <= d[1] & c <= d[2]
+}
+```
+
+
+# Checking one table's contents
+
+For every field this checks:
+
+- blanks; required values; the restricted access tier;
+- type, vocabulary, ID pattern and range;
+- the expected SOP value and maximum length.
+
+It also checks for duplicate primary keys, and that every `qc_flag` of 3 or 4 is explained in `notes`. A required value may be `NA` only when the record is flagged 4 (fail) or 9 (missing).
+
+```{r check-table}
+check_table <- function(path, table) {
+  full <- file.path(root, path)
+  raw_bytes <- readBin(full, "raw", file.info(full)$size)
+  if (length(raw_bytes) >= 3 && all(raw_bytes[1:3] == as.raw(c(0xEF, 0xBB, 0xBF))))
+    warn(path, "File starts with a byte-order mark (Excel 'CSV UTF-8'); it was ignored, but plain CSV is preferred")
+  if (!validUTF8(rawToChar(raw_bytes))) { err(path, "File is not valid UTF-8 text. Re-save as CSV (UTF-8)"); return(NULL) }
+
+  df <- tryCatch(read_csv_text(full), error = function(e) { err(path, paste("Could not read CSV:", conditionMessage(e))); NULL })
+  if (is.null(df)) return(NULL)
+  spec <- dd[dd$table == table, ]
+
+  if (!identical(names(df), spec$field)) {
+    missing <- setdiff(spec$field, names(df)); extra <- setdiff(names(df), spec$field)
+    if (length(missing)) err(path, paste("Missing column(s):", paste(missing, collapse = ", ")))
+    if (length(extra))   err(path, paste("Unexpected column(s):", paste(extra, collapse = ", ")))
+    if (!length(missing) && !length(extra))
+      err(path, paste("Columns are out of dictionary order. Expected:", paste(spec$field, collapse = ",")))
+    return(NULL)
+  }
+  if (!nrow(df)) { err(path, "File has a header but no data rows"); return(NULL) }
+
+  rown <- seq_len(nrow(df)) + 1  # spreadsheet row number (header is row 1)
+  # A record flagged 4 (fail) or 9 (missing) may leave required values NA; the flag explains it
+  flagged_missing <- if ("qc_flag" %in% names(df)) df$qc_flag %in% c("4", "9") else rep(FALSE, nrow(df))
+  for (k in seq_len(nrow(spec))) {
+    s <- spec[k, ]; f <- s$field; x <- df[[f]]
+    blank <- is_blank(x); na <- is_na(x)
+    restricted <- s$access %in% c("restricted", "confidential")
+    add_rows("ERROR", path, f, "Blank cell - write NA for not measured / not applicable", rown[blank])
+    if (restricted) {
+      add_rows("ERROR", path, f, paste0(toupper(s$access), " field must be NA in this repo (keep the real value in the restricted log on Drive)"), rown[!na & !blank])
+      next
+    }
+    if (s$required == "yes") add_rows("ERROR", path, f, "Required value is NA (allowed only when qc_flag is 4 or 9)", rown[na & !flagged_missing])
+    v <- !(blank | na)
+    vals <- if (s$multivalue == "yes") strsplit(x, ";", fixed = TRUE) else as.list(x)
+    each <- function(test) vapply(vals, function(z) all(test(trimws(z))), logical(1))
+    bad <- switch(s$type,
+      decimal  = v & is.na(suppressWarnings(as.numeric(x))),
+      integer  = v & !grepl("^-?[0-9]+$", x),
+      date     = v & !valid_date(x),
+      datetime = v & !valid_datetime(x),
+      boolean  = v & !x %in% c("TRUE", "FALSE"),
+      rep(FALSE, length(x)))
+    msg <- switch(s$type,
+      decimal = "Not a number (use . as decimal separator, no units in cells)", integer = "Not a whole number",
+      date = "Date must be YYYY-MM-DD", datetime = "Datetime must be ISO 8601 with offset, e.g. 2027-10-21T09:00:00-07:00",
+      boolean = "Must be TRUE or FALSE", "")
+    add_rows("ERROR", path, f, msg, rown[bad])
+    if (nzchar(s$vocab)) {
+      allowed <- vocab[[s$vocab]]
+      badv <- v & !each(function(z) z %in% allowed)
+      add_rows("ERROR", path, f, paste0("Not in controlled vocabulary '", s$vocab, "': ",
+               paste(head(allowed, 8), collapse = ", "), if (length(allowed) > 8) ", ..." else ""), rown[badv])
+    }
+    if (nzchar(s$pattern)) {
+      badp <- v & !each(function(z) grepl(s$pattern, z, perl = TRUE))
+      add_rows("ERROR", path, f, paste0("Does not match the ID scheme (", s$format, ")"), rown[badp])
+    }
+    num <- suppressWarnings(as.numeric(x))
+    if (nzchar(s$range)) {
+      badr <- v & !is.na(num) & !in_range(num, s$range)
+      add_rows("ERROR", path, f, paste0("Out of allowed range ", s$range), rown[badr])
+    }
+    if (nzchar(s$expected)) {
+      exp_num <- as.numeric(s$expected)
+      add_rows("WARNING", path, f, paste0("Differs from the expected value ", s$expected, " in the SOP"),
+               rown[v & !is.na(num) & num != exp_num])
+    }
+    if (nzchar(s$max_length))
+      add_rows("ERROR", path, f, paste("Longer than", s$max_length, "characters"), rown[v & nchar(x) > as.integer(s$max_length)])
+    if (s$type %in% c("string", "categorical"))
+      add_rows("WARNING", path, f, "Leading/trailing spaces", rown[v & x != trimws(x)])
+  }
+
+  pk <- spec$field[spec$key == "pk"]
+  if (length(pk)) {
+    key <- do.call(paste, c(df[pk], sep = " | "))
+    add_rows("ERROR", path, paste(pk, collapse = "+"), "Duplicate primary key within file", rown[duplicated(key)])
+  }
+  if (all(c("qc_flag", "notes") %in% names(df))) {
+    unexplained <- df$qc_flag %in% c("3", "4") & (is_na(df$notes) | is_blank(df$notes) | trimws(df$notes) == "MOCK DATA")
+    add_rows("ERROR", path, "notes", "qc_flag 3/4 needs an explanation in notes", rown[unexplained])
+  }
+  df
+}
+```
+
+
+# Registries
+
+These are `metadata/experiments.csv`, `units.csv`, `operators.csv` and `instruments.csv`.
+
+```{r registries}
+reg <- list()
+for (t in registry_tables) {
+  p <- file.path("metadata", paste0(t, ".csv"))
+  if (!file.exists(file.path(root, p))) { err(p, "Registry file is missing"); next }
+  reg[[t]] <- check_table(p, t)
+}
+experiments <- reg$experiments
+if (!is.null(experiments)) {
+  done_no_end <- experiments$status == "complete" & is_na(experiments$end_date)
+  add_rows("ERROR", "metadata/experiments.csv", "end_date", "Experiment marked complete but has no end_date",
+           which(done_no_end) + 1)
+}
+```
+
+
+# Folder and file layout
+
+Raw files go in one folder per day: `data/<NODE>/<EXPERIMENT_ID>/raw/<YYYYMMDD>/`. Processed files go directly in `data/<NODE>/<EXPERIMENT_ID>/processed/`. Each experiment folder needs a README and must be registered in `metadata/experiments.csv`.
+
+Inside a dated raw folder:
+
+- **Standard tables** are CSVs named `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv`. The date in the name must be the folder's date, and the table must be known and allowed in this repo.
+- **Plate-reader exports and layouts** (`.txt`, `.csv`, `.tsv`, `.xlsx`, `.xls`) may sit beside them. They are listed in the report but not checked.
+- Anything else (images, PDFs, zips) and any further subfolder is an error. Put those on Drive and link them from the experiment README.
+
+The experiment folder itself may also hold an optional `design_<EXPERIMENT_ID>.csv`, which gives each animal's groups for `code/experiment_report.Rmd`.
+
+```{r layout}
+inv <- list_data_files(root)
+EXPORT_EXT <- "(?i)\\.(txt|csv|tsv|xlsx|xls)$"
+MAX_MB <- 10
+real_yyyymmdd <- function(x) grepl(DATE_DIR_RE, x) & !is.na(as.Date(x, format = "%Y%m%d")) &
+  format(as.Date(x, format = "%Y%m%d"), "%Y%m%d") == x
+inv$export <- FALSE
+allowed_readme <- (inv$depth %in% 1:3 & inv$file == "README.md") |
+  (inv$depth == 3 & inv$file == paste0("design_", inv$experiment_dir, ".csv"))   # optional group design for code/experiment_report.Rmd
+for (i in which(inv$depth == 3 & inv$file == paste0("design_", inv$experiment_dir, ".csv"))) {
+  des <- tryCatch(read_csv_text(file.path(root, inv$path[i])), error = function(e) NULL)
+  if (is.null(des) || ncol(des) < 2 || !names(des)[1] %in% c("unit_id", "animal_id", "animal_key", "run_id", "plate_id"))
+    err(inv$path[i], "Design file: the first column must be unit_id, animal_id, animal_key, run_id or plate_id, followed by one column per group")
+  else if (any(duplicated(des[[1]]))) err(inv$path[i], paste0("Design file: ", names(des)[1], " values must be unique"))
+}
+for (i in which(!allowed_readme)) {
+  p <- inv$path[i]; st <- inv$stage[i]; dep <- inv$depth[i]
+  if (dep < 4 || !st %in% c("raw", "processed")) {
+    err(p, "File is in the wrong place. Data go in data/<NODE>/<EXPERIMENT_ID>/raw/<YYYYMMDD>/ or .../processed/"); next
+  }
+  if (st == "raw" && dep == 4) {
+    err(p, "Raw files go in a dated folder: raw/<YYYYMMDD>/ (the day the data were collected or exported), not directly in raw/"); next
+  }
+  if (st == "processed" && dep != 4) { err(p, "processed/ has no subfolders. Processed files are written there by code/resazurin/process.Rmd"); next }
+  if (st == "raw" && dep > 5) {
+    err(p, "Dated raw folders have no subfolders. Move the file up into raw/<YYYYMMDD>/"); next
+  }
+  if (st == "raw" && !real_yyyymmdd(inv$date_dir[i])) {
+    err(p, paste0("Folder raw/", inv$date_dir[i], "/ must be named with a real date, YYYYMMDD (e.g. raw/20261125/)")); next
+  }
+  mb <- file.info(file.path(root, p))$size / 1024^2
+  if (is.na(inv$table[i])) {
+    if (st == "raw" && grepl(EXPORT_EXT, inv$file[i], perl = TRUE)) {
+      inv$export[i] <- TRUE
+      if (mb > MAX_MB) err(p, sprintf("Export is %.0f MB; files over %d MB belong on Drive (link them from the README)", mb, MAX_MB))
+      looks_like <- raw_tables[startsWith(inv$file[i], paste0(raw_tables, "_"))]
+      if (length(looks_like) && grepl("\\.csv$", inv$file[i]))
+        warn(p, paste0("Looks like a ", looks_like[1], " file but the name is not {table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv, so it was not checked"))
+      next
+    }
+    if (grepl("\\.csv$", inv$file[i])) {
+      err(p, "File name must be {table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv, e.g. resazurin_reads_C1-UW-rzpilot_20271101_v1.csv"); next
+    }
+    err(p, if (st == "raw") "Only standard tables and plate-reader exports (.txt, .csv, .tsv, .xlsx, .xls) belong in raw/<YYYYMMDD>/. Put images, PDFs and other files on Drive and link them from the experiment README"
+           else "Only .csv files belong in processed/"); next
+  }
+  t <- inv$table[i]
+  if (t %in% never_tables) { err(p, paste0("'", t, "' is Restricted/Confidential and must never be committed to this repo")); next }
+  if (t %in% registry_tables) { err(p, paste0("'", t, "' is a registry; edit metadata/", t, ".csv instead")); next }
+  if (!t %in% c(raw_tables, processed_tables)) {
+    err(p, paste0("Unknown table '", t, "'. See metadata/tables.csv")); next
+  }
+  if (inv$file_experiment[i] != inv$experiment_dir[i])
+    err(p, paste0("Experiment ID in file name (", inv$file_experiment[i], ") doesn't match its folder (", inv$experiment_dir[i], ")"))
+  if (!real_yyyymmdd(inv$file_date[i]))
+    err(p, "Date in file name is not a real YYYYMMDD date")
+  if (st == "raw" && inv$file_date[i] != inv$date_dir[i])
+    err(p, paste0("Date in file name (", inv$file_date[i], ") doesn't match its folder raw/", inv$date_dir[i], "/"))
+  if (t %in% processed_tables && st != "processed")
+    err(p, "This table is produced by the shared pipeline and belongs in processed/")
+  if (t %in% raw_tables && st == "processed")
+    err(p, "Raw tables belong in raw/<YYYYMMDD>/, not processed/")
+  if (inv$version[i] > 1) {
+    prev <- inv$table == t & inv$experiment_dir == inv$experiment_dir[i] & inv$file_date == inv$file_date[i] &
+      inv$version == inv$version[i] - 1
+    if (!any(prev, na.rm = TRUE)) warn(p, paste0("This is v", inv$version[i], " but v", inv$version[i] - 1, " is not in the folder"))
+  }
+}
+
+exp_dirs <- unique(inv[inv$depth >= 3, c("node_dir", "experiment_dir")])
+for (i in seq_len(nrow(exp_dirs))) {
+  nd <- exp_dirs$node_dir[i]; ed <- exp_dirs$experiment_dir[i]; p <- file.path("data", nd, ed)
+  if (!nd %in% c(NODES, "hub")) { err(p, paste0("Unknown node folder '", nd, "'")); next }
+  if (!grepl(EXP_RE, ed)) { err(p, "Experiment folder must be named C{cycle}-{NODE}-{shortname} (shortname: lowercase letters/digits)"); next }
+  if (strsplit(ed, "-")[[1]][2] != toupper(nd)) err(p, paste0("Experiment ", ed, " is in the ", nd, " folder"))
+  if (!file.exists(file.path(root, p, "README.md"))) err(p, "Experiment folder needs a README.md (copy docs/templates/experiment_README.md)")
+  if (!is.null(experiments) && !ed %in% experiments$experiment_id)
+    err(p, "Experiment is not registered in metadata/experiments.csv")
+}
+```
+
+
+# Table contents
+
+Only the latest version of each table in each experiment is checked.
+
+```{r contents}
+latest <- latest_versions(inv)
+latest <- latest[latest$table %in% c(raw_tables, processed_tables), ]
+loaded <- list(); failed_tables <- character()
+for (i in seq_len(nrow(latest))) {
+  p <- latest$path[i]; t <- latest$table[i]
+  df <- check_table(p, t)
+  if (is.null(df)) { failed_tables <- union(failed_tables, t); next }
+  df$.file <- p; df$.row <- seq_len(nrow(df)) + 1
+  df$.node_dir <- latest$node_dir[i]; df$.experiment <- latest$experiment_dir[i]
+  loaded[[t]] <- rbind(loaded[[t]], df)
+}
+
+rule_rows <- function(df, bad, field, message, level = "ERROR") {
+  bad <- bad %in% TRUE
+  if (!any(bad)) return(invisible(NULL))
+  for (f in unique(df$.file[bad])) add_rows(level, f, field, message, df$.row[bad & df$.file == f])
+  invisible(NULL)
+}
+```
+
+
+# Table-specific rules
+
+- **Runs:** node and dates must match the run ID; `sop_deviations` must be filled in.
+- **Reads:** sample wells need an animal; the plate ID must start with the run ID; every plate needs blanks; wells must fit the plate format; the size measurement must belong to the same unit.
+- **Measurements:** the ID must match the unit and date.
+- **Processed rows:** must record the pipeline version.
+
+```{r rules}
+runs <- loaded$resazurin_runs
+if (!is.null(runs)) {
+  rule_rows(runs, runs$node != sub("-.*", "", runs$run_id), "node", "node doesn't match the run_id prefix")
+  rule_rows(runs, runs$experiment_id != runs$.experiment, "experiment_id", "experiment_id doesn't match the folder")
+  rule_rows(runs, runs$.node_dir != "hub" & runs$node != runs$.node_dir, "node", "Run belongs to a different node's folder")
+  rd <- sub("^[A-Z]+-RZ-([0-9]{4})([0-9]{2})([0-9]{2})-.*$", "\\1-\\2-\\3", runs$run_id)
+  rule_rows(runs, rd != runs$run_date, "run_date", "run_date doesn't match the date inside run_id", "WARNING")
+  rule_rows(runs, tolower(trimws(runs$sop_deviations)) %in% c("na", "n/a", "no", "-", "nothing", "none."),
+            "sop_deviations", "Write exactly 'none' when the SOP was followed")
+  if (!is.null(experiments)) {
+    e <- experiments[match(runs$experiment_id, experiments$experiment_id), ]
+    outside <- !is.na(e$start_date) & (runs$run_date < e$start_date | (!is_na(e$end_date) & runs$run_date > e$end_date))
+    rule_rows(runs, outside, "run_date", "run_date is outside the experiment's start/end dates in metadata/experiments.csv", "WARNING")
+  }
+}
+
+reads <- loaded$resazurin_reads
+if (!is.null(reads)) {
+  rule_rows(reads, reads$well_type == "sample" & is_na(reads$unit_id) & is_na(reads$animal_id),
+            "unit_id", "Sample wells need a unit_id or animal_id")
+  rule_rows(reads, substr(reads$plate_id, 1, nchar(reads$run_id)) != reads$run_id, "plate_id", "plate_id must start with its run_id")
+  pt <- unique(reads[, c("plate_id", "timepoint_h", ".file")])
+  has_blank <- paste(pt$plate_id, pt$timepoint_h) %in% paste(reads$plate_id, reads$timepoint_h)[reads$well_type == "blank"]
+  for (j in which(!has_blank)) warn(pt$.file[j], paste0("Plate ", pt$plate_id[j], " has no blank wells at timepoint ", pt$timepoint_h[j], " (the SOP requires blanks on every plate)"))
+  if (!is.null(runs)) {
+    fmt <- runs$container_format[match(reads$run_id, runs$run_id)]
+    fits <- mapply(function(w, f) if (is.na(f)) TRUE else well_fits(w, f), reads$well, fmt)
+    rule_rows(reads, !fits, "well", "Well does not exist on the run's container_format plate")
+  }
+  meas <- loaded$measurements
+  if (!is.null(meas)) {
+    m_unit <- meas$unit_id[match(reads$measurement_id, meas$measurement_id)]
+    rule_rows(reads, !is_na(reads$measurement_id) & !is.na(m_unit) & m_unit != reads$unit_id,
+              "measurement_id", "measurement_id belongs to a different unit than this well")
+  }
+}
+
+meas <- loaded$measurements
+if (!is.null(meas)) {
+  rule_rows(meas, is_na(meas$unit_id) & is_na(meas$animal_id), "unit_id", "unit_id or animal_id is required")
+  src <- ifelse(is_na(meas$animal_id), meas$unit_id, meas$animal_id)
+  rule_rows(meas, substr(meas$measurement_id, 1, nchar(src)) != src,
+            "measurement_id", "measurement_id must start with its unit_id (or animal_id)")
+  md <- sub("^.*-([0-9]{4})([0-9]{2})([0-9]{2})-[0-9]{2}$", "\\1-\\2-\\3", meas$measurement_id)
+  rule_rows(meas, md != meas$obs_date, "obs_date", "obs_date doesn't match the date inside measurement_id", "WARNING")
+}
+
+for (t in intersect(names(loaded), processed_tables)) {
+  df <- loaded[[t]]
+  if ("pipeline_version" %in% names(df))
+    rule_rows(df, is_na(df$pipeline_version), "pipeline_version", "Processed rows must record pipeline_version")
+}
+```
+
+
+# Keys and links across the project
+
+Primary keys must be unique across all files. Foreign keys must point at existing records or registry entries. Lookups to `deployment_units` also check the interim `metadata/units.csv`.
+
+```{r keys}
+for (t in names(loaded)) {
+  spec <- dd[dd$table == t, ]; pk <- spec$field[spec$key == "pk"]; df <- loaded[[t]]
+  if (!length(pk)) next
+  key <- do.call(paste, c(df[pk], sep = " | "))
+  multi_file <- (duplicated(key) | duplicated(key, fromLast = TRUE)) &
+    ave(df$.file, key, FUN = function(z) length(unique(z))) != "1"
+  for (k in unique(key[multi_file]))
+    err(paste(unique(df$.file[key == k]), collapse = " & "), paste0("Primary key ", k, " appears in more than one file"), field = paste(pk, collapse = "+"))
+}
+
+# Where to look up a referenced table.field. deployment_units also checks the interim units registry.
+ALIASES <- list(deployment_units = "units")
+unverifiable <- character()
+ref_values <- function(ref) {
+  rt <- sub("\\..*", "", ref); rf <- sub(".*\\.", "", ref)
+  if (rt %in% failed_tables) return(NULL)
+  vals <- character(); found <- FALSE
+  for (src_t in c(rt, ALIASES[[rt]])) {
+    src <- if (src_t %in% registry_tables) reg[[src_t]] else loaded[[src_t]]
+    if (!is.null(src) && rf %in% names(src)) { vals <- c(vals, src[[rf]]); found <- TRUE }
+  }
+  if (!found) { unverifiable <<- union(unverifiable, ref); return(NULL) }
+  vals
+}
+for (t in c(names(loaded), registry_tables)) {
+  df <- if (t %in% registry_tables) reg[[t]] else loaded[[t]]
+  if (is.null(df)) next
+  if (t %in% registry_tables) { df$.file <- file.path("metadata", paste0(t, ".csv")); df$.row <- seq_len(nrow(df)) + 1 }
+  spec <- dd[dd$table == t & nzchar(dd$references), ]
+  for (k in seq_len(nrow(spec))) {
+    f <- spec$field[k]; x <- df[[f]]; ref <- spec$references[k]
+    if (startsWith(ref, "source_type:")) {  # target depends on another column
+      map <- strsplit(strsplit(sub("^source_type:", "", ref), ";")[[1]], "=")
+      for (m in map) {
+        vals <- ref_values(m[2]); if (is.null(vals)) next
+        rule_rows(df, df$source_type == m[1] & !is_na(x) & !x %in% vals, f, paste0("Value not found in ", m[2]))
+      }
+      next
+    }
+    vals <- ref_values(ref); if (is.null(vals)) next
+    xs <- if (spec$multivalue[k] == "yes") strsplit(x, ";", fixed = TRUE) else as.list(x)
+    bad <- vapply(xs, function(z) { z <- trimws(z); z <- z[!z %in% c("NA", "", "POOLED")]; length(z) > 0 && !all(z %in% vals) }, logical(1))
+    rt <- sub("\\..*", "", ref)
+    hint <- if (rt %in% registry_tables || rt %in% names(ALIASES))
+      paste0(" - add it to metadata/", if (rt %in% names(ALIASES)) ALIASES[[rt]] else rt, ".csv first") else ""
+    rule_rows(df, bad, f, paste0("Value not found in ", ref, hint))
+  }
+}
+for (t in failed_tables)
+  warn("(cross-file checks)", paste0("Links to '", t, "' were not checked because a ", t, " file could not be read - fix the errors above first"))
+```
+
+
+# Raw files are write-once
+
+```{r write-once}
+if (!is.null(base_ref)) {
+  allow <- isTRUE(params$allow_raw_changes) || tolower(Sys.getenv("ALLOW_RAW_CHANGES", "false")) == "true"
+  diff <- tryCatch(system2("git", c("-C", shQuote(root), "diff", "--name-status", "--no-renames",
+                                   paste0(base_ref, "...HEAD"), "--", "data"), stdout = TRUE, stderr = TRUE),
+                   error = function(e) character())
+  status <- attr(diff, "status")
+  if (!is.null(status) && status != 0) {
+    warn("(git)", paste("Could not compare with", base_ref, "- raw-file immutability not checked"))
+  } else {
+    for (line in diff) {
+      st <- substr(line, 1, 1); p <- sub("^[A-Z][0-9]*\t", "", line)
+      if (st %in% c("M", "D") && grepl("^data/[^/]+/[^/]+/raw/", p)) {
+        msg <- paste0("Committed raw file was ", if (st == "M") "modified" else "deleted or renamed",
+                      ". Raw files are write-once: add a new _v{n+1} file instead")
+        if (allow) warn(p, paste(msg, "(allowed by the 'raw-change-approved' label)")) else err(p, msg)
+      }
+    }
+  }
+}
+```
+
+
+# Result
+
+```{r report}
+n_err <- sum(issues$level == "ERROR"); n_warn <- sum(issues$level == "WARNING")
+n_files <- sum(!is.na(inv$table))
+n_exports <- sum(inv$export)
+issues <- issues[order(issues$level, issues$file), ]
+cat(sprintf("Oyster CAP validator (dictionary %s): %d data files checked, %d plate-reader export(s) listed, %d error(s), %d warning(s)\n\n",
+            dictionary_version(root), n_files, n_exports, n_err, n_warn))
+for (i in seq_len(nrow(issues))) {
+  loc <- issues$file[i]
+  if (nzchar(issues$row[i])) loc <- paste0(loc, " row ", issues$row[i])
+  if (nzchar(issues$field[i])) loc <- paste0(loc, " [", issues$field[i], "]")
+  cat(sprintf("%-7s %s\n        %s\n", issues$level[i], loc, issues$message[i]))
+}
+if (length(unverifiable))
+  cat("\nNote: links to", paste(sort(unverifiable), collapse = ", "),
+      "could not be checked because no such table is in the repo yet.\n")
+if (!nrow(issues)) cat("All checks passed.\n")
+
+if (nrow(issues)) knitr::kable(issues, row.names = FALSE)
+```
+
+
+# Dated raw folders
+
+Each dated folder under `raw/`, with how many standard tables and plate-reader exports it holds.
+
+```{r raw-folders}
+rf <- inv[inv$stage %in% "raw" & inv$depth == 5, ]
+if (nrow(rf)) {
+  rf$kind <- ifelse(!is.na(rf$table), "tables", ifelse(rf$export, "exports", "other"))
+  folders <- aggregate(cbind(tables = kind == "tables", exports = kind == "exports", other = kind == "other") ~
+                         node_dir + experiment_dir + date_dir, data = rf, FUN = sum)
+  names(folders)[1:3] <- c("node", "experiment", "folder")
+  knitr::kable(folders[order(folders$node, folders$experiment, folders$folder), ], row.names = FALSE)
+} else cat("No dated raw folders yet.\n")
+```
+
+
+```{r github-summary}
+summary_file <- Sys.getenv("GITHUB_STEP_SUMMARY", "")
+if (nzchar(summary_file)) {
+  md <- c(sprintf("## Data validation: %s", if (n_err) "FAILED" else "passed"),
+          sprintf("Dictionary %s. %d data files checked - **%d error(s)**, %d warning(s)",
+                  dictionary_version(root), n_files, n_err, n_warn), "")
+  if (nrow(issues)) {
+    esc <- function(s) gsub("|", "\\|", s, fixed = TRUE)
+    md <- c(md, "| level | file | row | field | problem |", "|---|---|---|---|---|",
+            sprintf("| %s | `%s` | %s | %s | %s |", issues$level, esc(issues$file), esc(issues$row), esc(issues$field), esc(issues$message)))
+  }
+  writeLines(md, summary_file)
+}
+```
+

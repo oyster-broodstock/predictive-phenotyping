@@ -1,0 +1,6 @@
+# Data reports: C1-NOAA-rzpilot
+
+One report per run of `code/experiment_report.Rmd`, named `data_report_<EXPERIMENT_ID>_<YYYYMMDD>.md`. Older reports are kept as a record of the data at that date. The current tables and figures are in
+[`outputs/analysis/NOAA/C1-NOAA-rzpilot/`](../../../analysis/NOAA/C1-NOAA-rzpilot/README.md).
+
+- [data_report_C1-NOAA-rzpilot_20261201](data_report_C1-NOAA-rzpilot_20261201.md) (latest)

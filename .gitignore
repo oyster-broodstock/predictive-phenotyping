@@ -1,0 +1,29 @@
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+*.swp
+.Rhistory
+.RData
+.Rproj.user/
+
+# Spreadsheets belong on Drive, not GitHub ...
+*.xlsx
+*.xls
+*.xlsm
+~$*
+# ... except plate-reader exports, which are kept with the tables made from them in data/<NODE>/<EXPERIMENT_ID>/raw/<YYYYMMDD>/
+!data/*/*/raw/*/*.xlsx
+!data/*/*/raw/*/*.xls
+
+# Local scratch
+scratch/
+tmp/
+
+# Knitted notebook HTML is scratch. Everything else in outputs/ (analysis tables, figures, data reports) is committed
+outputs/html/
+!code/resazurin/tests/fixtures/**/*.xlsx
+
+# Knitted reports and knitr scratch next to notebooks
+code/**/*.html
+code/**/*_files/
+*.knit.md

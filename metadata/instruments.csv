@@ -1,0 +1,9 @@
+instrument_id,node,type,make,model,serial,notes
+ARS-PR01,ARS,plate_reader,Agilent BioTek,Synergy HTX,NA,MOCK DATA
+NOAA-PR01,NOAA,plate_reader,Agilent BioTek,Synergy HTX,NA,MOCK DATA
+TAMU-PR01,TAMU,plate_reader,Agilent BioTek,Synergy HTX,NA,MOCK DATA
+UW-PR01,UW,plate_reader,Agilent BioTek,Synergy HTX,NA,MOCK DATA
+VIMS-PR01,VIMS,plate_reader,Agilent BioTek,Synergy HTX,NA,MOCK DATA
+NOAA-PR02,NOAA,plate_reader,MOCK,MOCK,NA,MOCK DATA; physiology assays
+UW-PR02,UW,plate_reader,MOCK,MOCK,NA,MOCK DATA; physiology assays
+VIMS-PR02,VIMS,plate_reader,Thermo Scientific,unknown (confirm with VIMS),NA,writes SkanIt exports; confirm model and serial

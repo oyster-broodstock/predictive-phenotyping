@@ -1,0 +1,3 @@
+metric,stratum,term,df,sum_sq,mean_sq,F,p,model
+metabolism,,priming_treatment,1,6.49672327070283e-06,6.49672327070283e-06,0.160594006532473,0.693601852167073,y ~ priming_treatment
+metabolism,,Residuals,17,0.000687723645400276,4.04543320823692e-05,NA,NA,y ~ priming_treatment

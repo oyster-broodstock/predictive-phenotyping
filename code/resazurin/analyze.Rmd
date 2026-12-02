@@ -1,0 +1,231 @@
+---
+title: "Analyze: family-level predictive phenotyping from resazurin curves"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+params:
+  phenotype: ""
+  primary: ""
+  contexts: ""
+  min_families: 6
+  out: "outputs/analysis/project/resazurin"
+---
+
+This notebook does family-level predictive phenotyping from the processed resazurin curve features.
+
+**How to run it**
+
+- **RStudio:** click **Knit** to get the family statistics only. To add phenotype prediction, choose **Knit with Parameters…** and give a phenotype file.
+- **Command line**, from the repo folder:
+
+  ```bash
+  Rscript -e 'rmarkdown::render("code/resazurin/analyze.Rmd", output_dir = "outputs/html",
+    params = list(phenotype = "path/to/family_phenotype.csv", primary = "composite_score"))'
+  ```
+
+**Inputs from the repo**
+
+- Every `resazurin_curve_features` table, written by `process.Rmd`.
+- Families from `metadata/units.csv` (unit_id → family_id), or from tagged animal IDs (`{family_id}-T{nnnn}`).
+
+**Parameters**
+
+- `phenotype`: a CSV with `family_id` plus one or more numeric family phenotypes (higher = hardier), e.g. a survival score from challenge or field trials.
+- `primary`: which phenotype column drives candidate selection and the index.
+- `contexts`: an optional CSV of `experiment_id,context` that groups experiments by stress condition. By default each experiment is its own context, and "all" pools everything.
+- `min_families`: the minimum number of families for a correlation (6, as in sormi `04`).
+- `out`: the output folder.
+
+Relative paths are relative to the repo folder. Records flagged 4 (fail) or 9 (missing) are left out, as the `qc_flag` vocabulary specifies.
+
+**Outputs**
+
+These are analysis results, not data tables, written to `outputs/analysis/project/resazurin/` and committed, so they can be read without re-running the code:
+
+- `curve_features/`: `family_summary.csv`, `family_stats.csv` (the sormi `03.5` ranking), `top_features.csv`, `top_feature_pairwise.csv` (Tukey) and `trajectory_classes.csv`.
+- `phenotype_prediction/`: `family_feature_matrix.csv`, `feature_phenotype_correlations.csv`, `top_predictors.csv`, `lofo_cv_performance.csv`, `resazurin_index_predictions.csv`, `summary.md` and the figures.
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+source_rmd(file.path(root, "code", "oystercap.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "normalize.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "features.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "predict.Rmd"))
+```
+
+```{r options}
+resolve <- function(p) if (!nzchar(p) || grepl("^(/|~)", p)) path.expand(p) else file.path(root, p)
+out <- resolve(params$out)
+min_fam <- as.integer(params$min_families)
+ph_path <- if (nzchar(params$phenotype)) resolve(params$phenotype) else NULL
+```
+
+
+# Curve features and families
+
+```{r load}
+cf <- load_table("resazurin_curve_features", root = root)
+n0 <- nrow(cf)
+cf <- cf[!cf$qc_flag %in% c(4L, 9L, "4", "9"), ]
+cat(sprintf("%s: %d curve rows from %d experiment(s); %d left out for qc_flag 4/9\n",
+            PIPELINE_VERSION, n0, length(unique(cf$experiment_id)), n0 - nrow(cf)))
+units <- read_csv_text(file.path(root, "metadata", "units.csv"))
+unit <- ifelse(grepl("\\|", cf$animal_key), sub("\\|.*$", "", cf$animal_key), NA)
+cf$family <- ifelse(is.na(unit), sub("-T[0-9]{4}$", "", cf$animal_key), units$family_id[match(unit, units$unit_id)])
+cf$family[cf$family %in% c("POOLED", "NA")] <- NA
+if (any(is.na(cf$family))) cat(sprintf("  %d curve rows have no family (unit not in metadata/units.csv) and are skipped\n", sum(is.na(cf$family))))
+cf <- cf[!is.na(cf$family), ]
+```
+
+
+# Which curve features separate families? (sormi 03.5)
+
+For each experiment and curve, the model `feature ~ family` is fit with animals as the units. Features are ranked by BH-adjusted p-value plus η². The top five get Tukey pairwise comparisons.
+
+```{r family-stats}
+d1 <- file.path(out, "curve_features"); dir.create(d1, recursive = TRUE, showWarnings = FALSE)
+long <- features_long(cf, c("experiment_id", "run_id", "animal_key", "family"))
+fs <- stats::aggregate(long$feature_value, long[c("experiment_id", "value_metric", "feature", "family")],
+                       function(v) c(n = length(v), mean = mean(v), sd = stats::sd(v), median = stats::median(v), iqr = stats::IQR(v)))
+fs <- cbind(fs[1:4], as.data.frame(fs$x)); fs$se <- fs$sd / sqrt(fs$n)
+write_csv_std(fs, file.path(d1, "family_summary.csv"))
+st <- suppressWarnings(family_feature_stats(long, c("experiment_id", "value_metric")))
+if (!is.null(st)) {
+  write_csv_std(st, file.path(d1, "family_stats.csv"))
+  top <- top_features(st, c("experiment_id", "value_metric"), 5)
+  write_csv_std(top, file.path(d1, "top_features.csv"))
+  pw <- family_feature_pairwise(long, top, c("experiment_id", "value_metric"))
+  if (!is.null(pw)) write_csv_std(pw, file.path(d1, "top_feature_pairwise.csv"))
+  best <- top_features(st, c("experiment_id", "value_metric"), 1)
+  cat("Most family-discriminating curve feature per experiment x curve:\n")
+  options(width = 160)
+  print(best[, c("experiment_id", "value_metric", "feature", "n_family", "eta_sq", "p_adj_bh")], row.names = FALSE, digits = 3)
+} else cat("  family statistics need >= 2 families with >= 3 animals in an experiment; skipped\n")
+write_csv_std(trajectory_class_summary(cf, c("experiment_id", "value_metric", "family")), file.path(d1, "trajectory_classes.csv"))
+```
+
+
+```{r family-stats-table}
+if (!is.null(st)) knitr::kable(top_features(st, c("experiment_id", "value_metric"), 3)[, c("experiment_id", "value_metric", "feature", "n_family", "f_statistic", "eta_sq", "p_adj_bh")], digits = 3, row.names = FALSE)
+```
+
+
+# Family phenotype prediction (sormi 04)
+
+```{r phenotype}
+run_prediction <- !is.null(ph_path)
+if (!run_prediction) cat("No phenotype file given (parameter `phenotype`); phenotype prediction skipped.\n")
+```
+
+
+```{r phenotype-read, eval = run_prediction}
+ph <- read_csv_text(ph_path)
+fam_col <- intersect(c("family_id", "family"), names(ph))[1]
+names(ph)[names(ph) == fam_col] <- "family"
+pcols <- setdiff(names(ph), "family")
+for (p in pcols) ph[[p]] <- suppressWarnings(as.numeric(ifelse(ph[[p]] == "NA", NA, ph[[p]])))
+pcols <- pcols[vapply(pcols, function(p) any(is.finite(ph[[p]])), logical(1))]
+ph <- ph[c("family", pcols)]
+primary <- if (nzchar(params$primary)) params$primary else pcols[1]
+if (!primary %in% pcols) stop("primary=", primary, " is not a numeric column of ", ph_path)
+
+ctx_path <- if (nzchar(params$contexts)) resolve(params$contexts) else NULL
+if (!is.null(ctx_path)) {
+  ctx <- read_csv_text(ctx_path)
+  cf$context <- ctx$context[match(cf$experiment_id, ctx$experiment_id)]
+  cf$context[is.na(cf$context)] <- cf$experiment_id[is.na(cf$context)]
+} else cf$context <- cf$experiment_id
+cf <- cf[cf$family %in% ph$family, ]
+cat(sprintf("Phenotype prediction: %d families with both curves and %s; contexts: %s\n",
+            length(unique(cf$family)), primary, paste(unique(cf$context), collapse = ", ")))
+run_prediction <- length(unique(cf$family)) >= min_fam
+if (!run_prediction) cat(sprintf("  needs >= %d families; prediction skipped\n", min_fam))
+```
+
+
+```{r predict, eval = run_prediction}
+res <- predict_family_phenotype(cf, ph, primary = primary, min_families = min_fam, min_n_candidate = min_fam + 1)
+d2 <- file.path(out, "phenotype_prediction"); dir.create(d2, recursive = TRUE, showWarnings = FALSE)
+write_csv_std(res$family_features, file.path(d2, "family_feature_matrix.csv"))
+write_csv_std(res$correlations, file.path(d2, "feature_phenotype_correlations.csv"))
+tp <- res$correlations[res$correlations$phenotype == primary & is.finite(res$correlations$spearman_rho), ]
+write_csv_std(head(tp, 25), file.path(d2, "top_predictors.csv"))
+write_csv_std(res$lofo, file.path(d2, "lofo_cv_performance.csv"))
+write_csv_std(res$index, file.path(d2, "resazurin_index_predictions.csv"))
+
+b <- res$best_single
+md <- c("# Resazurin family phenotype prediction", "",
+        sprintf("Pipeline %s, dictionary %s. Phenotype: `%s` (%d families). Generated %s.", PIPELINE_VERSION,
+                dictionary_version(root), primary, length(unique(cf$family)), format(Sys.Date())), "",
+        "## Best single predictor (leave-one-family-out CV)", "",
+        sprintf("`%s` of the `%s` curve in context `%s`: in-sample Spearman rho = %.2f, LOFO-CV rho = %.2f, CV RMSE = %.2f (n = %d families).",
+                b$feature, b$value_metric, b$context, b$spearman_rho, b$cv_spearman, b$cv_rmse, b$n), "",
+        "## Resazurin index", "",
+        sprintf("Mean of sign-aligned z-scores of: %s. LOFO-CV rho = %.2f, CV RMSE = %.2f.",
+                paste(sprintf("%s (rho %.2f)", res$index_features$feature, res$index_features$spearman_rho), collapse = ", "),
+                res$index_cv[["cv_spearman"]], res$index_cv[["cv_rmse"]]), "",
+        "With few families these correlations are unstable; treat them as a screen, not a confirmed predictor.")
+writeLines(md, file.path(d2, "summary.md"))
+```
+
+
+```{r predict-tables, eval = run_prediction, results = 'asis'}
+cat(paste(md[5:11], collapse = "\n"), "\n")
+knitr::kable(head(res$lofo, 10), digits = 3, row.names = FALSE, caption = "Leave-one-family-out CV: best single predictors")
+knitr::kable(res$index, digits = 3, row.names = FALSE, caption = "Resazurin index by family")
+```
+
+
+```{r predict-plots, eval = run_prediction, fig.width = 9, fig.height = 4}
+ok_png <- tryCatch({ grDevices::png(tempfile()); invisible(grDevices::dev.off()); TRUE }, error = function(e) FALSE)
+if (ok_png) {
+  scatter <- function(file, x, y, lab, xlab, main) {
+    grDevices::png(file, width = 1400, height = 1200, res = 200)
+    graphics::plot(x, y, pch = 19, col = "#0072B2", xlab = xlab, ylab = primary, main = main, cex.main = 0.9)
+    if (sum(is.finite(x) & is.finite(y)) > 2) graphics::abline(stats::lm(y ~ x), col = "grey40", lty = 2)
+    graphics::text(x, y, lab, pos = 3, cex = 0.7)
+    invisible(grDevices::dev.off())
+  }
+  bx <- res$family_features[res$family_features$context == b$context & res$family_features$value_metric == b$value_metric &
+                              res$family_features$feature == b$feature, ]
+  scatter(file.path(d2, "best_single_predictor.png"), bx$family_mean, ph[[primary]][match(bx$family, ph$family)], bx$family,
+          paste("family mean", b$feature), sprintf("%s (%s, %s): LOFO-CV rho %.2f", b$feature, b$value_metric, b$context, b$cv_spearman))
+  scatter(file.path(d2, "resazurin_index.png"), res$index$resazurin_index, res$index[[primary]], res$index$family,
+          "resazurin index", sprintf("Resazurin index: LOFO-CV rho %.2f", res$index_cv[["cv_spearman"]]))
+}
+
+bx <- res$family_features[res$family_features$context == b$context & res$family_features$value_metric == b$value_metric &
+                            res$family_features$feature == b$feature, ]
+op <- par(mfrow = c(1, 2))
+plot(bx$family_mean, ph[[primary]][match(bx$family, ph$family)], pch = 19, col = "#0072B2",
+     xlab = paste("family mean", b$feature), ylab = primary, main = sprintf("Best single predictor (LOFO-CV rho %.2f)", b$cv_spearman), cex.main = 0.9)
+plot(res$index$resazurin_index, res$index[[primary]], pch = 19, col = "#009E73", xlab = "resazurin index", ylab = primary,
+     main = sprintf("Resazurin index (LOFO-CV rho %.2f)", res$index_cv[["cv_spearman"]]), cex.main = 0.9)
+par(op)
+```
+
+
+With few families these correlations are unstable. Treat them as a screen, not a confirmed predictor.

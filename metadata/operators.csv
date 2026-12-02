@@ -1,0 +1,8 @@
+operator_id,node,role,active
+ARS-OP04,ARS,technician (MOCK),TRUE
+NOAA-OP04,NOAA,technician (MOCK),TRUE
+TAMU-OP04,TAMU,technician (MOCK),TRUE
+UW-OP04,UW,technician (MOCK),TRUE
+VIMS-OP04,VIMS,technician (MOCK),TRUE
+HUB-OP01,HUB,Standardization Coordinator (MOCK),TRUE
+VIMS-OP01,VIMS,technician (placeholder: confirm who ran the 2026-11-12 demo),TRUE

@@ -1,0 +1,2 @@
+metric,factor,level_a,level_b,mean_diff,p_holm
+metabolism,priming_treatment,THERM,CTRL,-0.002276205373,0.403679209527472

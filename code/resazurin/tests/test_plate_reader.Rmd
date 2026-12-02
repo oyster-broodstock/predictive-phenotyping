@@ -1,0 +1,97 @@
+---
+title: "Test: plate-reader parser"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+---
+
+This test checks that every supported export layout is detected, with the right plate format and with values landing in the right wells. Every fixture in `tests/fixtures/plate_formats/` encodes well (row r, column c) as 1000 + 100·(r−1) + c; the Tecan Magellan file adds ",5" to each value. The test also covers overflow handling, header metadata, rejection of a non-plate file, and file-name parsing.
+
+```bash
+Rscript -e 'e <- new.env(); rmarkdown::render("code/resazurin/tests/test_plate_reader.Rmd", output_dir = "outputs/html", envir = e); quit(status = as.integer(e$fails > 0))'
+```
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+source_rmd(file.path(root, "code", "resazurin", "plate_reader.Rmd"))
+```
+
+```{r tests}
+fx <- file.path(root, "code", "resazurin", "tests", "fixtures", "plate_formats")
+
+fails <- 0
+check <- function(ok, msg) { cat(if (ok) "ok   " else "FAIL ", msg, "\n"); if (!ok) fails <<- fails + 1 }
+expected_value <- function(reads, offset = 0) 1000 + 100 * (match(reads$row, LETTERS) - 1) + reads$col + offset
+
+cases <- list(
+  list(file = "gen5_96well_overflow_T0.txt",   detector = "gen5_results", format = "96_well", n = 96, offset = 0),
+  list(file = "softmax_96well_T1.txt",         detector = "grid",         format = "96_well", n = 96, offset = 0),
+  list(file = "tecan_icontrol_48well_T4.xlsx", detector = "grid",         format = "48_well", n = 48, offset = 0),
+  list(file = "thermo_skanit_12well_T1.xlsx",  detector = "skanit",       format = "12_well", n = 12, offset = 0),
+  list(file = "tecan_magellan_24well_T0.csv",  detector = "grid",         format = "24_well", n = 24, offset = 0.5),
+  list(file = "plain_grid_12well_T3.csv",      detector = "grid",         format = "12_well", n = 12, offset = 0),
+  list(file = "bmg_clariostar_6well_T2.csv",   detector = "long",         format = "6_well",  n = 6,  offset = 0))
+
+for (cs in cases) {
+  if (grepl("xlsx$", cs$file) && !requireNamespace("readxl", quietly = TRUE)) { cat("skip ", cs$file, "(readxl not installed)\n"); next }
+  x <- read_plate_export(file.path(fx, cs$file))
+  check(x$detector == cs$detector, sprintf("%s detected as %s", cs$file, x$detector))
+  check(x$format == cs$format, sprintf("%s format %s", cs$file, x$format))
+  check(nrow(x$reads) == cs$n, sprintf("%s has %d wells", cs$file, nrow(x$reads)))
+  ok <- !is.na(x$reads$value)
+  check(isTRUE(all.equal(x$reads$value[ok], expected_value(x$reads, cs$offset)[ok])), sprintf("%s values in the right wells", cs$file))
+}
+
+g <- read_plate_export(file.path(fx, "gen5_96well_overflow_T0.txt"))
+check(g$reads$value_flag[g$reads$well == "C5"] == "overflow" && is.na(g$reads$value[g$reads$well == "C5"]), "OVRFLW -> NA + flag")
+check(g$metadata$excitation_nm == 528 && g$metadata$emission_nm == 590 && g$metadata$gain == "35", "Gen5 ex/em/gain")
+check(identical(g$metadata$datetime, "2027-10-21T09:24:20"), "Gen5 read datetime")
+check(g$metadata$plate_wells == 96, "Gen5 plate type")
+t <- read_plate_export(file.path(fx, "tecan_magellan_24well_T0.csv"))
+check(t$metadata$gain == "80" && t$metadata$temperature_c == 20.1, "Tecan gain + temperature")
+if (requireNamespace("readxl", quietly = TRUE)) {
+  k <- read_plate_export(file.path(fx, "thermo_skanit_12well_T1.xlsx"))
+  check(k$metadata$excitation_nm == 530 && k$metadata$emission_nm == 590, "SkanIt ex/em from 'Ex 530 nm, Em 590 nm'")
+  check(identical(k$metadata$datetime, "2027-10-21T10:05:29"), "SkanIt read datetime from the ISO time stamp")
+}
+check(inherits(tryCatch(read_plate_export(file.path(fx, "not_a_plate.txt")), error = function(e) e), "error"), "non-plate file is rejected")
+check(identical(parse_time_hr(c("plate-C-T0.25.txt", "x_T18.75.0.txt", "20260624_round1_T3.txt", "plate-D.txt", "DemoPlate12T3.xlsx", "PLATE.xlsx")),
+                c(0.25, 18.75, 3, NA, 3, NA)), "timepoint from file name")
+check(identical(parse_plate_label(c("plate-C-T0.25.txt", "20260624_round1_T3.txt", "plate-D.txt", "DemoPlate12T3.xlsx")),
+                c("c", "round1", "d", "demoplate12")), "plate label from file name")
+td <- file.path(tempdir(), "exports_list"); unlink(td, recursive = TRUE); dir.create(file.path(td, "20261125"), recursive = TRUE)
+for (f in c("P1_T0.csv", "P1_T1.xlsx", "resazurin_layout_run01.csv", "resazurin_reads_C1-UW-rzpilot_20261125_v1.csv", "~$P1_T1.xlsx", "photo.jpg", "20261125/P2_T0.txt"))
+  writeLines("x", file.path(td, f))
+check(identical(sort(basename(list_export_files(td))), c("P1_T0.csv", "P1_T1.xlsx")), "list_export_files skips tables, layouts, lock files and other files")
+check(identical(sort(basename(list_export_files(td, recursive = TRUE))), c("P1_T0.csv", "P1_T1.xlsx", "P2_T0.txt")), "list_export_files recursive looks in dated subfolders")
+check(isTRUE(all.equal(parse_timepoint_hr(c("T0", "1.5", "4h", "90min")), c(0, 1.5, 4, 1.5))), "layout timepoint labels")
+```
+
+
+```{r result}
+cat(if (fails) sprintf("%d FAILED\n", fails) else "all plate-reader tests passed\n")
+```
+

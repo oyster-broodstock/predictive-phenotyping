@@ -1,0 +1,3 @@
+group,depress_then_recover,monotonic_increase,rise_then_depress
+priming_treatment CTRL,0,10,0
+priming_treatment THERM,1,8,1
