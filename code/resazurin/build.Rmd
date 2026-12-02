@@ -261,6 +261,12 @@ check_experiment <- function(dir, exp_id, root = repo_root()) {
   samp <- m$well_type %in% "sample"
   no_id <- samp & is.na(m$unit_id) & is.na(m$animal_id)
   if (any(no_id)) flag("ERROR", no_id, "Sample wells need a unit_id (the oyster's bag/tray, from metadata/units.csv) or an animal_id")
+  # measurement IDs are {unit_id}-{YYYYMMDD}-{nn}: at most 99 oysters per unit per day
+  own <- ifelse(!is.na(m$animal_id), m$animal_id, m$unit_id)
+  cnt <- table(paste(own, m$date)[samp & !is.na(own) & is.na(m$animal_id)])
+  for (k in names(cnt)[cnt > 99])
+    add("ERROR", fl$meta[1], paste0("Unit ", sub(" .*", "", k), " has ", cnt[[k]], " oysters on ", sub(".* ", "", k),
+                                   ": measurement IDs allow at most 99 per unit per day. Give each family or bag its own unit_id in metadata/units.csv (or tag oysters with animal_id)"))
   units <- tryCatch(read_csv_text(file.path(root, "metadata", "units.csv"))$unit_id, error = function(e) character())
   unreg <- samp & !is.na(m$unit_id) & !m$unit_id %in% units
   if (any(unreg)) flag("ERROR", unreg, paste0("unit_id not in metadata/units.csv (add it there first): ", paste(head(unique(m$unit_id[unreg]), 5), collapse = ", ")))
@@ -290,8 +296,14 @@ check_experiment <- function(dir, exp_id, root = repo_root()) {
   }
   dupx <- duplicated(paste(ex_key, ex_time))
   for (i in which(dupx)) add("ERROR", ex[i], paste0("Two files for the same plate and timepoint (T", ex_time[i], "): plate names must be unique within a start date"))
-  for (k in unique(ex_key)) if (!0 %in% ex_time[ex_key == k])
-    add("WARNING", ex[ex_key == k][1], paste0("Plate '", sub("^[0-9]+ ", "", k), "' (", sub(" .*", "", k), ") has no T0 file, so its curves can't be calculated"))
+  no_t0 <- Filter(function(k) !0 %in% ex_time[ex_key == k], unique(ex_key))
+  if (length(no_t0)) {
+    first <- vapply(no_t0, function(k) min(ex_time[ex_key == k]), 0)
+    add("WARNING", ex[ex_key == no_t0[1]][1],
+        paste0(length(no_t0), " plate(s) have no T0 file, so their first read is used as the baseline (",
+               paste(head(sprintf("%s %s: T%s", sub(" .*", "", no_t0), sub("^[0-9]+ ", "plate ", no_t0), first), 4), collapse = "; "),
+               if (length(no_t0) > 4) "; ..." else "", "). If the first read really was at 0 h, rename it T0"))
+  }
 
   # sizes
   if (!length(fl$sizes)) {

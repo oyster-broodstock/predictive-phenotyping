@@ -83,7 +83,9 @@ units <- read_csv_text(file.path(tmp, "metadata", "units.csv"))
 units <- rbind(units, data.frame(unit_id = unit[s], family_id = sprintf("C1-UW-F%03d", as.integer(lay$family_ID.group[s])),
                                  site_id = "PAC-NET", priming_treatment = "CTRL", notes = "TEST"))
 write_csv_std(units, file.path(tmp, "metadata", "units.csv"))
-ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))
+# Only the test's own experiment is registered, so a problem in the repo's real experiments.csv (e.g. dates
+# reformatted by Excel in a pull request) is reported by the validator, not mistaken for a broken test.
+ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))[0, ]
 ex <- rbind(ex, data.frame(experiment_id = exp_id, node = "UW", cycle = "C1", title = "E2E test on sormi 33C exports",
                            assays = "resazurin_runs;resazurin_reads;measurements", start_date = "2026-06-24", end_date = "2026-06-24",
                            status = "complete", contact_operator_id = "UW-OP04", drive_folder = "NA", notes = "TEST"))
