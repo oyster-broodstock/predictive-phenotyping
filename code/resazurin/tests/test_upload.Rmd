@@ -60,7 +60,9 @@ check <- function(ok, msg) { cat(if (isTRUE(ok)) "ok   " else "FAIL ", msg, "\n"
 tmp <- file.path(tempdir(), "upload"); unlink(tmp, recursive = TRUE); dir.create(tmp)
 for (d in c("code", "metadata", "docs")) file.copy(file.path(root, d), tmp, recursive = TRUE)
 exp_id <- "C1-ARS-uploadtest"
-ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))
+# Only the test's own experiment is registered, so a problem in the repo's real experiments.csv (e.g. dates
+# reformatted by Excel in a pull request) is reported by the validator, not mistaken for a broken test.
+ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))[0, ]
 ex <- rbind(ex, data.frame(experiment_id = exp_id, node = "ARS", cycle = "C1", title = "Upload test",
                            assays = "resazurin_runs;resazurin_reads;measurements", start_date = "2027-10-25", end_date = "2027-10-26",
                            status = "complete", contact_operator_id = "ARS-OP04", drive_folder = "NA", notes = "TEST"))

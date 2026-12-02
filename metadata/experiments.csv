@@ -7,4 +7,4 @@ C1-VIMS-rzpilot,VIMS,C1,Cycle 1 resazurin pilot (MOCK),measurements;resazurin_ru
 C1-HUB-ring1,HUB,C1,Cycle 1 resazurin ring trial RT-C1-1 (MOCK),resazurin_runs;ring_trials,2/15/28,3/1/28,complete,HUB-OP01,NA,MOCK DATA
 C1-VIMS-tumbledemo,VIMS,C1,USDA team demo: tumbled vs not tumbled oysters at 36 and ~24 C (12-well plates),resazurin_runs;resazurin_reads,11/12/26,11/12/26,complete,VIMS-OP01,NA,DEMO from VIMS 2026-11-12 (USDA-CAP-MetaData.xlsx); no shell sizes
 C1-UW-rztemptest,UW,C1,TEST: resazurin at six temperatures (21-45 C) on seed oysters,resazurin_runs;resazurin_reads;measurements,6/1/25,8/20/25,complete,UW-OP01,NA,TEST data set for the pipeline (2025 runs); oyster source and operator are placeholders
-C1-UW-rzfamilytest,UW,C1,TEST: resazurin across families,,9/3/25,9/4/25,complete,UW-OP01,NA,TEST data for pipeline
+C1-UW-rzfamilytest,UW,C1,TEST: resazurin across families,resazurin_runs;resazurin_reads;measurements,9/3/25,9/4/25,complete,UW-OP01,NA,TEST data for pipeline

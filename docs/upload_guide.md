@@ -108,7 +108,7 @@ data/<NODE>/<EXPERIMENT_ID>/raw/
 
 - [ ] **Keep the start date on every file of a plate**, even a next-day read: a T24 read on 22 October of a plate started on 21 October is `20271021_plate1_T24.txt`.
 - [ ] **Different labels for plates started the same day** (`plate1`, `plate2` …, or `plate21C` / `plate36C`). On another day you can start again at `plate1`.
-- [ ] **Every plate has a `T0` file.** A missing later timepoint is fine; the curve uses the timepoints that are there.
+- [ ] **Every plate has a `T0` file.** A missing later timepoint is fine; the curve uses the timepoints that are there. If your protocol's first read is not at 0 h, name the files by their real hours (`T0.5`, `T1.5` …): the first read is then used as the baseline, and the check reminds you with a warning.
 - [ ] **A bad file** (wrong gain, wrong plate, read twice): don't delete it. Add `EXCLUDED` and a reason to the end of the name, e.g. `20271021_plate3_T0_EXCLUDED-read-twice.txt`. It's kept as a record and skipped.
 - Optional: an extra identifier may go between the date and the plate, e.g. `20271021_36C_plate2_T3.txt`. The date stays first and `T<hours>` last; the temperature still goes in the metadata sheet.
 
@@ -284,7 +284,7 @@ Tissue samples, physiology assays, and shell sizes measured without a resazurin 
 
 Skip this if the experiment is already in the [ID log](../metadata/ID_LOG.md#experiments). Otherwise add, **on your branch**:
 
-1. **A row in [`metadata/experiments.csv`](../metadata/experiments.csv).** 🌐 Switch to your branch, open the file, click the **pencil ✎**, copy the last line onto a new line and change the values, then **Commit changes… → Commit directly to the `upload/…` branch**. 🖥 Edit it in a text editor (not Excel), then commit and push. Put a value containing a comma in double quotes.
+1. **A row in [`metadata/experiments.csv`](../metadata/experiments.csv).** 🌐 Switch to your branch, open the file, click the **pencil ✎**, copy the last line onto a new line and change the values, then **Commit changes… → Commit directly to the `upload/…` branch**. 🖥 Edit it in a text editor, then commit and push. Put a value containing a comma in double quotes. **Never open `experiments.csv` or `units.csv` in Excel**: saving turns every date in the file into `10/22/27` and the check fails.
 
    | Column | What to write | Example |
    |---|---|---|
@@ -359,14 +359,16 @@ Click **Details** on the red ✗. Each problem lists its file, row and column. F
 | `raw/ has no subfolders` | A file is in a folder inside `raw/` | Move it directly into `raw/` |
 | `Value not found in … - add it to metadata/… first` | A unit, operator or instrument isn't registered | Add it to that registry, or ask the data manager |
 | `Experiment is not registered` | No row in `experiments.csv` | Do [Step 3](#step-3-new-experiment-register-it-same-branch) |
-| `Experiment folder needs a README.md` | README missing | Add it from the template |
+| `Experiment folder needs a README.md` / `rename … to README.md` | README missing, or saved under another name (e.g. `experiment_README.md`) | Name it exactly `README.md`, in the experiment folder |
 | `Blank cell - write NA …` | Empty cells in a standard table | Type `NA` in them |
 | `Not in controlled vocabulary '…'` | A value isn't on the allowed list | Copy it from [`vocab.csv`](../metadata/vocab.csv) (capitals matter) |
 | `Missing column(s)` / `Unexpected column(s)` / `out of dictionary order` | The header doesn't match the template | Paste the template's header row back in |
 | `File name must be {table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv` | A table's name is wrong | Rename it and upload it again |
 | `Required value is NA` | A required column is `NA` | Fill it in; if truly unknown, set the row's `qc_flag` to `9` and say why in `notes` |
 | `qc_flag 3/4 needs an explanation in notes` | A flagged row has no reason | Write the reason in `notes` (`run_notes` for `run_qc_flag`) |
-| `Date must be YYYY-MM-DD` | Excel changed a date | Fix it ([Excel tips](#3-other-data-tables)) |
+| `Date must be YYYY-MM-DD` | Excel changed a date (in `metadata/experiments.csv` Excel rewrites **every** row's dates) | Fix the dates in GitHub's ✎ editor or a text editor; never save registries in Excel ([Excel tips](#3-other-data-tables)) |
+| `… must be the same for every well of a plate` | Run details (`temperature_c`, `operator_id`, `reagent_lot` …) differ between wells of one plate | Make them the same for the whole plate; a plate at another temperature needs its own plate label |
+| WARNING `plate(s) have no T0 file, so their first read is used as the baseline` | The first read isn't named `T0` | Fine if the first read really was later (e.g. `T0.5`); otherwise rename it `T0` |
 | `Committed raw file was modified` | You edited an already-merged file | Undo it and add a `_v2` instead ([section 6](#6-adding-more-later-and-fixing-mistakes)) |
 
 ---

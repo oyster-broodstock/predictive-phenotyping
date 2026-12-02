@@ -181,7 +181,7 @@ check_table <- function(path, table) {
       rep(FALSE, length(x)))
     msg <- switch(s$type,
       decimal = "Not a number (use . as decimal separator, no units in cells)", integer = "Not a whole number",
-      date = "Date must be YYYY-MM-DD", datetime = "Datetime must be ISO 8601 with offset, e.g. 2027-10-21T09:00:00-07:00",
+      date = paste0("Date must be YYYY-MM-DD", if (startsWith(path, "metadata/")) " (Excel changes dates when it saves a CSV: fix them in GitHub's \u270e editor or a text editor, not Excel)" else ""), datetime = "Datetime must be ISO 8601 with offset, e.g. 2027-10-21T09:00:00-07:00",
       boolean = "Must be TRUE or FALSE", "")
     add_rows("ERROR", path, f, msg, rown[bad])
     if (nzchar(s$vocab)) {
@@ -268,6 +268,7 @@ allowed_readme <- inv$depth %in% 1:3 & inv$file == "README.md"
 for (i in which(!allowed_readme)) {
   p <- inv$path[i]; st <- inv$stage[i]; dep <- inv$depth[i]
   if (dep < 4 || !st %in% c("raw", "processed")) {
+    if (dep == 3 && grepl("(?i)readme.*\\.md$", inv$file[i], perl = TRUE)) { err(p, "Name the experiment README exactly README.md"); next }
     err(p, "File is in the wrong place. Data go in data/<NODE>/<EXPERIMENT_ID>/raw/ or .../processed/"); next
   }
   if (st == "processed" && dep != 4) { err(p, "processed/ has no subfolders. Processed files are written there by code/resazurin/process.Rmd"); next }
@@ -326,7 +327,11 @@ for (i in seq_len(nrow(exp_dirs))) {
   if (!nd %in% c(NODES, "hub")) { err(p, paste0("Unknown node folder '", nd, "'")); next }
   if (!grepl(EXP_RE, ed)) { err(p, "Experiment folder must be named C{cycle}-{NODE}-{shortname} (shortname: lowercase letters/digits)"); next }
   if (strsplit(ed, "-")[[1]][2] != toupper(nd)) err(p, paste0("Experiment ", ed, " is in the ", nd, " folder"))
-  if (!file.exists(file.path(root, p, "README.md"))) err(p, "Experiment folder needs a README.md (copy docs/templates/experiment_README.md)")
+  if (!file.exists(file.path(root, p, "README.md"))) {
+    other <- list.files(file.path(root, p), pattern = "(?i)readme.*\\.md$")
+    err(p, if (length(other)) paste0("Experiment folder needs a file named exactly README.md: rename ", other[1], " to README.md")
+           else "Experiment folder needs a README.md (copy docs/templates/experiment_README.md)")
+  }
   if (!is.null(experiments) && !ed %in% experiments$experiment_id)
     err(p, "Experiment is not registered in metadata/experiments.csv")
 }
