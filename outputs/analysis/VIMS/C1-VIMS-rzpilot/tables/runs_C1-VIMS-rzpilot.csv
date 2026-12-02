@@ -1,2 +1,2 @@
-run_id,folder,run_date,temp_c,format,plates,timepoints_h,sample_wells,blank_wells,reads_flagged,operator,instrument,qc_flag
-VIMS-RZ-20271020-01,raw/20271101/,2027-10-20,20,24_well,1,"0, 1, 2, 3, 4",20,4,0,VIMS-OP04,VIMS-PR01,3
+run_id,run_date,temp_c,format,plates,timepoints_h,sample_wells,blank_wells,reads_flagged,operator,instrument,qc_flag
+VIMS-RZ-20271020-01,2027-10-20,20,24_well,1,"0, 1, 2, 3, 4",20,4,0,VIMS-OP04,VIMS-PR01,3

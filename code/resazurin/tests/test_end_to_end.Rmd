@@ -9,9 +9,9 @@ params:
   sormi: ""
 ---
 
-This test runs on real plate-reader exports, in a throwaway copy of the repo. It takes the raw Gen5 exports and layout, runs them through `ingest.Rmd`, `process.Rmd` and `validate.Rmd`, and compares the AUCs with sormi `01.00`.
+This test runs on real plate-reader exports, in a throwaway copy of the repo. It uploads the raw Gen5 exports the way a person would (exports, a plate metadata sheet and a size sheet in `raw/`), runs `process.Rmd` and `validate.Rmd`, and compares the AUCs with sormi `01.00`.
 
-It uses sormi experiment `20260624-mgig-33C`: three 96-well plates, four timepoints, with blanks. Each animal gets a mock unit and a mock measurement whose `shell_length_mm` holds sormi's shell area. The repo's length-normalized AUC must therefore equal sormi's area-normalized AUC.
+It uses sormi experiment `20260624-mgig-33C`: three 96-well plates, four timepoints, with blanks. Each animal gets a mock unit, and the size sheet's `shell_length_mm` holds sormi's shell area. The repo's length-normalized AUC must therefore equal sormi's area-normalized AUC.
 
 The `sormi` parameter is the path to a clone of [RobertsLab/sormi-assay-development](https://github.com/RobertsLab/sormi-assay-development):
 
@@ -62,22 +62,23 @@ dir.create(file.path(tmp, "data"))
 Sys.setenv(OYSTERCAP_ROOT = tmp)
 exp_id <- "C1-UW-sormi33c"; run_id <- "UW-RZ-20260624-01"
 
-# Oyster CAP layout from the sormi layout
+# the upload: exports (already named <YYYYMMDD>_<plate>_T<hours>), plate metadata sheet and size sheet
+day <- file.path(tmp, "data", "UW", exp_id, "raw"); dir.create(day, recursive = TRUE)
+file.copy(list.files(src, "^20260624_.*_T[0-9]+\\.txt$", full.names = TRUE), day)
+file.copy(file.path(tmp, "docs", "templates", "experiment_README.md"), file.path(tmp, "data", "UW", exp_id, "README.md"))
 lay <- read.csv(file.path(src, "layout.csv"), colClasses = "character", na.strings = c("", "NA"))
 blank <- toupper(lay$is_blank) == "TRUE"
 unit <- sprintf("C1-UW-PAC-NET-U%03d", seq_len(nrow(lay)))
-meas_id <- sprintf("%s-20260624-01", unit)
-layout <- data.frame(plate = lay$plate_ID, well = lay$plate_well, well_type = ifelse(blank, "blank", "sample"),
-                     unit_id = ifelse(blank, NA, unit), measurement_id = ifelse(blank, NA, meas_id),
-                     exclude = lay$exclude_from_analysis, exclude_reason = lay$exclude_reason)
-write.csv(layout, file.path(tmp, "layout.csv"), row.names = FALSE, na = "")
 s <- !blank
-write_csv_std(data.frame(measurement_id = meas_id[s], unit_id = unit[s], animal_id = "NA", obs_date = "2026-06-24",
-                         shell_length_mm = lay$area_mm2.measurement[s], shell_width_mm = "NA", shell_depth_mm = "NA",
-                         total_weight_g = "1", wet_meat_weight_g = "NA", dry_meat_weight_g = "NA", condition_index = "NA",
-                         operator_id = "UW-OP04", qc_flag = ifelse(is.na(lay$area_mm2.measurement[s]), "9", "1"),
-                         notes = ifelse(is.na(lay$area_mm2.measurement[s]), "not measured", "TEST: holds sormi area_mm2")),
-              file.path(tmp, "measurements.csv"))
+meta <- data.frame(date = "20260624", plate = lay$plate_ID, well = lay$plate_well, well_type = ifelse(blank, "blank", "sample"),
+                   unit_id = ifelse(blank, NA, unit), temperature_c = "33", family = ifelse(blank, NA, lay$family_ID.group),
+                   operator_id = "UW-OP04", instrument_id = "UW-PR01", protocol_version = "1.0.0", reagent_lot = "R-26-TEST",
+                   resazurin_ug_ml = "111", antibiotic = "none", volume_ul = "200", gain = "100", sop_deviations = "none",
+                   exclude = lay$exclude_from_analysis, exclude_reason = lay$exclude_reason)
+write.csv(meta, file.path(day, sprintf("plate_metadata_%s.csv", exp_id)), row.names = FALSE, na = "")
+sizes <- data.frame(date = "20260624", plate = lay$plate_ID[s], well = lay$plate_well[s], shell_length_mm = lay$area_mm2.measurement[s],
+                    notes = "TEST: holds sormi area_mm2")
+write.csv(sizes[!is.na(sizes$shell_length_mm), ], file.path(day, sprintf("sizes_%s.csv", exp_id)), row.names = FALSE, na = "")
 units <- read_csv_text(file.path(tmp, "metadata", "units.csv"))
 units <- rbind(units, data.frame(unit_id = unit[s], family_id = sprintf("C1-UW-F%03d", as.integer(lay$family_ID.group[s])),
                                  site_id = "PAC-NET", priming_treatment = "CTRL", notes = "TEST"))
@@ -99,14 +100,6 @@ render_rmd <- function(rmd, params = list(), fail_on_errors = FALSE) {
   if (!is.null(st) && st != 0) cat(paste("   |", tail(out, 15)), sep = "\n")
   st
 }
-cat("== ingest\n")
-st1 <- render_rmd("code/resazurin/ingest.Rmd", list(
-  exports = src, layout = file.path(tmp, "layout.csv"), experiment = exp_id, run_id = run_id, tz = "America/Los_Angeles",
-  date = "20260701", operator_id = "UW-OP04", instrument_id = "UW-PR01", protocol_version = "1.0.0",
-  reagent_lot = "R-26-TEST", resazurin_ug_ml = "111", antibiotic = "none", incubation_temp_c = "33",
-  volume_ul = "200", sop_deviations = "none"))
-file.copy(file.path(tmp, "measurements.csv"),
-          file.path(tmp, "data", "UW", exp_id, "raw", "20260701", sprintf("measurements_%s_20260701_v1.csv", exp_id)))
 cat("== process\n"); st2 <- render_rmd("code/resazurin/process.Rmd", list(experiment = exp_id))
 cat("== validate\n"); st3 <- render_rmd("code/validate.Rmd", fail_on_errors = TRUE)
 
@@ -121,9 +114,9 @@ sid <- tolower(lay$sample_ID.group)
 m <- match(ref$trace_id, sid[s])
 mine <- as.numeric(summ$auc[match(key[s][m], summ$animal_key)])
 d <- abs(mine - ref$AUC) / abs(ref$AUC)   # processed files store 10 significant digits
-ok <- is.null(st1) && is.null(st2) && is.null(st3) && all(!is.na(mine)) && max(d) < 1e-8
-cat(sprintf("\n%d animals; ingest %s, process %s, validate %s; AUC vs sormi max relative diff %.1e -> %s\n",
-            nrow(ref), if (is.null(st1)) "ok" else "FAILED", if (is.null(st2)) "ok" else "FAILED",
+ok <- is.null(st2) && is.null(st3) && all(!is.na(mine)) && max(d) < 1e-8
+cat(sprintf("\n%d animals; process %s, validate %s; AUC vs sormi max relative diff %.1e -> %s\n",
+            nrow(ref), if (is.null(st2)) "ok" else "FAILED",
             if (is.null(st3)) "passes" else "FAILED", max(d, na.rm = TRUE), if (ok) "MATCH" else "DIFF"))
 fails <- as.integer(!ok)
 ```

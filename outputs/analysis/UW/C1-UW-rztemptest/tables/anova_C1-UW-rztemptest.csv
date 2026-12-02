@@ -1,0 +1,3 @@
+metric,stratum,term,df,sum_sq,mean_sq,F,p,model
+metabolism,,temp_c,5,382.437490206319,76.4874980412639,13.4146709799012,1.1673643683184e-10,y ~ temp_c
+metabolism,,Residuals,138,786.845592076692,5.70177965272965,NA,NA,y ~ temp_c

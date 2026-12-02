@@ -1,3 +1,3 @@
 group,monotonic_increase,rise_then_depress
-priming_treatment CTRL,10,0
-priming_treatment LOWSAL,8,1
+treatment CTRL · priming_treatment CTRL,10,0
+treatment LOWSAL · priming_treatment LOWSAL,8,1

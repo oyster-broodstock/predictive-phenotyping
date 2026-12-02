@@ -93,7 +93,7 @@ measurements,obs_date,4,Date measured,date,,YYYY-MM-DD,,no,,,,,yes,2027-10-20,sh
 measurements,shell_length_mm,5,Longest anterior-posterior shell dimension,decimal,mm,1 dp,,no,,,,,yes,38.6,shared,,,METHODS,Needs site input,Confirm length definition and caliper vs image
 measurements,shell_width_mm,6,Shell width,decimal,mm,1 dp,,no,,,,,no,,shared,,,,Draft,
 measurements,shell_depth_mm,7,Shell depth (cup),decimal,mm,1 dp,,no,,,,,no,,shared,,,,Draft,Shell shape is an ABC selection trait
-measurements,total_weight_g,8,Whole live weight,decimal,g,2 dp,,no,,,,,yes,6.42,shared,,,METHODS,Draft,
+measurements,total_weight_g,8,Whole live weight,decimal,g,2 dp,,no,,,,,no,6.42,shared,,,METHODS,Proposed,Not required: resazurin size sheets record shell length; weight is optional
 measurements,wet_meat_weight_g,9,Shucked wet tissue weight,decimal,g,3 dp,,no,,,,,no,,shared,,,,Draft,
 measurements,dry_meat_weight_g,10,Dried tissue weight,decimal,g,3 dp,,no,,,,,no,,shared,,,,Draft,
 measurements,condition_index,11,Condition index,decimal,,,,no,,,,,no,,shared,,,DMP data types,Needs EC decision,"Pick one formula (e.g., Lucas & Beninger) project-wide"
@@ -131,7 +131,7 @@ resazurin_reads,measurement_id,7,Size measurement of the animal in this well (us
 resazurin_reads,timepoint_h,8,Hours since solution added,decimal,h,"0,1,2,...6",,no,,,,,yes,1,shared,pk,,METHODS (hourly 4-6 h),Draft,
 resazurin_reads,read_datetime,9,Actual read time,datetime,,ISO 8601 with offset,,no,,,,,yes,2027-10-20T10:02:00-04:00,shared,,,,Draft,
 resazurin_reads,fluorescence_rfu,10,Raw fluorescence,decimal,RFU,>=0,,no,,"[0,)",,,yes,18342,shared,,,,Draft,
-resazurin_reads,qc_flag,11,Read-level QC flag (4 = overflow/saturated or excluded in the layout; value may then be NA),integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6 (flag every lab table),Proposed,Written by code/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
+resazurin_reads,qc_flag,11,Read-level QC flag (4 = overflow/saturated or excluded in the plate metadata sheet; value may then be NA),integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6 (flag every lab table),Proposed,Written by code/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
 resazurin_reads,notes,12,Free-text comments (e.g. overflow; exclusion reason),string,,max 500 chars,,no,,,,500,no,,shared,,,,Proposed,
 resazurin_summary,animal_key,1,"animal_id, or unit_id + plate + well for untagged animals (unit|P{n}-well)",string,,,,no,,,,,yes,C1-VIMS-ATL-YRK-U045|P1-B3,shared,pk,,,Proposed,PK = animal_key + run_id
 resazurin_summary,run_id,2,Run,string,,FK resazurin_runs.run_id,,no,,,,,yes,VIMS-RZ-20271020-01,shared,pk,resazurin_runs.run_id,,Draft,

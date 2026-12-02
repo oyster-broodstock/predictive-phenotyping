@@ -1,2 +1,0 @@
-run_id,experiment_id,node,run_date,protocol_version,reagent_lot,resazurin_ug_ml,antibiotic,incubation_temp_c,container_format,volume_ul,instrument_id,excitation_nm,emission_nm,gain,calibration_standard_id,operator_id,ring_trial_id,sop_deviations,qc_flag,notes
-VIMS-RZ-20271020-01,C1-VIMS-rzpilot,VIMS,2027-10-20,1.0.0,R-27-001A,111,none,20,24_well,1000,VIMS-PR01,530,590,auto,CAL-2027-A,VIMS-OP04,NA,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,MOCK DATA; suspect flag for SOP deviation

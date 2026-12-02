@@ -20,14 +20,14 @@ Inter-node ring trial RT-C1-1: the same blinded animals were assayed at all five
 
 ## Design
 
-Ten blind-coded animals per node, one run per node on 2028-02-15. Run metadata for all five node runs are in `raw/20280301/resazurin_runs_...`; per-animal AUC and rank correlation vs consensus in `raw/ring_trials_...`.
+Ten blind-coded animals per node, one run per node on 2028-02-15. Run metadata for all five node runs are in `processed/resazurin_runs_...`; per-animal AUC and rank correlation vs consensus in `raw/ring_trials_...`.
 
 ## Files
 
 | file | contents |
 |---|---|
-| `raw/20280301/resazurin_runs_C1-HUB-ring1_20280301_v1.csv` | as submitted |
-| `raw/20280301/ring_trials_C1-HUB-ring1_20280301_v1.csv` | as submitted |
+| `processed/resazurin_runs_C1-HUB-ring1_20280301_v1.csv` | run metadata for the five node runs (runs are built by code, so this table lives in processed/) |
+| `raw/ring_trials_C1-HUB-ring1_20280301_v1.csv` | as submitted |
 
 ## Deviations from the SOP
 

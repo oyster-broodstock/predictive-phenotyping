@@ -183,6 +183,8 @@ def main(xlsx):
             for k in ("description", "example", "notes"):
                 if a[k]:
                     hit[0][k] = a[k]
+            if a["required"]:
+                hit[0]["required"] = {"Y": "yes", "N": "no", "Cond": "cond"}[a["required"]]
             hit[0]["status"] = a["status"] or hit[0]["status"]
         else:
             sys.exit(f"Unknown amendment action: {a['action']}")
@@ -198,7 +200,9 @@ def main(xlsx):
             "references", "source", "status", "notes"]
     write(os.path.join(META, "data_dictionary.csv"), cols, fields)
 
-    processed = {"resazurin_summary", "resazurin_metabolism", "resazurin_curve_features"}
+    # built by code; resazurin_runs, resazurin_reads and measurements are made from the upload sheets (code/resazurin/build.Rmd)
+    processed = {"resazurin_summary", "resazurin_metabolism", "resazurin_curve_features",
+                 "resazurin_runs", "resazurin_reads", "measurements"}
     registry = {"experiments", "units", "operators", "instruments"}
     trows = []
     for t in tables:

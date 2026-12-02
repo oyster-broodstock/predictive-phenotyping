@@ -1,8 +1,8 @@
 # Data report: C1-VIMS-tumbledemo
 
-2026-12-02 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit f9a1636
+2026-12-02 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0
 
-**C1-VIMS-tumbledemo** (VIMS node) has 1 dated raw folder(s) (20261112) with 2 resazurin run(s), 12 plate(s) and 99 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (corrected_fc): temp_c (between plates) F = 1.898, p = 0.211; tumbled (between plates) F = 0.2399, p = 0.639; temp_c:tumbled (between plates) F = 0.261, p = 0.625; tumbled (within plates) F = 7.023, p = 0.010; temp_c:tumbled (within plates) F = 0.07288, p = 0.788.
+**C1-VIMS-tumbledemo** (VIMS node) has 50 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261112), 12 plate(s) and 99 animal(s) analysed. Validation: **0 error(s)**, 2 warning(s) for this experiment. ANOVA on AUC (corrected_fc): temp_c (between plates) F = 1.898, p = 0.211; tumbled (between plates) F = 0.2399, p = 0.639; temp_c:tumbled (between plates) F = 0.261, p = 0.625; tumbled (within plates) F = 7.023, p = 0.010; temp_c:tumbled (within plates) F = 0.07288, p = 0.788.
 
 > **Note:** No shell sizes, so results use the blank-corrected fold change (`corrected_fc`), not size-normalized metabolism.
 
@@ -26,29 +26,32 @@ Experiment README: [README.md](../../../../data/VIMS/C1-VIMS-tumbledemo/README.m
 
 ## Data in the repo
 
-| folder | tables | exports_and_other_files |
-|---|---|---|
-| raw/20261112/ | resazurin_reads, resazurin_runs | 51 |
-| processed/ | resazurin_curve_features, resazurin_metabolism, resazurin_summary | 0 |
+| folder | tables | upload_sheets | plate_reader_files |
+|---|---|---|---|
+| raw/ |  | plate_metadata_C1-VIMS-tumbledemo.csv, temperature_C1-VIMS-tumbledemo.csv | 48 |
+| processed/ | resazurin_curve_features, resazurin_metabolism, resazurin_reads, resazurin_runs, resazurin_summary |  | 0 |
 
-| table | stage | folders | rows | qc_flags |
-|---|---|---|---|---|
-| resazurin_curve_features | processed | processed | 99 | 1: 99 |
-| resazurin_metabolism | processed | processed | 423 | 9: 423 |
-| resazurin_summary | processed | processed | 108 | 9: 108 |
-| resazurin_reads | raw | 20261112 | 564 | 1: 564 |
-| resazurin_runs | raw | 20261112 | 2 | 9: 2 |
+| table | stage | rows | qc_flags |
+|---|---|---|---|
+| resazurin_curve_features | processed | 99 | 1: 99 |
+| resazurin_metabolism | processed | 423 | 9: 423 |
+| resazurin_reads | processed | 564 | 1: 564 |
+| resazurin_runs | processed | 2 | 9: 2 |
+| resazurin_summary | processed | 108 | 9: 108 |
 
 ## Validation
 
-All checks passed for this experiment.
+| level | file | row | field | message |
+|---|---|---|---|---|
+| WARNING | data/VIMS/C1-VIMS-tumbledemo/raw |  |  | No size sheet (sizes_C1-VIMS-tumbledemo.csv): results will not be normalized by shell size |
+| WARNING | data/VIMS/C1-VIMS-tumbledemo/raw/20261112_plate9_T1.xlsx |  |  | Plate '9' (20261112) has no T0 file, so its curves can't be calculated |
 
 ## Resazurin runs
 
-| run_id | folder | run_date | temp_c | format | plates | timepoints_h | sample_wells | blank_wells | reads_flagged | operator | instrument | qc_flag |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| VIMS-RZ-20261112-01 | raw/20261112/ | 2026-11-12 | 36 | 12_well | 6 | 0, 1, 2, 3 | 54 | 18 | 0 | VIMS-OP01 | VIMS-PR02 | 9 |
-| VIMS-RZ-20261112-02 | raw/20261112/ | 2026-11-12 | 24 | 12_well | 6 | 0, 1, 2, 3 | 54 | 18 | 0 | VIMS-OP01 | VIMS-PR02 | 9 |
+| run_id | run_date | temp_c | format | plates | timepoints_h | sample_wells | blank_wells | reads_flagged | operator | instrument | qc_flag |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| VIMS-RZ-20261112-01 | 2026-11-12 | 36 | 12_well | 6 | 0, 1, 2, 3 | 54 | 18 | 0 | VIMS-OP01 | VIMS-PR02 | 9 |
+| VIMS-RZ-20261112-02 | 2026-11-12 | 24 | 12_well | 6 | 0, 1, 2, 3 | 54 | 18 | 0 | VIMS-OP01 | VIMS-PR02 | 9 |
 
 Required run fields still `NA` (the validator allows these only when the run is flagged 4 or 9):
 
@@ -68,19 +71,37 @@ Required run fields still `NA` (the validator allows these only when the run is 
 
 ![raw_rfu_by_plate_C1-VIMS-tumbledemo_20261112.png](data_report_C1-VIMS-tumbledemo_20261202_files/raw_rfu_by_plate_C1-VIMS-tumbledemo_20261112.png)
 
+## Incubation temperatures
+
+From the temperature log: 196 readings. Points are single readings, the line is each plate's mean, the dashed line is the target from the plate metadata sheet, and the band is ±2 °C.
+
+![temperature_by_run_C1-VIMS-tumbledemo.png](data_report_C1-VIMS-tumbledemo_20261202_files/temperature_by_run_C1-VIMS-tumbledemo.png)
+
+| run | plates | timepoints | readings | target_c | mean_c | range_c | max_deviation_c | check |
+|---|---|---|---|---|---|---|---|---|
+| VIMS-RZ-20261112-01 | 6 | 4 | 100 | 36 | 35.93 | 35.1 to 36.7 | -0.65 | ok |
+| VIMS-RZ-20261112-02 | 6 | 4 | 96 | 24 | 23.89 | 23.1 to 24.5 | -0.55 | ok |
+
+Every plate stayed within the tolerance of its target at every timepoint.
+
+Every plate and timepoint: [temperature_summary_C1-VIMS-tumbledemo.csv](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/tables/temperature_summary_C1-VIMS-tumbledemo.csv).
+
 ## Quality control
 
 533 record(s) are flagged 3, 4 or 9. The full list is in [qc_flagged_C1-VIMS-tumbledemo.csv](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/tables/qc_flagged_C1-VIMS-tumbledemo.csv).
 
-| table | qc_flag | records |
-|---|---|---|
-| resazurin_metabolism | 9 | 423 |
-| resazurin_runs | 9 | 2 |
-| resazurin_summary | 9 | 108 |
+| table | qc_flag | reason (notes) | records |
+|---|---|---|---|
+| resazurin_metabolism | 9 | no T0 read for this animal | 27 |
+| resazurin_summary | 9 | no shell_length_mm for this animal | 99 |
+| resazurin_summary | 9 | no shell_length_mm for this animal; no T0 read | 9 |
+| resazurin_runs | 9 | plates: 1 = P1; 2 = P2; 5 = P3; 6 = P4; 9 = P5; 10 = P6; built from 23 export(s) starte... | 1 |
+| resazurin_runs | 9 | plates: 3 = P1; 4 = P2; 7 = P3; 8 = P4; 11 = P5; 12 = P6; built from 24 export(s) start... | 1 |
+| resazurin_metabolism | 9 | see resazurin_summary for this animal | 396 |
 
 ## Results
 
-Each animal's AUC of `corrected_fc`. 99 animal(s) analysed; 0 left out because they are flagged 4 or 9 or have no AUC. Groups from [design_C1-VIMS-tumbledemo.csv](../../../../data/VIMS/C1-VIMS-tumbledemo/design_C1-VIMS-tumbledemo.csv).
+Each animal's AUC of `corrected_fc`. 99 animal(s) analysed; 9 left out because they are flagged 4 or 9 or have no AUC. Groups: `temp_c`, `tumbled`.
 
 ![curves_mean_by_group_C1-VIMS-tumbledemo.png](data_report_C1-VIMS-tumbledemo_20261202_files/curves_mean_by_group_C1-VIMS-tumbledemo.png)
 
@@ -138,17 +159,20 @@ Tables and figures for the current data are in [outputs/analysis/VIMS/C1-VIMS-tu
 - [trajectory_classes_C1-VIMS-tumbledemo.csv](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/tables/trajectory_classes_C1-VIMS-tumbledemo.csv)
 - [anova_C1-VIMS-tumbledemo.csv](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/tables/anova_C1-VIMS-tumbledemo.csv)
 - [pairwise_C1-VIMS-tumbledemo.csv](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/tables/pairwise_C1-VIMS-tumbledemo.csv)
-- [raw_rfu_by_plate_C1-VIMS-tumbledemo_20261112.png](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/raw/20261112/raw_rfu_by_plate_C1-VIMS-tumbledemo_20261112.png)
+- [temperature_readings_C1-VIMS-tumbledemo.csv](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/tables/temperature_readings_C1-VIMS-tumbledemo.csv)
+- [temperature_summary_C1-VIMS-tumbledemo.csv](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/tables/temperature_summary_C1-VIMS-tumbledemo.csv)
+- [raw_rfu_by_plate_C1-VIMS-tumbledemo_20261112.png](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/figures/raw_rfu_by_plate_C1-VIMS-tumbledemo_20261112.png)
 - [curves_individual_C1-VIMS-tumbledemo.png](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/figures/curves_individual_C1-VIMS-tumbledemo.png)
 - [curves_mean_by_group_C1-VIMS-tumbledemo.png](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/figures/curves_mean_by_group_C1-VIMS-tumbledemo.png)
 - [auc_by_group_C1-VIMS-tumbledemo.png](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/figures/auc_by_group_C1-VIMS-tumbledemo.png)
 - [auc_by_plate_C1-VIMS-tumbledemo.png](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/figures/auc_by_plate_C1-VIMS-tumbledemo.png)
+- [temperature_by_run_C1-VIMS-tumbledemo.png](../../../../outputs/analysis/VIMS/C1-VIMS-tumbledemo/figures/temperature_by_run_C1-VIMS-tumbledemo.png)
 
 ## Data files used
 
 - [data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_curve_features_C1-VIMS-tumbledemo_20261112_v1.csv](../../../../data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_curve_features_C1-VIMS-tumbledemo_20261112_v1.csv)
 - [data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_metabolism_C1-VIMS-tumbledemo_20261112_v1.csv](../../../../data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_metabolism_C1-VIMS-tumbledemo_20261112_v1.csv)
+- [data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_reads_C1-VIMS-tumbledemo_20261112_v1.csv](../../../../data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_reads_C1-VIMS-tumbledemo_20261112_v1.csv)
+- [data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_runs_C1-VIMS-tumbledemo_20261112_v1.csv](../../../../data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_runs_C1-VIMS-tumbledemo_20261112_v1.csv)
 - [data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_summary_C1-VIMS-tumbledemo_20261112_v1.csv](../../../../data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_summary_C1-VIMS-tumbledemo_20261112_v1.csv)
-- [data/VIMS/C1-VIMS-tumbledemo/raw/20261112/resazurin_reads_C1-VIMS-tumbledemo_20261112_v1.csv](../../../../data/VIMS/C1-VIMS-tumbledemo/raw/20261112/resazurin_reads_C1-VIMS-tumbledemo_20261112_v1.csv)
-- [data/VIMS/C1-VIMS-tumbledemo/raw/20261112/resazurin_runs_C1-VIMS-tumbledemo_20261112_v1.csv](../../../../data/VIMS/C1-VIMS-tumbledemo/raw/20261112/resazurin_runs_C1-VIMS-tumbledemo_20261112_v1.csv)
 

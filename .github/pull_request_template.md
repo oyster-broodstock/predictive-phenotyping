@@ -1,12 +1,12 @@
 <!-- Title: <EXPERIMENT_ID> <what> <date>   e.g.  C1-UW-rzpilot resazurin run 2027-10-21 -->
-<!-- First upload? Step-by-step help: docs/upload_guide.md · names and metadata: docs/naming_and_metadata.md
+<!-- Help for every step (resazurin to-do list, names, error messages): docs/upload_guide.md · codes: metadata/ID_LOG.md
      Fill in each section below. Hints like this one are hidden when the pull request is shown. -->
 
 ## What is in this upload
 
 - **Experiment ID:** <!-- e.g. C1-UW-rzpilot (must be in metadata/experiments.csv) -->
 - **Node:** <!-- ARS / NOAA / TAMU / UW / VIMS / HUB -->
-- **Tables added:** <!-- e.g. resazurin_runs, resazurin_reads, measurements -->
+- **Files added to raw/:** <!-- e.g. 3 plates x 5 timepoints started 2027-10-21, plate metadata sheet, size sheet and temperature log -->
 - **Number of animals / units / plates:**
 - **New version of an existing file?** <!-- No / Yes: which file, and why (the old version stays) -->
 
@@ -16,15 +16,17 @@
 
 ## Supporting files on Drive
 
-<!-- Link the Drive folder with photos, notebook scans and any proprietary instrument files. Readable plate-reader exports go in the dated raw folder in this PR. The same link goes in the experiment README. -->
+<!-- Link the Drive folder with photos, notebook scans and any proprietary instrument files. Readable plate-reader exports go in the experiment's raw/ folder in this PR. The same link goes in the experiment README. -->
 
 ## Uploader checklist
 
-- [ ] Files are in a dated folder, `data/<NODE>/<EXPERIMENT_ID>/raw/<YYYYMMDD>/` (or `processed/` for code output)
-- [ ] File names follow `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv`, with the folder's date
-- [ ] Column names and order were copied from the template in `docs/templates/`, not typed
-- [ ] `NA` for anything not measured; no blank cells
-- [ ] Every `qc_flag` of 3 or 4 has an explanation in `notes`
+- [ ] Files are directly in `data/<NODE>/<EXPERIMENT_ID>/raw/` (no subfolders; a new experiment has its own folder)
+- [ ] Plate-reader exports are named `<start date>_plate<n>_T<hours>` (e.g. `20271021_plate1_T0.txt`; keep the start date on a next-day `T24`), and a bad export is renamed with `EXCLUDED` rather than deleted
+- [ ] Plate metadata sheet (`plate_metadata_<EXPERIMENT_ID>.csv`): a row for every used well, with the plate's start date, unit_id for each oyster and the run details
+- [ ] Size sheet (`sizes_<EXPERIMENT_ID>.csv`): a size for every oyster well
+- [ ] Temperature log (`temperature_<EXPERIMENT_ID>.csv`): 3-5 well temperatures per plate per timepoint
+- [ ] Column names were copied from the templates in `docs/templates/`, not typed
+- [ ] Any `run_qc_flag` or size `qc_flag` of 3 or 4 is explained
 - [ ] New operators / units / experiments were added to `metadata/` in this PR
 - [ ] The experiment `README.md` is filled in and links to Drive
 - [ ] No restricted information (exact coordinates, storage locations, names)

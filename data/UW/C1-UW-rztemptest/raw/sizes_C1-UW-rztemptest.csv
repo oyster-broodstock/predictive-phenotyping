@@ -1,0 +1,145 @@
+date,plate,well,shell_length_mm,notes
+20250601,plate1,A01,6.793,NA
+20250601,plate1,A02,8.138,NA
+20250601,plate1,A03,10.123,NA
+20250601,plate1,A04,8.594,NA
+20250601,plate1,A05,11.524,NA
+20250601,plate1,A06,12.635,NA
+20250601,plate1,A07,9.449,NA
+20250601,plate1,A08,12.928,NA
+20250601,plate1,A09,13.427,NA
+20250601,plate1,A10,11.303,NA
+20250601,plate1,A11,13.979,NA
+20250601,plate1,A12,9.520,NA
+20250601,plate1,B01,11.150,NA
+20250601,plate1,B02,3.826,NA
+20250601,plate1,B03,14.116,NA
+20250601,plate1,B04,8.037,NA
+20250601,plate1,B05,6.389,NA
+20250601,plate1,B06,8.002,NA
+20250601,plate1,B07,8.895,NA
+20250601,plate1,B08,10.255,NA
+20250601,plate1,B09,9.918,NA
+20250601,plate1,B10,13.467,NA
+20250601,plate1,B11,14.844,NA
+20250601,plate1,B12,12.408,NA
+20250610,plate1,A01,6.573,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A02,7.141,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A03,8.903,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A04,11.900,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A05,11.163,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A06,5.123,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A07,11.595,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A08,10.843,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A09,10.708,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A10,9.484,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A11,13.168,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,A12,12.085,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B01,13.676,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B02,14.702,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B03,8.237,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B04,8.842,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B05,4.651,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B06,14.831,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B07,6.161,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B08,8.688,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B09,8.386,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B10,14.464,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B11,7.412,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate1,B12,8.614,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A01,10.448,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A02,8.734,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A03,9.230,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A04,10.676,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A05,11.721,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A06,10.449,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A07,5.470,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A08,11.491,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A09,10.306,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A10,10.166,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A11,10.902,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,A12,8.322,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B01,10.988,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B02,4.926,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B03,8.074,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B04,9.985,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B05,5.648,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B06,6.964,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B07,10.676,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B08,12.948,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B09,11.050,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B10,14.526,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B11,10.623,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250610,plate2,B12,12.214,size.xlsx listed this plate at the other temperature; matched by plate label - to check
+20250620,plate1,A01,10.045,NA
+20250620,plate1,A02,11.955,NA
+20250620,plate1,A03,10.819,NA
+20250620,plate1,A04,14.009,NA
+20250620,plate1,A05,10.055,NA
+20250620,plate1,A06,7.975,NA
+20250620,plate1,A07,9.410,NA
+20250620,plate1,A08,14.811,NA
+20250620,plate1,A09,13.773,NA
+20250620,plate1,A10,9.887,NA
+20250620,plate1,A11,8.856,NA
+20250620,plate1,A12,9.569,NA
+20250620,plate1,B01,11.679,NA
+20250620,plate1,B02,14.901,NA
+20250620,plate1,B03,9.754,NA
+20250620,plate1,B04,12.704,NA
+20250620,plate1,B05,7.708,NA
+20250620,plate1,B06,8.196,NA
+20250620,plate1,B07,17.076,NA
+20250620,plate1,B08,12.799,NA
+20250620,plate1,B09,12.484,NA
+20250620,plate1,B10,11.993,NA
+20250620,plate1,B11,15.187,NA
+20250620,plate1,B12,12.338,NA
+20250627,plate2,A01,5.873,NA
+20250627,plate2,A02,11.772,NA
+20250627,plate2,A03,14.506,NA
+20250627,plate2,A04,9.793,NA
+20250627,plate2,A05,11.243,NA
+20250627,plate2,A06,15.673,NA
+20250627,plate2,A07,11.197,NA
+20250627,plate2,A08,10.272,NA
+20250627,plate2,A09,9.048,NA
+20250627,plate2,A10,9.058,NA
+20250627,plate2,A11,11.081,NA
+20250627,plate2,A12,13.171,NA
+20250627,plate2,B01,13.327,NA
+20250627,plate2,B02,4.249,NA
+20250627,plate2,B03,13.642,NA
+20250627,plate2,B04,15.699,NA
+20250627,plate2,B05,14.477,NA
+20250627,plate2,B06,13.307,NA
+20250627,plate2,B07,10.457,NA
+20250627,plate2,B08,7.449,NA
+20250627,plate2,B09,9.075,NA
+20250627,plate2,B10,13.902,NA
+20250627,plate2,B11,10.418,NA
+20250627,plate2,B12,9.565,NA
+20250820,plate1,A01,7.626,NA
+20250820,plate1,A02,14.435,NA
+20250820,plate1,A03,5.887,NA
+20250820,plate1,A04,9.316,NA
+20250820,plate1,A05,8.840,NA
+20250820,plate1,A06,11.705,NA
+20250820,plate1,A07,7.209,NA
+20250820,plate1,A08,11.061,NA
+20250820,plate1,A09,7.479,NA
+20250820,plate1,A10,14.865,NA
+20250820,plate1,A11,12.222,NA
+20250820,plate1,A12,6.081,NA
+20250820,plate1,B01,6.245,NA
+20250820,plate1,B02,10.406,NA
+20250820,plate1,B03,8.777,NA
+20250820,plate1,B04,9.045,NA
+20250820,plate1,B05,10.041,NA
+20250820,plate1,B06,9.992,NA
+20250820,plate1,B07,9.106,NA
+20250820,plate1,B08,4.716,NA
+20250820,plate1,B09,9.141,NA
+20250820,plate1,B10,7.043,NA
+20250820,plate1,B11,9.889,NA
+20250820,plate1,B12,8.456,NA

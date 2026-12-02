@@ -45,3 +45,4 @@ C1-VIMS-ATL-YRK-U007,C1-VIMS-F002,ATL-YRK,CTRL,MOCK DATA
 C1-VIMS-ATL-YRK-U008,C1-VIMS-F003,ATL-YRK,THERM,MOCK DATA
 C1-VIMS-ATL-YRK-U101,C1-VIMS-F900,ATL-YRK,CTRL,DEMO placeholder for the not-tumbled oysters; real gear unit and family not recorded (F900 = unknown family)
 C1-VIMS-ATL-YRK-U102,C1-VIMS-F900,ATL-YRK,CTRL,DEMO placeholder for the tumbled oysters; real gear unit and family not recorded (F900 = unknown family)
+C1-UW-PAC-NET-U900,POOLED,PAC-NET,CTRL,TEST placeholder for all oysters in C1-UW-rztemptest; real gear unit and site not recorded

@@ -1,0 +1,183 @@
+---
+title: "ID log: every code in use"
+output:
+  html_document:
+    toc: true
+    code_folding: hide
+---
+
+This notebook writes **`metadata/ID_LOG.md`**, one page that lists every code (ID) used in the project: experiments, people, instruments, gear units, families, sites, resazurin runs, reagent lots and tissue samples. For each kind of code it also says who assigns it, where it is registered, and the **next free number** for each node, so a new code is never a guess and never a duplicate.
+
+It reads only the registries in `metadata/` and the data in `data/`, so the log is always rebuilt from the source files and never edited by hand. The **Experiment reports** workflow re-knits it on every pull request that changes `data/` or `metadata/`. To rebuild it yourself, knit this file in RStudio, or run:
+
+```bash
+Rscript -e 'rmarkdown::render("code/id_log.Rmd", output_dir = "outputs/html")'
+```
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+source_rmd(file.path(root, "code", "oystercap.Rmd"))
+```
+
+# Read the registries and the data
+
+```{r read}
+reg <- function(t) read_csv_text(file.path(root, "metadata", paste0(t, ".csv")))
+experiments <- reg("experiments"); operators <- reg("operators"); instruments <- reg("instruments"); units <- reg("units")
+try_load <- function(t) tryCatch(load_table(t, root = root), error = function(e) NULL)
+runs <- try_load("resazurin_runs")
+samples <- try_load("samples")
+NODES_ALL <- c("ARS", "NOAA", "TAMU", "UW", "VIMS", "HUB")
+```
+
+# Next free numbers
+
+A new code takes the next number after the highest one already used by that node (numbers are never reused, even for a code that was retired).
+
+```{r next}
+# highest number in `ids` matching `pattern` (with one capture group for the number), per key
+next_free <- function(ids, key_re, num_re, width, skip_from = Inf) {
+  ids <- ids[grepl(num_re, ids)]
+  ids <- ids[as.integer(sub(num_re, "\\1", ids)) < skip_from]   # 900-999 = placeholders for unknown sources
+  if (!length(ids)) return(data.frame(key = character(), last = character(), next_code = character()))
+  key <- sub(key_re, "\\1", ids); n <- as.integer(sub(num_re, "\\1", ids))
+  do.call(rbind, lapply(split(seq_along(ids), key), function(i) {
+    m <- max(n[i]); stem <- sub(paste0("[0-9]{", width, "}$"), "", ids[i][which.max(n[i])])
+    data.frame(key = key[i][1], last = ids[i][which.max(n[i])], next_code = paste0(stem, formatC(m + 1, width = width, flag = "0")))
+  }))
+}
+nx_op <- next_free(operators$operator_id, "^([A-Z]+)-OP[0-9]+$", "^[A-Z]+-OP([0-9]{2})$", 2)
+nx_in <- next_free(instruments$instrument_id, "^([A-Z]+-[A-Z0-9]*?[A-Z])[0-9]+$", "^[A-Z]+-[A-Z0-9]*?[A-Z]([0-9]{2})$", 2)
+nx_un <- next_free(units$unit_id, "^(C[0-9]+-[A-Z]+)-.*$", "^C[0-9]+-[A-Z]+-[A-Z]+-[A-Z0-9]{3}-U([0-9]{3})$", 3, skip_from = 900)
+nx_fa <- next_free(unique(units$family_id), "^(C[0-9]+-[A-Z]+)-F[0-9]+$", "^C[0-9]+-[A-Z]+-F([0-9]{3})$", 3, skip_from = 900)
+nx_sa <- if (!is.null(samples)) next_free(samples$sample_id, "^(C[0-9]+-[A-Z]+)-S[0-9]+$", "^C[0-9]+-[A-Z]+-S([0-9]{5})$", 5) else NULL
+nx_un$next_code <- sub("-[A-Z]+-[A-Z0-9]{3}-U", "-<site_id>-U", nx_un$next_code)   # the site part depends on where the unit is
+nx_op; nx_in; nx_un; nx_fa
+```
+
+# Write the log
+
+```{r write}
+esc <- function(x) { x <- trimws(as.character(x)); x[is.na(x) | x == "NA"] <- ""; gsub("\\|", "/", x) }
+md_table <- function(df) {
+  if (is.null(df) || !nrow(df)) return("_None yet._")
+  c(paste0("| ", paste(names(df), collapse = " | "), " |"), paste0("|", paste(rep("---", ncol(df)), collapse = "|"), "|"),
+    apply(df, 1, function(r) paste0("| ", paste(esc(r), collapse = " | "), " |")))
+}
+nxt <- function(tab, k, first) { v <- tab$next_code[tab$key == k]; paste0("`", if (length(v)) v else first, "`") }
+
+# where each code is used in the data
+used_in <- function(ids, field) {
+  out <- character(length(ids))
+  if (!is.null(runs) && field %in% names(runs)) {
+    for (i in seq_along(ids)) { e <- unique(runs$experiment_id[runs[[field]] %in% ids[i]]); out[i] <- paste(sort(e), collapse = ", ") }
+  }
+  out
+}
+
+how <- data.frame(
+  code = c("Experiment", "Operator (person)", "Instrument", "Gear unit", "Family", "Site", "Tagged animal", "Tissue sample",
+           "Resazurin run / plate", "Measurement", "Resazurin reagent lot"),
+  pattern = c("`C{cycle}-{NODE}-{shortname}`", "`{NODE}-OP{nn}`", "`{NODE}-{TYPE}{nn}` (PR = plate reader)", "`C{cycle}-{NODE}-{site_id}-U{nnn}`",
+              "`C{cycle}-{NODE}-F{nnn}`", "`{REGION}-{SITE3}`", "`{family_id}-T{nnnn}`", "`C{cycle}-{NODE}-S{nnnnn}`",
+              "`{NODE}-RZ-{YYYYMMDD}-{nn}`, plates `{run_id}-P{n}`", "`{unit_id or animal_id}-{YYYYMMDD}-{nn}`", "as printed on the bottle"),
+  example = c("`C1-UW-heatpriming`", "`UW-OP04`", "`UW-PR01`", "`C1-UW-PAC-NET-U001`", "`C1-UW-F012`", "`PAC-NET`",
+              "`C1-ARS-F031-T0458`", "`C1-UW-S00412`", "`UW-RZ-20271021-01`", "`C1-UW-PAC-NET-U001-20271021-01`", "`R-27-001A`"),
+  who_assigns = c("You (check it's not taken below)", "Data manager", "Data manager / Coordinator", "Producing node", "Producing node",
+                  "Coordinator", "Producing node", "Pre-printed labels", "The code, automatically", "The code, automatically", "Manufacturer"),
+  register_it_in = c("[`metadata/experiments.csv`](experiments.csv)", "[`metadata/operators.csv`](operators.csv) (names stay on Drive)",
+                     "[`metadata/instruments.csv`](instruments.csv)", "[`metadata/units.csv`](units.csv)", "[`metadata/units.csv`](units.csv) (`family_id` column)",
+                     "[`metadata/units.csv`](units.csv) (`site_id` column)", "the animal's data table", "the `samples` table",
+                     "nothing: built from the plate metadata sheet", "nothing: built from the size sheet", "the `reagent_lot` column of the plate metadata sheet"),
+  stringsAsFactors = FALSE)
+
+next_tab <- data.frame(node = NODES_ALL, stringsAsFactors = FALSE)
+next_tab$operator <- vapply(next_tab$node, function(n) nxt(nx_op, n, paste0(n, "-OP01")), "")
+next_tab$plate_reader <- vapply(next_tab$node, function(n) nxt(nx_in, paste0(n, "-PR"), paste0(n, "-PR01")), "")
+next_tab$gear_unit_C1 <- vapply(next_tab$node, function(n) nxt(nx_un, paste0("C1-", n), paste0("C1-", n, "-<site_id>-U001")), "")
+next_tab$family_C1 <- vapply(next_tab$node, function(n) nxt(nx_fa, paste0("C1-", n), paste0("C1-", n, "-F001")), "")
+if (!is.null(nx_sa)) next_tab$sample_C1 <- vapply(next_tab$node, function(n) nxt(nx_sa, paste0("C1-", n), paste0("C1-", n, "-S00001")), "")
+next_tab[next_tab$node == "HUB", setdiff(names(next_tab), c("node", "operator"))] <- "-"
+
+ex <- experiments[order(experiments$node, experiments$experiment_id),
+                  c("experiment_id", "node", "title", "status", "start_date", "end_date", "contact_operator_id")]
+op <- operators[order(operators$node, operators$operator_id), c("operator_id", "node", "role", "active")]
+op$experiments <- vapply(op$operator_id, function(o) paste(sort(unique(c(experiments$experiment_id[experiments$contact_operator_id == o],
+                                                                         if (!is.null(runs)) runs$experiment_id[runs$operator_id == o]))), collapse = ", "), "")
+ins <- instruments[order(instruments$node, instruments$instrument_id), c("instrument_id", "node", "type", "make", "model", "serial", "notes")]
+ins$experiments <- used_in(ins$instrument_id, "instrument_id")
+
+un <- units
+un$node <- sub("^C[0-9]+-([A-Z]+)-.*$", "\\1", un$unit_id)
+un_sum <- do.call(rbind, lapply(split(un, un$node), function(d) data.frame(
+  node = d$node[1], units = nrow(d), first = min(d$unit_id), last = max(d$unit_id),
+  sites = paste(sort(unique(d$site_id)), collapse = ", "), families = length(unique(d$family_id)), stringsAsFactors = FALSE)))
+fam <- do.call(rbind, lapply(split(un, un$family_id), function(d) data.frame(
+  family_id = d$family_id[1], units = nrow(d), sites = paste(sort(unique(d$site_id)), collapse = ", "), stringsAsFactors = FALSE)))
+fam <- fam[order(fam$family_id), ]
+sites <- do.call(rbind, lapply(split(un, un$site_id), function(d) data.frame(
+  site_id = d$site_id[1], nodes = paste(sort(unique(d$node)), collapse = ", "), units = nrow(d), stringsAsFactors = FALSE)))
+
+rn <- if (!is.null(runs)) {
+  r <- runs[order(runs$run_date, runs$run_id), c("run_id", "experiment_id", "run_date", "incubation_temp_c", "operator_id", "instrument_id", "reagent_lot", "qc_flag")]
+  names(r) <- c("run_id", "experiment", "date", "temp_c", "operator", "instrument", "reagent_lot", "qc_flag"); r
+} else NULL
+lots <- if (!is.null(runs)) {
+  r <- runs[!is.na(runs$reagent_lot) & runs$reagent_lot != "NA", ]
+  if (nrow(r)) do.call(rbind, lapply(split(r, r$reagent_lot), function(d) data.frame(
+    reagent_lot = d$reagent_lot[1], first_used = min(d$run_date), last_used = max(d$run_date), runs = nrow(d),
+    experiments = paste(sort(unique(d$experiment_id)), collapse = ", "), stringsAsFactors = FALSE))) else NULL
+} else NULL
+sm <- if (!is.null(samples)) {
+  samples$node <- sub("^C[0-9]+-([A-Z]+)-.*$", "\\1", samples$sample_id)
+  do.call(rbind, lapply(split(samples, samples$node), function(d) data.frame(
+    node = d$node[1], samples = nrow(d), first = min(d$sample_id), last = max(d$sample_id),
+    stringsAsFactors = FALSE)))
+} else NULL
+
+md <- c("# ID log: every code in use", "",
+        "Built by [`code/id_log.Rmd`](../code/id_log.Rmd) from the registries in this folder and the data in `data/`, and rebuilt automatically on every pull request. **Don't edit this page**: add or change a code in its registry (the *Register it in* column below).", "",
+        "[\u2190 Back to the main page](../README.md) \u00b7 How IDs are built: [upload guide \u00a77](../docs/upload_guide.md#7-names-and-ids) \u00b7 [`id_scheme.csv`](id_scheme.csv)", "",
+        paste0("**Contents:** [How to get a new code](#how-to-get-a-new-code) \u00b7 [Next free codes](#next-free-codes) \u00b7 [Experiments](#experiments) \u00b7 [Operators](#operators) \u00b7 [Instruments](#instruments) \u00b7 [Gear units](#gear-units) \u00b7 [Families](#families) \u00b7 [Sites](#sites) \u00b7 [Resazurin runs](#resazurin-runs) \u00b7 [Reagent lots](#reagent-lots)",
+               if (!is.null(sm)) " \u00b7 [Tissue samples](#tissue-samples)" else ""), "",
+        "## How to get a new code", "",
+        "1. Find the kind of code below and check the list further down that the code you want isn't already taken. **Codes are never reused**, even after an experiment ends or a person leaves.",
+        "2. Codes that a node assigns (experiments, units, families) are added to their registry **in your upload's pull request**. Operator and instrument codes are added by the data manager: post in Slack.",
+        "3. Use the code exactly as registered (capitals and hyphens matter). The automatic check rejects codes that aren't registered.", "",
+        md_table(how), "",
+        "## Next free codes", "",
+        "The next number for each node, after the highest already registered. Gear units also need the site part (e.g. `PAC-NET`). Unit and family numbers 900-999 are kept for placeholders (oysters whose source wasn't recorded), so they are skipped here.", "",
+        md_table(next_tab), "",
+        sprintf("## Experiments\n\n%d registered, in [`experiments.csv`](experiments.csv).\n", nrow(ex)), md_table(ex), "",
+        sprintf("## Operators\n\n%d registered, in [`operators.csv`](operators.csv). Names are kept privately on Drive; only the code goes in data files.\n", nrow(op)), md_table(op), "",
+        sprintf("## Instruments\n\n%d registered, in [`instruments.csv`](instruments.csv).\n", nrow(ins)), md_table(ins), "",
+        sprintf("## Gear units\n\n%d registered, in [`units.csv`](units.csv). Summary by node (see the registry for every unit):\n", nrow(un)), md_table(un_sum), "",
+        sprintf("## Families\n\n%d in use (from the `family_id` column of `units.csv`; `POOLED` = mixed or unknown families).\n", nrow(fam)), md_table(fam), "",
+        "## Sites\n\nIn use in `units.csv`. New site codes are assigned by the Coordinator.\n", md_table(sites), "",
+        "## Resazurin runs\n\nBuilt by the code from each experiment's plate metadata sheet (one per start date and incubation temperature).\n", md_table(rn), "",
+        "## Reagent lots\n\nResazurin lots used so far, from the `reagent_lot` column of the plate metadata sheets.\n", md_table(lots), "",
+        if (!is.null(sm)) c("## Tissue samples\n\nRanges of sample IDs used, by node (from the `samples` tables).\n", md_table(sm), ""))
+con <- file(file.path(root, "metadata", "ID_LOG.md"), open = "wb"); writeLines(enc2utf8(md), con, useBytes = TRUE); close(con)
+cat("wrote metadata/ID_LOG.md\n")
+```

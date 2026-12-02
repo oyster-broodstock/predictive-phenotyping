@@ -1,2 +1,4 @@
 metric,factor,level_a,level_b,mean_diff,p_holm
+metabolism,treatment,THERM,CTRL,-0.002276205373,0.403679209527472
 metabolism,priming_treatment,THERM,CTRL,-0.002276205373,0.403679209527472
+metabolism,group,treatment THERM · priming_treatment THERM,treatment CTRL · priming_treatment CTRL,-0.002276205373,0.403679209527472

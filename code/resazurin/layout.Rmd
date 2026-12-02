@@ -9,7 +9,7 @@ output:
 
 These functions read a plate layout and join it to the plate-reader exports.
 
-**Layout formats accepted:** the Oyster CAP template (`docs/templates/resazurin_layout_TEMPLATE.csv`) and the RobertsLab sormi `layout.csv` (`plate_ID`, `plate_well`, `is_blank`, `*.group`, `*.measurement`, …).
+**Layout formats accepted:** the Oyster CAP plate metadata sheet (`docs/templates/plate_metadata_TEMPLATE.csv`, read by `build.Rmd`) and the RobertsLab sormi `layout.csv` (`plate_ID`, `plate_well`, `is_blank`, `*.group`, `*.measurement`, …).
 
 **Timepoint design** is auto-detected, as in sormi `01.00`:
 
@@ -70,7 +70,7 @@ read_layout <- function(path) {
   pc <- pick_col(raw, c("plate", "plate_id", "plate_label", "plate_name"))
   wc <- pick_col(raw, c("well", "plate_well", "well_id", "position"))
   if (is.na(pc) || is.na(wc)) stop("Layout ", basename(path), " needs a plate column and a well column")
-  out <- data.frame(plate_label = sub("^plate[_-]", "", tolower(trimws(raw[[pc]]))),
+  out <- data.frame(plate_label = sub("^plate[_-]?", "", tolower(gsub("[[:space:]]", "", raw[[pc]]))),
                     well = normalize_well_id(raw[[wc]]), stringsAsFactors = FALSE)
   wt <- pick_col(raw, c("well_type", "type", "content"))
   out$well_type <- if (!is.na(wt)) tolower(trimws(raw[[wt]])) else
