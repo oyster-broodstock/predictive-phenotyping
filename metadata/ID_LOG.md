@@ -41,18 +41,19 @@ The next number for each node, after the highest already registered. Gear units 
 
 ## Experiments
 
-8 registered, in [`experiments.csv`](experiments.csv).
+9 registered, in [`experiments.csv`](experiments.csv).
 
 | experiment_id | node | title | status | start_date | end_date | contact_operator_id |
 |---|---|---|---|---|---|---|
-| C1-ARS-rzpilot | ARS | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-22 | 2027-10-22 | ARS-OP04 |
-| C1-HUB-ring1 | HUB | Cycle 1 resazurin ring trial RT-C1-1 (MOCK) | complete | 2028-02-15 | 2028-03-01 | HUB-OP01 |
-| C1-NOAA-rzpilot | NOAA | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-23 | 2027-10-23 | NOAA-OP04 |
-| C1-TAMU-rzpilot | TAMU | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-19 | 2027-10-19 | TAMU-OP04 |
-| C1-UW-rzpilot | UW | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-21 | 2027-10-21 | UW-OP04 |
-| C1-UW-rztemptest | UW | TEST: resazurin at six temperatures (21-45 C) on seed oysters | complete | 2025-06-01 | 2025-08-20 | UW-OP01 |
-| C1-VIMS-rzpilot | VIMS | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-20 | 2027-10-20 | VIMS-OP04 |
-| C1-VIMS-tumbledemo | VIMS | USDA team demo: tumbled vs not tumbled oysters at 36 and ~24 C (12-well plates) | complete | 2026-11-12 | 2026-11-12 | VIMS-OP01 |
+| C1-ARS-rzpilot | ARS | Cycle 1 resazurin pilot (MOCK) | complete | 10/22/27 | 10/22/27 | ARS-OP04 |
+| C1-HUB-ring1 | HUB | Cycle 1 resazurin ring trial RT-C1-1 (MOCK) | complete | 2/15/28 | 3/1/28 | HUB-OP01 |
+| C1-NOAA-rzpilot | NOAA | Cycle 1 resazurin pilot (MOCK) | complete | 10/23/27 | 10/23/27 | NOAA-OP04 |
+| C1-TAMU-rzpilot | TAMU | Cycle 1 resazurin pilot (MOCK) | complete | 10/19/27 | 10/19/27 | TAMU-OP04 |
+| C1-UW-rzfamilytest | UW | TEST: resazurin across families | complete | 9/3/25 | 9/4/25 | UW-OP01 |
+| C1-UW-rzpilot | UW | Cycle 1 resazurin pilot (MOCK) | complete | 10/21/27 | 10/21/27 | UW-OP04 |
+| C1-UW-rztemptest | UW | TEST: resazurin at six temperatures (21-45 C) on seed oysters | complete | 6/1/25 | 8/20/25 | UW-OP01 |
+| C1-VIMS-rzpilot | VIMS | Cycle 1 resazurin pilot (MOCK) | complete | 10/20/27 | 10/20/27 | VIMS-OP04 |
+| C1-VIMS-tumbledemo | VIMS | USDA team demo: tumbled vs not tumbled oysters at 36 and ~24 C (12-well plates) | complete | 11/12/26 | 11/12/26 | VIMS-OP01 |
 
 ## Operators
 
@@ -64,7 +65,7 @@ The next number for each node, after the highest already registered. Gear units 
 | HUB-OP01 | HUB | Standardization Coordinator (MOCK) | TRUE | C1-HUB-ring1 |
 | NOAA-OP04 | NOAA | technician (MOCK) | TRUE | C1-HUB-ring1, C1-NOAA-rzpilot |
 | TAMU-OP04 | TAMU | technician (MOCK) | TRUE | C1-HUB-ring1, C1-TAMU-rzpilot |
-| UW-OP01 | UW | technician (TEST placeholder: confirm who ran C1-UW-rztemptest) | TRUE | C1-UW-rztemptest |
+| UW-OP01 | UW | technician (TEST placeholder: confirm who ran C1-UW-rztemptest) | TRUE | C1-UW-rzfamilytest, C1-UW-rztemptest |
 | UW-OP04 | UW | technician (MOCK) | TRUE | C1-HUB-ring1, C1-UW-rzpilot |
 | VIMS-OP01 | VIMS | technician (placeholder: confirm who ran the 2026-11-12 demo) | TRUE | C1-VIMS-tumbledemo |
 | VIMS-OP04 | VIMS | technician (MOCK) | TRUE | C1-HUB-ring1, C1-VIMS-rzpilot |
