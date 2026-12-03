@@ -17,13 +17,13 @@ Built by [`code/id_log.Rmd`](../code/id_log.Rmd) from the registries in this fol
 | Experiment | `C{cycle}-{NODE}-{shortname}` | `C1-UW-heatpriming` | You (check it's not taken below) | [`metadata/experiments.csv`](experiments.csv) |
 | Operator (person) | `{NODE}-OP{nn}` | `UW-OP04` | Data manager | [`metadata/operators.csv`](operators.csv) (names stay on Drive) |
 | Instrument | `{NODE}-{TYPE}{nn}` (PR = plate reader) | `UW-PR01` | Data manager / Coordinator | [`metadata/instruments.csv`](instruments.csv) |
-| Gear unit | `C{cycle}-{NODE}-{site_id}-U{nnn}` | `C1-UW-PAC-NET-U001` | Producing node | [`metadata/units.csv`](units.csv) |
+| Gear unit (optional for resazurin) | `C{cycle}-{NODE}-{site_id}-U{nnn}` | `C1-UW-PAC-NET-U001` | Producing node | [`metadata/units.csv`](units.csv) |
 | Family | `C{cycle}-{NODE}-F{nnn}` | `C1-UW-F012` | Producing node | [`metadata/units.csv`](units.csv) (`family_id` column) |
 | Site | `{REGION}-{SITE3}` | `PAC-NET` | Coordinator | [`metadata/units.csv`](units.csv) (`site_id` column) |
 | Tagged animal | `{family_id}-T{nnnn}` | `C1-ARS-F031-T0458` | Producing node | the animal's data table |
 | Tissue sample | `C{cycle}-{NODE}-S{nnnnn}` | `C1-UW-S00412` | Pre-printed labels | the `samples` table |
 | Resazurin run / plate | `{NODE}-RZ-{YYYYMMDD}-{nn}`, plates `{run_id}-P{n}` | `UW-RZ-20271021-01` | The code, automatically | nothing: built from the plate metadata sheet |
-| Measurement | `{unit_id or animal_id}-{YYYYMMDD}-{nn}` | `C1-UW-PAC-NET-U001-20271021-01` | The code, automatically | nothing: built from the size sheet |
+| Oyster in a run / measurement | `{plate_id}-{well}` (tagged: `{animal_id}-{YYYYMMDD}-{nn}`) | `UW-RZ-20271021-01-P3-B4` | The code, automatically | nothing: the code makes it from the plate and well |
 | Resazurin reagent lot | as printed on the bottle | `R-27-001A` | Manufacturer | the `reagent_lot` column of the plate metadata sheet |
 
 ## Next free codes
@@ -66,7 +66,7 @@ The next number for each node, after the highest already registered. Gear units 
 | NOAA-OP04 | NOAA | technician (MOCK) | TRUE | C1-HUB-ring1, C1-NOAA-rzpilot |
 | TAMU-OP04 | TAMU | technician (MOCK) | TRUE | C1-HUB-ring1, C1-TAMU-rzpilot |
 | UW-OP01 | UW | technician (TEST placeholder: confirm who ran C1-UW-rztemptest) | TRUE | C1-UW-rzfamilytest, C1-UW-rztemptest |
-| UW-OP04 | UW | technician (MOCK) | TRUE | C1-HUB-ring1, C1-UW-rzpilot |
+| UW-OP04 | UW | technician (MOCK) | TRUE | C1-HUB-ring1, C1-UW-rzfamilytest, C1-UW-rzpilot |
 | VIMS-OP01 | VIMS | technician (placeholder: confirm who ran the 2026-11-12 demo) | TRUE | C1-VIMS-tumbledemo |
 | VIMS-OP04 | VIMS | technician (MOCK) | TRUE | C1-HUB-ring1, C1-VIMS-rzpilot |
 
@@ -80,7 +80,7 @@ The next number for each node, after the highest already registered. Gear units 
 | NOAA-PR01 | NOAA | plate_reader | Agilent BioTek | Synergy HTX |  | MOCK DATA | C1-HUB-ring1, C1-NOAA-rzpilot |
 | NOAA-PR02 | NOAA | plate_reader | MOCK | MOCK |  | MOCK DATA; physiology assays |  |
 | TAMU-PR01 | TAMU | plate_reader | Agilent BioTek | Synergy HTX |  | MOCK DATA | C1-HUB-ring1, C1-TAMU-rzpilot |
-| UW-PR01 | UW | plate_reader | Agilent BioTek | Synergy HTX |  | MOCK DATA | C1-HUB-ring1, C1-UW-rzpilot, C1-UW-rztemptest |
+| UW-PR01 | UW | plate_reader | Agilent BioTek | Synergy HTX |  | MOCK DATA | C1-HUB-ring1, C1-UW-rzfamilytest, C1-UW-rzpilot, C1-UW-rztemptest |
 | UW-PR02 | UW | plate_reader | MOCK | MOCK |  | MOCK DATA; physiology assays |  |
 | VIMS-PR01 | VIMS | plate_reader | Agilent BioTek | Synergy HTX |  | MOCK DATA | C1-HUB-ring1, C1-VIMS-rzpilot |
 | VIMS-PR02 | VIMS | plate_reader | Thermo Scientific | unknown (confirm with VIMS) |  | writes SkanIt exports; confirm model and serial | C1-VIMS-tumbledemo |
@@ -150,6 +150,8 @@ Built by the code from each experiment's plate metadata sheet (one per start dat
 | UW-RZ-20250620-01 | C1-UW-rztemptest | 2025-06-20 | 42 | UW-OP01 | UW-PR01 |  | 9 |
 | UW-RZ-20250627-01 | C1-UW-rztemptest | 2025-06-27 | 26 | UW-OP01 | UW-PR01 |  | 9 |
 | UW-RZ-20250820-01 | C1-UW-rztemptest | 2025-08-20 | 45 | UW-OP01 | UW-PR01 |  | 9 |
+| UW-RZ-20250903-01 | C1-UW-rzfamilytest | 2025-09-03 | 36 | UW-OP01 | UW-PR01 | R-27-001A | 2 |
+| UW-RZ-20250904-01 | C1-UW-rzfamilytest | 2025-09-04 | 36 | UW-OP04 | UW-PR01 | R-27-001A | 2 |
 | VIMS-RZ-20261112-01 | C1-VIMS-tumbledemo | 2026-11-12 | 36 | VIMS-OP01 | VIMS-PR02 |  | 9 |
 | VIMS-RZ-20261112-02 | C1-VIMS-tumbledemo | 2026-11-12 | 24 | VIMS-OP01 | VIMS-PR02 |  | 9 |
 | TAMU-RZ-20271019-01 | C1-TAMU-rzpilot | 2027-10-19 | 20 | TAMU-OP04 | TAMU-PR01 | R-27-001A | 2 |
@@ -169,7 +171,7 @@ Resazurin lots used so far, from the `reagent_lot` column of the plate metadata 
 
 | reagent_lot | first_used | last_used | runs | experiments |
 |---|---|---|---|---|
-| R-27-001A | 2027-10-19 | 2027-10-23 | 5 | C1-ARS-rzpilot, C1-NOAA-rzpilot, C1-TAMU-rzpilot, C1-UW-rzpilot, C1-VIMS-rzpilot |
+| R-27-001A | 2025-09-03 | 2027-10-23 | 7 | C1-ARS-rzpilot, C1-NOAA-rzpilot, C1-TAMU-rzpilot, C1-UW-rzfamilytest, C1-UW-rzpilot, C1-VIMS-rzpilot |
 | R-28-002A | 2028-02-15 | 2028-02-15 | 5 | C1-HUB-ring1 |
 
 ## Tissue samples
