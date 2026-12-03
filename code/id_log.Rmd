@@ -97,19 +97,19 @@ used_in <- function(ids, field) {
 }
 
 how <- data.frame(
-  code = c("Experiment", "Operator (person)", "Instrument", "Gear unit", "Family", "Site", "Tagged animal", "Tissue sample",
-           "Resazurin run / plate", "Measurement", "Resazurin reagent lot"),
+  code = c("Experiment", "Operator (person)", "Instrument", "Gear unit (optional for resazurin)", "Family", "Site", "Tagged animal", "Tissue sample",
+           "Resazurin run / plate", "Oyster in a run / measurement", "Resazurin reagent lot"),
   pattern = c("`C{cycle}-{NODE}-{shortname}`", "`{NODE}-OP{nn}`", "`{NODE}-{TYPE}{nn}` (PR = plate reader)", "`C{cycle}-{NODE}-{site_id}-U{nnn}`",
               "`C{cycle}-{NODE}-F{nnn}`", "`{REGION}-{SITE3}`", "`{family_id}-T{nnnn}`", "`C{cycle}-{NODE}-S{nnnnn}`",
-              "`{NODE}-RZ-{YYYYMMDD}-{nn}`, plates `{run_id}-P{n}`", "`{unit_id or animal_id}-{YYYYMMDD}-{nn}`", "as printed on the bottle"),
+              "`{NODE}-RZ-{YYYYMMDD}-{nn}`, plates `{run_id}-P{n}`", "`{plate_id}-{well}` (tagged: `{animal_id}-{YYYYMMDD}-{nn}`)", "as printed on the bottle"),
   example = c("`C1-UW-heatpriming`", "`UW-OP04`", "`UW-PR01`", "`C1-UW-PAC-NET-U001`", "`C1-UW-F012`", "`PAC-NET`",
-              "`C1-ARS-F031-T0458`", "`C1-UW-S00412`", "`UW-RZ-20271021-01`", "`C1-UW-PAC-NET-U001-20271021-01`", "`R-27-001A`"),
+              "`C1-ARS-F031-T0458`", "`C1-UW-S00412`", "`UW-RZ-20271021-01`", "`UW-RZ-20271021-01-P3-B4`", "`R-27-001A`"),
   who_assigns = c("You (check it's not taken below)", "Data manager", "Data manager / Coordinator", "Producing node", "Producing node",
                   "Coordinator", "Producing node", "Pre-printed labels", "The code, automatically", "The code, automatically", "Manufacturer"),
   register_it_in = c("[`metadata/experiments.csv`](experiments.csv)", "[`metadata/operators.csv`](operators.csv) (names stay on Drive)",
                      "[`metadata/instruments.csv`](instruments.csv)", "[`metadata/units.csv`](units.csv)", "[`metadata/units.csv`](units.csv) (`family_id` column)",
                      "[`metadata/units.csv`](units.csv) (`site_id` column)", "the animal's data table", "the `samples` table",
-                     "nothing: built from the plate metadata sheet", "nothing: built from the size sheet", "the `reagent_lot` column of the plate metadata sheet"),
+                     "nothing: built from the plate metadata sheet", "nothing: the code makes it from the plate and well", "the `reagent_lot` column of the plate metadata sheet"),
   stringsAsFactors = FALSE)
 
 next_tab <- data.frame(node = NODES_ALL, stringsAsFactors = FALSE)

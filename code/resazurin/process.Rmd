@@ -162,9 +162,11 @@ process_experiment <- function(exp_id, inv, size_metric, meas_all) {
   if (is.null(runs)) stop(exp_id, ": resazurin_reads without resazurin_runs")
   reads <- reads[reads$well_type %in% c("sample", "blank"), ]
   reads$run_date <- runs$run_date[match(reads$run_id, runs$run_id)]
-  # untagged animals: unit + plate + well, so the same unit in the same well on two plates of a run stays two animals
+  # untagged animals: unit + plate + well ("unit|P{n}-well"), or just plate + well ("P{n}-well") when no unit is given;
+  # with the run_id this identifies every oyster
   reads$animal_key <- ifelse(reads$animal_id != "NA", reads$animal_id,
-                             paste0(reads$unit_id, "|", sub("^.*-(P[0-9]+)$", "\\1", reads$plate_id), "-", reads$well))
+                             ifelse(reads$unit_id != "NA", paste0(reads$unit_id, "|", sub("^.*-(P[0-9]+)$", "\\1", reads$plate_id), "-", reads$well),
+                                    paste0(sub("^.*-(P[0-9]+)$", "\\1", reads$plate_id), "-", reads$well)))
   reads$is_blank <- reads$well_type == "blank"
   reads$trace_id <- ifelse(reads$is_blank, paste0("blank_", reads$plate_id, "_", reads$well), reads$animal_key)
   reads$time_hr <- as.numeric(reads$timepoint_h)

@@ -390,8 +390,7 @@ if (!is.null(runs)) {
 
 reads <- loaded$resazurin_reads
 if (!is.null(reads)) {
-  rule_rows(reads, reads$well_type == "sample" & is_na(reads$unit_id) & is_na(reads$animal_id),
-            "unit_id", "Sample wells need a unit_id or animal_id")
+  # sample wells need no unit_id or animal_id: an untagged oyster is identified by its plate and well
   rule_rows(reads, substr(reads$plate_id, 1, nchar(reads$run_id)) != reads$run_id, "plate_id", "plate_id must start with its run_id")
   pt <- unique(reads[, c("plate_id", "timepoint_h", ".file")])
   has_blank <- paste(pt$plate_id, pt$timepoint_h) %in% paste(reads$plate_id, reads$timepoint_h)[reads$well_type == "blank"]
@@ -411,11 +410,15 @@ if (!is.null(reads)) {
 
 meas <- loaded$measurements
 if (!is.null(meas)) {
-  rule_rows(meas, is_na(meas$unit_id) & is_na(meas$animal_id), "unit_id", "unit_id or animal_id is required")
+  # an untagged oyster's measurement is {plate_id}-{well} (no unit needed); otherwise {unit_id or animal_id}-{YYYYMMDD}-{nn}
+  by_well <- grepl("-RZ-[0-9]{8}-[0-9]{2}-P[0-9]+-[A-Z][0-9]+$", meas$measurement_id)
+  rule_rows(meas, !by_well & is_na(meas$unit_id) & is_na(meas$animal_id), "unit_id",
+            "unit_id or animal_id is required (or identify the oyster by plate and well: {plate_id}-{well})")
   src <- ifelse(is_na(meas$animal_id), meas$unit_id, meas$animal_id)
-  rule_rows(meas, substr(meas$measurement_id, 1, nchar(src)) != src,
+  rule_rows(meas, !by_well & substr(meas$measurement_id, 1, nchar(src)) != src,
             "measurement_id", "measurement_id must start with its unit_id (or animal_id)")
-  md <- sub("^.*-([0-9]{4})([0-9]{2})([0-9]{2})-[0-9]{2}$", "\\1-\\2-\\3", meas$measurement_id)
+  md <- ifelse(by_well, sub("^.*-RZ-([0-9]{4})([0-9]{2})([0-9]{2})-.*$", "\\1-\\2-\\3", meas$measurement_id),
+               sub("^.*-([0-9]{4})([0-9]{2})([0-9]{2})-[0-9]{2}$", "\\1-\\2-\\3", meas$measurement_id))
   rule_rows(meas, md != meas$obs_date, "obs_date", "obs_date doesn't match the date inside measurement_id", "WARNING")
 }
 

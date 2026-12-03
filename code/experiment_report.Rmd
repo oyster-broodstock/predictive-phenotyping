@@ -315,6 +315,14 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
       }
       design_used <- "the plate metadata sheets"
     }
+    # families: the plate metadata sheet's family_id column (oysters with no unit), else metadata/units.csv
+    if (!is.null(built) && "family_id" %in% names(built$wells)) {
+      wk <- match(paste(an$run_id, an$plate_id, an$well), paste(built$wells$run_id, built$wells$plate_id, built$wells$well))
+      fam <- na_str(built$wells$family_id[wk])
+      if (!"family_id" %in% names(an)) an$family_id <- fam else an$family_id <- ifelse(is.na(fam), an$family_id, fam)
+      nl <- length(unique(na.omit(an$family_id)))
+      if (nl >= 2 && nl <= nrow(an) / 2) factors <- c(factors, "family_id")
+    }
     varies <- function(col) col %in% names(an) && length(unique(na.omit(na_str(an[[col]])))) > 1
     if (varies("temp_c")) factors <- c("temp_c", factors)
     if (varies("priming_treatment")) factors <- c(factors, "priming_treatment")
@@ -355,8 +363,14 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
 
     # model
     mf <- factors[vapply(factors, function(f) length(unique(na.omit(d[[f]]))) > 1, TRUE)]
-    if (length(mf) && nrow(d) >= 4) {
-      dm <- d[complete.cases(d[, mf, drop = FALSE]), ]
+    # a factor known for only some animals (e.g. priming_treatment for oysters with a unit) is left out of the model
+    # so every animal stays in; then keep the factors that still vary
+    gone <- mf[vapply(mf, function(f) any(is.na(d[[f]])), TRUE)]
+    if (length(gone)) notes <- c(notes, sprintf("Left out of the ANOVA because some animals have no value: %s.", paste0("`", gone, "`", collapse = ", ")))
+    mf <- setdiff(mf, gone)
+    dm <- d[complete.cases(d[, mf, drop = FALSE]), ]
+    mf <- mf[vapply(mf, function(f) length(unique(dm[[f]])) > 1, TRUE)]
+    if (length(mf) && nrow(dm) >= 4) {
       for (f in mf) dm[[f]] <- factor(dm[[f]])
       dm$plate_id <- factor(dm$plate_id)
       bt <- paste0("`", mf, "`")
@@ -389,6 +403,7 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
         pt <- tryCatch(pairwise.t.test(dm$y, g, p.adjust.method = "holm"), error = function(e) NULL)
         if (is.null(pt)) return(NULL)
         m <- pt$p.value; idx <- which(!is.na(m), arr.ind = TRUE)
+        if (!nrow(idx)) return(NULL)
         mu <- tapply(dm$y, g, mean)
         data.frame(factor = f, level_a = rownames(m)[idx[, 1]], level_b = colnames(m)[idx[, 2]],
                    mean_diff = mu[rownames(m)[idx[, 1]]] - mu[colnames(m)[idx[, 2]]], p_holm = m[idx],
@@ -402,7 +417,10 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
     mt <- metab; mt$t <- num(mt$timepoint_h); mt$v <- num(mt[[metric]])
     mt <- merge(mt, an[, c("run_id", "animal_key", "group", "qc_flag")], by = c("run_id", "animal_key"), suffixes = c("", ".animal"))
     ylab <- if (metric == "metabolism") "metabolism (fold change / size)" else "blank-corrected fold change"
-    legend_out <- function() legend("topleft", legend = grp, col = cols, lwd = 2, bty = "n", cex = 0.75)
+    legend_out <- function() {
+      if (length(grp) > 16) { mtext(sprintf("%d groups: see the AUC by group table for their names", length(grp)), side = 3, line = 0.1, cex = 0.6); return(invisible()) }
+      legend("topleft", legend = grp, col = cols, lwd = 2, bty = "n", cex = 0.75)
+    }
     if (nrow(mt) && any(is.finite(mt$v))) {
       f <- fig_path("curves_individual")
       save_png(f, expr = {
@@ -432,8 +450,9 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
     }
     if (nrow(d)) {
       f <- fig_path("auc_by_group")
-      save_png(f, width = max(1400, 260 * length(grp) + 500), expr = {
-        par(mar = c(max(5, 1 + 0.45 * max(nchar(grp))), 4.5, 2.5, 1))
+      lab_lines <- min(22, max(5, 1 + 0.36 * max(nchar(grp))))      # bottom margin for the rotated group labels
+      save_png(f, width = min(6000, max(1400, 110 * length(grp) + 500)), height = 800 + 36 * lab_lines, expr = {
+        par(mar = c(lab_lines, 4.5, 2.5, 1))
         g <- factor(d$group, levels = grp)
         boxplot(d$y ~ g, outline = FALSE, col = adjustcolor(cols, 0.25), border = cols, las = 2, xlab = "", ylab = paste("AUC,", metric),
                 main = sprintf("%s: AUC by group (n = %d animals)", exp, nrow(d)), cex.main = 0.9, cex.axis = 0.75)
@@ -441,13 +460,13 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
       }); figures_out <- c(figures_out, f)
       f <- fig_path("auc_by_plate")
       pl <- sort(unique(d$plate_id))
-      save_png(f, width = max(1400, 90 * length(pl) + 500), expr = {
+      save_png(f, width = min(6000, max(1400, 90 * length(pl) + 500)), expr = {
         par(mar = c(9, 4.5, 2.5, 1))
         p <- factor(d$plate_id, levels = pl)
         plot(jitter(as.integer(p), 0.6), d$y, pch = 19, cex = 0.7, col = adjustcolor(cols[d$group], 0.85), xaxt = "n", xlab = "",
              ylab = paste("AUC,", metric), las = 1, main = sprintf("%s: AUC by plate, coloured by group", exp), cex.main = 0.9)
         axis(1, at = seq_along(pl), labels = sub("^[A-Z]+-RZ-", "", pl), las = 2, cex.axis = 0.65)
-        legend("topleft", legend = grp, col = cols, pch = 19, bty = "n", cex = 0.75)
+        if (length(grp) <= 16) legend("topleft", legend = grp, col = cols, pch = 19, bty = "n", cex = 0.75)
       }); figures_out <- c(figures_out, f)
     }
   }

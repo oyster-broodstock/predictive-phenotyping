@@ -87,3 +87,5 @@ add_field,instruments,serial,model,Serial number,string,,,N,,Shared,,Draft,Used 
 add_field,instruments,notes,serial,Free text,string,,max 500 chars,N,,Shared,,Draft,
 modify_field,resazurin_summary,animal_key,,"animal_id, or unit_id + plate + well for untagged animals (unit|P{n}-well)",,,,,C1-VIMS-ATL-YRK-U045|P1-B3,,,Proposed,"Plate added 2026-12-01: the same unit in the same well on two plates of one run is two animals"
 modify_field,measurements,total_weight_g,,,,,,N,,,,Proposed,"Not required: resazurin size sheets record shell length; weight is optional (2026-12-02)"
+modify_field,measurements,measurement_id,,,,,{animal_id}-{YYYYMMDD}-{nn} or {plate_id}-{well},,UW-RZ-20271021-01-P3-B4,,,Proposed,"Oysters need no unit: an untagged oyster is identified by its plate and well (2026-12-02); older {unit_id}-{YYYYMMDD}-{nn} IDs stay valid"
+modify_field,resazurin_summary,animal_key,,"animal_id; or unit_id + plate + well (unit|P{n}-well); or plate + well (P{n}-well) for untagged oysters with no unit",,,,,P1-B3,,,Proposed,"P{n}-well added 2026-12-02: unit_id is optional"

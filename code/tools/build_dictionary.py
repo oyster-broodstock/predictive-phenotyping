@@ -47,6 +47,7 @@ PATTERNS = {
     "{node}-CH{nnn}": f"^{N}-CH[0-9]{{3}}$",
     "{sample_id}-L{n}": f"^{SAMPLE}-L[0-9]+$",
     "{unit_id or animal_id}-{YYYYMMDD}-{nn}": f"^({UNIT}|{ANIMAL})-[0-9]{{8}}-[0-9]{{2}}$",
+    "{animal_id}-{YYYYMMDD}-{nn} or {plate_id}-{well}": f"^({ANIMAL}-[0-9]{{8}}-[0-9]{{2}}|({UNIT}|{ANIMAL})-[0-9]{{8}}-[0-9]{{2}}|{RUN}-P[0-9]+-[A-P][0-9]{{1,2}})$",
     "P01-P99": "^P[0-9]{2}$",
     "R####": "^R[0-9]{4}$",
     "RT-C{cycle}-{n}": "^RT-C[0-9]+-[0-9]+$",
@@ -176,7 +177,7 @@ def main(xlsx):
             pos = (after[0] + 1) if after else ((same[-1] + 1) if same else len(fields))
             fields.insert(pos, row)
         elif a["action"] == "modify_field":
-            # change the description and/or example of a field that already exists (empty cells leave it as is)
+            # change the description, example, notes, required and/or format (and its pattern) of a field that already exists (empty cells leave it as is)
             hit = [x for x in fields if x["table"] == a["table"] and x["field"] == a["field"]]
             if not hit:
                 sys.exit(f"modify_field: {a['table']}.{a['field']} not found")
@@ -185,6 +186,9 @@ def main(xlsx):
                     hit[0][k] = a[k]
             if a["required"]:
                 hit[0]["required"] = {"Y": "yes", "N": "no", "Cond": "cond"}[a["required"]]
+            if a["format"]:
+                hit[0]["format"] = a["format"]
+                hit[0]["pattern"] = PATTERNS.get(a["format"], hit[0]["pattern"])
             hit[0]["status"] = a["status"] or hit[0]["status"]
         else:
             sys.exit(f"Unknown amendment action: {a['action']}")

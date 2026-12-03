@@ -68,6 +68,7 @@ META_ALIASES <- list(
   well = c("well", "well_id", "position", "plate_well"),
   well_type = c("well_type", "type", "content", "sample_type"),
   unit_id = c("unit_id", "unit"),
+  family_id = c("family_id", "family"),
   animal_id = c("animal_id"),
   temperature_c = c("temperature_c", "temperature", "temp_c", "temp", "incubation_temp_c", "incubation_temperature", "incubation_temperature_c"),
   run = c("run", "run_number"),
@@ -137,7 +138,7 @@ read_plate_metadata <- function(path) {
   m$well <- normalize_well_id(m$well)
   m$well_type <- tolower(m$well_type)
   if ("date" %in% names(m)) m$date <- as_yyyymmdd(m$date)
-  for (k in c("unit_id", "animal_id", "temperature_c", "run", "exclude_reason", "notes")) if (!k %in% names(m)) m[[k]] <- NA_character_
+  for (k in c("unit_id", "family_id", "animal_id", "temperature_c", "run", "exclude_reason", "notes")) if (!k %in% names(m)) m[[k]] <- NA_character_
   m$exclude <- if ("exclude" %in% names(m)) truthy(m$exclude) else FALSE
   for (k in names(RUN_FIELDS)) {
     hit <- intersect(RUN_FIELDS[[k]], names(m))
@@ -259,17 +260,10 @@ check_experiment <- function(dir, exp_id, root = repo_root()) {
   dup <- duplicated(paste(m$date, m$plate, m$well)) & !is.na(m$well)
   if (any(dup)) flag("ERROR", dup, "The same date, plate and well appear twice")
   samp <- m$well_type %in% "sample"
-  no_id <- samp & is.na(m$unit_id) & is.na(m$animal_id)
-  if (any(no_id)) flag("ERROR", no_id, "Sample wells need a unit_id (the oyster's bag/tray, from metadata/units.csv) or an animal_id")
-  # measurement IDs are {unit_id}-{YYYYMMDD}-{nn}: at most 99 oysters per unit per day
-  own <- ifelse(!is.na(m$animal_id), m$animal_id, m$unit_id)
-  cnt <- table(paste(own, m$date)[samp & !is.na(own) & is.na(m$animal_id)])
-  for (k in names(cnt)[cnt > 99])
-    add("ERROR", fl$meta[1], paste0("Unit ", sub(" .*", "", k), " has ", cnt[[k]], " oysters on ", sub(".* ", "", k),
-                                   ": measurement IDs allow at most 99 per unit per day. Give each family or bag its own unit_id in metadata/units.csv (or tag oysters with animal_id)"))
+  # oysters need no ID: each is identified by its plate and well. unit_id (bag/tray) and animal_id (tag) are optional.
   units <- tryCatch(read_csv_text(file.path(root, "metadata", "units.csv"))$unit_id, error = function(e) character())
   unreg <- samp & !is.na(m$unit_id) & !m$unit_id %in% units
-  if (any(unreg)) flag("ERROR", unreg, paste0("unit_id not in metadata/units.csv (add it there first): ", paste(head(unique(m$unit_id[unreg]), 5), collapse = ", ")))
+  if (any(unreg)) flag("ERROR", unreg, paste0("unit_id not in metadata/units.csv (add it there, or leave unit_id empty: it is optional): ", paste(head(unique(m$unit_id[unreg]), 5), collapse = ", ")))
   if (any(!is.na(m$unit_id) & !samp)) flag("WARNING", !is.na(m$unit_id) & !samp, "Blank and standard wells shouldn't have a unit_id")
   tnum <- suppressWarnings(as.numeric(m$temperature_c))
   if (any(!is.na(m$temperature_c) & is.na(tnum))) flag("ERROR", !is.na(m$temperature_c) & is.na(tnum), "temperature_c must be a number (\u00b0C)")
@@ -389,6 +383,21 @@ natural_order <- function(x) {
 }
 na_txt <- function(x) ifelse(is.na(x) | x == "", "NA", as.character(x))
 
+# Run and plate IDs for the plates started on one date, from the plate metadata sheet alone
+assign_runs <- function(m, date, run_node) {
+  key <- ifelse(!is.na(m$run), paste("run", m$run), paste("temp", m$temperature_c))
+  plates <- unique(m$plate); plates <- plates[natural_order(plates)]
+  first_plate <- tapply(match(m$plate, plates), key, min)
+  run_keys <- names(sort(first_plate))
+  m$run_id <- sprintf("%s-RZ-%s-%02d", run_node, date, match(key, run_keys))
+  m$plate_id <- NA_character_
+  for (rid in unique(m$run_id)) {
+    rp <- unique(m$plate[m$run_id == rid]); rp <- rp[natural_order(rp)]
+    i <- m$run_id == rid; m$plate_id[i] <- paste0(rid, "-P", match(m$plate[i], rp))
+  }
+  m[order(match(m$plate, plates), match(substr(m$well, 1, 1), LETTERS), as.integer(substring(m$well, 2))), ]
+}
+
 build_date <- function(date, m, s, exports, excluded, exp_id) {
   node <- strsplit(exp_id, "-")[[1]][2]
   run_node <- if (node == "HUB") "UW" else node
@@ -397,20 +406,15 @@ build_date <- function(date, m, s, exports, excluded, exp_id) {
   m <- m[!is.na(m$well) & m$well_type %in% WELL_TYPES, ]
   if (!nrow(m) || !length(exports)) return(NULL)
 
-  # runs: by `run`, else by temperature, numbered in plate order
-  key <- ifelse(!is.na(m$run), paste("run", m$run), paste("temp", m$temperature_c))
-  plates <- unique(m$plate); plates <- plates[natural_order(plates)]
-  first_plate <- tapply(match(m$plate, plates), key, min)
-  run_keys <- names(sort(first_plate))
-  m$run_id <- sprintf("%s-RZ-%s-%02d", run_node, date, match(key, run_keys))
+  # runs: by `run`, else by temperature, numbered in plate order; plates {run_id}-P{n}
+  m <- assign_runs(m, date, run_node)
 
-  # measurement IDs: {unit_id or animal_id}-{date}-{nn}, numbered per unit in plate/well order
-  m <- m[order(match(m$plate, plates), match(substr(m$well, 1, 1), LETTERS), as.integer(substring(m$well, 2))), ]
+  # measurement IDs: a tagged oyster's is {animal_id}-{date}-{nn}; every other oyster is identified by its
+  # plate and well, {plate_id}-{well} (e.g. UW-RZ-20271021-01-P3-B4), so no unit or count limit is needed
   m$size_row <- if (!is.null(s) && nrow(s)) match(paste(m$plate, m$well), paste(s$plate, s$well)) else NA
   has_size <- m$well_type == "sample" & !is.na(m$size_row)
-  owner <- ifelse(!is.na(m$animal_id), m$animal_id, m$unit_id)
-  nn <- ave(seq_len(nrow(m)), owner, has_size, FUN = seq_along)
-  m$measurement_id <- ifelse(has_size & !is.na(owner), sprintf("%s-%s-%02d", owner, date, nn), NA)
+  nn <- ave(seq_len(nrow(m)), m$animal_id, has_size, FUN = seq_along)
+  m$measurement_id <- ifelse(!has_size, NA, ifelse(!is.na(m$animal_id), sprintf("%s-%s-%02d", m$animal_id, date, nn), paste0(m$plate_id, "-", m$well)))
   day_excluded <- excluded[export_date(excluded) %in% date]
 
   reads_all <- list(); runs_all <- list(); wells_all <- list()
@@ -425,7 +429,7 @@ build_date <- function(date, m, s, exports, excluded, exp_id) {
     d <- suppressMessages(assemble_reads(files, layout))
     info <- attr(d, "info")
     d <- d[d$in_layout, ]
-    plate_map <- stats::setNames(paste0(rid, "-P", seq_along(rp)), rp)
+    plate_map <- stats::setNames(paste0(rid, "-P", seq_along(rp)), rp)   # same as assign_runs()
     d$plate_id <- unname(plate_map[d$plate_label])
     meta <- lapply(info$parsed, `[[`, "metadata")
     pick <- function(field) { v <- unlist(lapply(meta, `[[`, field)); v <- v[!is.na(v)]; if (length(v)) v[1] else NA }
@@ -471,7 +475,7 @@ build_date <- function(date, m, s, exports, excluded, exp_id) {
     run[] <- lapply(run, na_txt)
     reads_all[[rid]] <- reads; runs_all[[rid]] <- run
     wells_all[[rid]] <- data.frame(date = date, run_id = rid, plate = x$plate, plate_id = unname(plate_map[x$plate]), well = x$well,
-                                   well_type = x$well_type, unit_id = x$unit_id, animal_id = x$animal_id,
+                                   well_type = x$well_type, unit_id = x$unit_id, animal_id = x$animal_id, family_id = x$family_id,
                                    temperature_c = x$temperature_c, x[, groups, drop = FALSE], stringsAsFactors = FALSE)
   }
 
@@ -540,6 +544,23 @@ build_experiment <- function(exp_id, root = repo_root(), write = TRUE) {
                 nrow(out$reads), if (is.null(out$measurements)) 0L else nrow(out$measurements), length(res)))
   }
   invisible(out)
+}
+
+# Every used well of an experiment with its run_id and plate_id, from the plate metadata sheets alone (no
+# plate-reader files are read, so this is quick). Used to find each oyster's family and groups.
+experiment_wells <- function(exp_id, root = repo_root()) {
+  fl <- raw_files(exp_raw_dir(exp_id, root))
+  if (!length(fl$meta)) return(NULL)
+  m <- tryCatch(read_sheets(fl$meta, read_plate_metadata), error = function(e) NULL)
+  if (is.null(m)) return(NULL)
+  node <- strsplit(exp_id, "-")[[1]][2]; run_node <- if (node == "HUB") "UW" else node
+  m <- m[!is.na(m$well) & !is.na(m$date) & m$well_type %in% WELL_TYPES, ]
+  out <- do.call(rbind, lapply(split(m, m$date), function(d) assign_runs(d, d$date[1], run_node)))
+  out$animal_key <- ifelse(!is.na(out$animal_id), out$animal_id,
+                           ifelse(!is.na(out$unit_id), paste0(out$unit_id, "|", sub("^.*-(P[0-9]+)$", "\\1", out$plate_id), "-", out$well),
+                                  paste0(sub("^.*-(P[0-9]+)$", "\\1", out$plate_id), "-", out$well)))
+  rownames(out) <- NULL
+  out
 }
 
 # Every temperature reading of an experiment, with its plate's target temperature (from the plate metadata

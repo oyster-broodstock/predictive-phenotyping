@@ -86,7 +86,7 @@ data/<NODE>/<EXPERIMENT_ID>/raw/
 - [ ] **Choose the experiment ID:** `C{cycle}-{NODE}-{shortname}`, e.g. `C1-UW-heatpriming`. Shortname: lowercase letters and numbers only. Check it isn't taken in the [ID log](../metadata/ID_LOG.md#experiments).
   - One experiment = one ID = one folder, however many days it runs. A different experiment (different question or different oysters) gets a new ID and its own folder.
 - [ ] **Know your IDs:** your operator ID (e.g. `UW-OP04`) and the plate reader's instrument ID (e.g. `UW-PR01`), from the [ID log](../metadata/ID_LOG.md). Missing? Ask the data manager.
-- [ ] **Know each oyster's unit ID:** the bag or tray it came from, e.g. `C1-UW-PAC-NET-U001`, listed in [`metadata/units.csv`](../metadata/units.csv). New units are added to that file in your pull request; the [ID log](../metadata/ID_LOG.md#next-free-codes) gives the next free number for your node. Source unknown? Ask the data manager for a placeholder unit.
+- [ ] **No ID for each oyster is needed.** Every oyster is identified by its plate and well. Just know which **family** (and treatment) each oyster belongs to. Optional: if you track the bag/tray an oyster came from, its unit ID (e.g. `C1-UW-PAC-NET-U001`) can go in a `unit_id` column, but then the unit must be listed in [`metadata/units.csv`](../metadata/units.csv) (next free number in the [ID log](../metadata/ID_LOG.md#next-free-codes)); a tagged oyster's tag can go in `animal_id`.
 - [ ] **Download the three templates** (open each, then click **Download raw file** ↓): [`plate_metadata_TEMPLATE.csv`](templates/plate_metadata_TEMPLATE.csv), [`sizes_TEMPLATE.csv`](templates/sizes_TEMPLATE.csv) and [`temperature_TEMPLATE.csv`](templates/temperature_TEMPLATE.csv).
 - [ ] **Have a thermometer or probe ready** to measure the temperature in 3-5 wells of every plate at every read.
 - [ ] **Make a folder named `raw`** on your computer. Everything for this experiment goes in it, with no folders inside.
@@ -125,13 +125,14 @@ One sheet for the whole experiment: **one row for every used well**, on every pl
   | `plate` | The plate label from its file names | `plate1` (or `1`, or `Plate 1`) |
   | `well` | The well | `A1` (or `A01`) |
   | `well_type` | `sample` (an oyster), `blank` or `standard` | `sample` |
-  | `unit_id` | The oyster's unit from `units.csv`. **Required for every `sample` well**; empty for blanks | `C1-UW-PAC-NET-U001` |
+  | `family_id` | The oyster's family (any label your node uses); empty for blanks | `C1-UW-F035` or `35` |
+  | `unit_id` | Optional: the bag/tray from `units.csv`, if you track it; empty for blanks | `C1-UW-PAC-NET-U001` |
   | `animal_id` | Only if the oyster has its own tag | `C1-UW-F012-T0031` |
   | `temperature_c` | Incubation temperature of the plate, °C, number only | `36` |
   | `exclude`, `exclude_reason` | `TRUE` and why, for a bad well (gaping, dead, spilled); otherwise empty | `TRUE`, `gaping before T0` |
   | `notes` | Anything else about the well | |
 
-- [ ] **Add a column for each treatment to compare**, with any name: `treatment`, `family`, `line`, `tank`, `tumbled` … The data report compares the groups in these columns (priming treatment from `units.csv` is added automatically).
+- [ ] **Add a column for each treatment to compare**, with any name: `treatment`, `line`, `tank`, `tumbled` … The data report compares the groups in these columns, and the families in `family_id` (priming treatment from `units.csv` is added automatically).
 - [ ] **Fill in the run details** on every row (copy each value down):
 
   | Column | What to write | Example |
@@ -199,7 +200,7 @@ The check warns you (it doesn't block the upload) when a plate has fewer than 3 
 - [ ] Every plate-reader file name **starts with a date** and **ends with `_T<hours>`**.
 - [ ] Every date + plate in the file names has rows in the metadata sheet, and every date + plate in the sheet has files.
 - [ ] Every plate has a `T0` file.
-- [ ] Every `sample` well has a `unit_id` registered in `metadata/units.csv`, and a row in the size sheet.
+- [ ] Every `sample` well has a `family_id` (and, if you use `unit_id`, that unit is in `metadata/units.csv`) and a row in the size sheet.
 - [ ] Every plate has 3-5 temperature readings at every timepoint in the temperature log.
 - [ ] `sop_deviations` is filled in (`none` if the SOP was followed).
 - [ ] No people's names anywhere: use operator IDs.
@@ -300,7 +301,7 @@ Skip this if the experiment is already in the [ID log](../metadata/ID_LOG.md#exp
    | `notes` | Anything else, or `NA` | `NA` |
 
 2. **The experiment README:** copy [`templates/experiment_README.md`](templates/experiment_README.md) to `data/<NODE>/<EXPERIMENT_ID>/README.md` and fill in every section (purpose, oysters, design, deviations, data quality, change log, Drive link). Write for someone reading it in five years. Example: [`C1-VIMS-tumbledemo`](../data/VIMS/C1-VIMS-tumbledemo/README.md).
-3. **New gear units** in [`metadata/units.csv`](../metadata/units.csv) (`unit_id, family_id, site_id, priming_treatment, notes`; `family_id` may be `POOLED`). New operator or instrument IDs are added by the data manager (`operators.csv`: `operator_id, node, role, active`, names stay on Drive; `instruments.csv`: `instrument_id, node, type, make, model, serial, notes`).
+3. **New gear units**, only if you use the optional `unit_id` column, in [`metadata/units.csv`](../metadata/units.csv) (`unit_id, family_id, site_id, priming_treatment, notes`; `family_id` may be `POOLED`). New operator or instrument IDs are added by the data manager (`operators.csv`: `operator_id, node, role, active`, names stay on Drive; `instruments.csv`: `instrument_id, node, type, make, model, serial, notes`).
 
 ### Step 4: Open the pull request
 
@@ -350,7 +351,6 @@ Click **Details** on the red ✗. Each problem lists its file, row and column. F
 | `Plate-reader files but no plate metadata sheet` | The sheet is missing or misnamed | Add `plate_metadata_<EXPERIMENT_ID>.csv` |
 | `Plate '…' started … has plate-reader files but no rows in the plate metadata sheet` | A date + plate in the file names isn't in the sheet | Make the `date` and `plate` columns match the file names (`plate1` = `1`) |
 | `Plate '…' on … is in the metadata sheet but has no plate-reader files` | The sheet lists a plate with no files | Upload its files, or fix the date or plate label |
-| `Sample wells need a unit_id` | An oyster well has no unit | Fill in `unit_id` |
 | `No sample well with this date, plate and well in the plate metadata sheet` | A size row doesn't match an oyster well | Fix `date`/`plate`/`well` in the size sheet |
 | `No plate with this date and plate label in the plate metadata sheet` (temperature log) | A temperature row names a plate that doesn't exist | Fix `date`/`plate` in the temperature log |
 | `timepoint_h must be the hours since T0` / `temperature_c must be a number` | A temperature row isn't a number | Write numbers only (`1.5`, `36.2`) |
@@ -394,11 +394,11 @@ Type IDs exactly: **capital letters** for codes (`UW`, `RZ`, `ATL`) and the **hy
 | Instrument | `{NODE}-{TYPE}{nn}` (PR = plate reader) | `UW-PR01` | Data manager / Coordinator |
 | Site | `{REGION}-{SITE3}` | `PAC-NET`, `ATL-YRK` | Coordinator |
 | Family | `{CYCLE}-{NODE}-F{nnn}` | `C1-VIMS-F012` | Producing node |
-| Gear unit | `{CYCLE}-{NODE}-{site_id}-U{nnn}`; must match the physical label | `C1-VIMS-ATL-YRK-U045` | Producing node |
+| Gear unit (optional for resazurin) | `{CYCLE}-{NODE}-{site_id}-U{nnn}`; must match the physical label | `C1-VIMS-ATL-YRK-U045` | Producing node |
 | Tagged animal | `{family_id}-T{nnnn}` | `C1-ARS-F031-T0458` | Producing node |
 | Tissue sample | `{CYCLE}-{NODE}-S{nnnnn}` | `C1-UW-S00412` | Pre-printed labels |
 | Resazurin run / plate | `{NODE}-RZ-{YYYYMMDD}-{nn}` / `{run_id}-P{n}` | `UW-RZ-20271021-01-P3` | The code: one run per start date and temperature |
-| Measurement | `{unit_id or animal_id}-{YYYYMMDD}-{nn}` | `C1-UW-PAC-NET-U001-20271021-01` | The code, from your size sheet (other tables: you) |
+| Oyster in a resazurin run / its measurement | `{plate_id}-{well}` (tagged oysters: `{animal_id}-{YYYYMMDD}-{nn}`) | `UW-RZ-20271021-01-P3-B4` | The code, from the plate and well: no ID to assign, however many oysters |
 
 | Folder or name | Pattern | Example |
 |---|---|---|
