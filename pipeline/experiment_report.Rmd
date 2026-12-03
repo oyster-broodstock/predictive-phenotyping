@@ -1,0 +1,657 @@
+---
+title: "Experiment report: analysis tables, figures and a data report"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+params:
+  experiment: ""
+  date: ""
+  metric: "auto"
+  process: TRUE
+  validate: TRUE
+---
+
+This notebook writes the results for one or more experiments into `outputs/`, where they are committed so anyone can read them on GitHub without running any code.
+
+```
+outputs/
+├── analysis/<NODE>/<EXPERIMENT_ID>/              mirrors data/<NODE>/<EXPERIMENT_ID>/; replaced on every run
+│   ├── README.md                                  what is here, when it was made, from which data files
+│   ├── tables/                                    statistics tables (.csv)
+│   └── figures/                                   figures (.png), incl. raw fluorescence by plate for each run date
+└── data_reports/<NODE>/<EXPERIMENT_ID>/          one dated report per run; older reports are kept
+    ├── README.md                                  list of reports, newest first
+    ├── data_report_<EXPERIMENT_ID>_<YYYYMMDD>.md
+    └── data_report_<EXPERIMENT_ID>_<YYYYMMDD>_files/   the figures as they were on that date
+```
+
+**How to run it**
+
+- **RStudio:** open this file, click the arrow next to **Knit**, choose **Knit with Parameters…** and type the experiment ID.
+- **Command line**, from the repo folder:
+
+  ```bash
+  Rscript -e 'rmarkdown::render("pipeline/experiment_report.Rmd", output_dir = "outputs/html", params = list(experiment = "C1-VIMS-rzpilot"))'
+  ```
+
+- **Automatically:** the `Experiment reports` GitHub check runs it on every pull request that adds data, and commits the outputs to the pull request so the data manager can read the report while reviewing.
+
+**Parameters**
+
+- `experiment`: one experiment ID, or several separated by commas. Empty: every experiment with data.
+- `date`: the date in the report's file name (YYYYMMDD). Default: today.
+- `metric`: which curve the statistics use: `metabolism` (size-normalized), `corrected_fc` (blank-corrected fold change) or `auto` (metabolism when shell sizes exist, else corrected_fc).
+- `process`: run `pipeline/resazurin/process.Rmd` for the experiment first, so the processed tables match the raw data. Default TRUE.
+- `validate`: run `pipeline/validate.Rmd` and put this experiment's problems in the report. Default TRUE.
+
+**Groups.** Groups come from the plate metadata sheets: `temperature_c`, and every extra column the uploader added (e.g. `treatment`, `tumbled`, `family`), when it has between 2 levels and half as many levels as animals. `priming_treatment` from `metadata/units.csv` is added when it varies.
+
+**Statistics.** The response is each animal's area under the curve (AUC) of the chosen metric. Records flagged 4 (fail) or 9 (missing) are left out. With one or two group factors the model is a two-way ANOVA with interaction; with more, the factors are additive. When there are three or more plates with at least two animals each, plate is added as an error stratum (`Error(plate_id)`), which is the split-plot ANOVA for designs where some factors vary between plates (temperature) and others within plates. Pairwise comparisons are Holm-adjusted t-tests for each factor.
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+source_rmd(file.path(root, "pipeline", "oystercap.Rmd"))
+source_rmd(file.path(root, "pipeline", "resazurin", "plate_reader.Rmd"))
+source_rmd(file.path(root, "pipeline", "resazurin", "layout.Rmd"))
+source_rmd(file.path(root, "pipeline", "resazurin", "build.Rmd"))
+```
+
+# Helpers
+
+```{r helpers}
+OKABE_ITO <- c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#F0E442", "#000000")
+KEY_COLS <- c("unit_id", "animal_id", "animal_key", "run_id", "plate_id")
+CURVE_FEATURES <- c("peak_value", "time_to_peak", "vmax", "time_to_vmax", "final_value", "auc_early", "auc_late",
+                    "metabolic_scope", "stability_cv")
+
+na_str <- function(x) { x[x %in% c("NA", "")] <- NA; x }
+num <- function(x) suppressWarnings(as.numeric(na_str(x)))
+fmt_cell <- function(v) {
+  if (is.numeric(v)) {
+    if (all(is.na(v) | v == round(v))) return(ifelse(is.na(v), "", format(round(v), scientific = FALSE, trim = TRUE)))
+    return(ifelse(is.na(v), "", trimws(formatC(signif(v, 4), digits = 4, format = "fg"))))
+  }
+  ifelse(is.na(v), "", as.character(v))
+}
+fmt_p <- function(p) ifelse(is.na(p), "", ifelse(p < 0.001, "<0.001", formatC(p, digits = 3, format = "f")))
+
+# A data frame as a Markdown pipe table
+md_table <- function(df, max_rows = 40) {
+  if (is.null(df) || !nrow(df)) return("_None._")
+  more <- nrow(df) - max_rows
+  if (more > 0) df <- df[seq_len(max_rows), , drop = FALSE]
+  cells <- lapply(df, function(v) gsub("|", "\\|", fmt_cell(v), fixed = TRUE))
+  rows <- do.call(paste, c(cells, sep = " | "))
+  out <- c(paste0("| ", paste(names(df), collapse = " | "), " |"),
+           paste0("|", paste(rep("---", ncol(df)), collapse = "|"), "|"),
+           paste0("| ", rows, " |"))
+  if (more > 0) out <- c(out, "", sprintf("_... and %d more rows (see the CSV)._", more))
+  out
+}
+
+# Run another notebook in a fresh R process (knitr can't knit inside a knit)
+render_child <- function(rmd, params = list(), keep = NULL) {
+  out_csv <- tempfile(fileext = ".csv")
+  save <- if (is.null(keep)) "" else sprintf("; write.csv(e$%s, %s, row.names = FALSE)", keep, deparse1(out_csv))
+  expr <- sprintf("e <- new.env(); rmarkdown::render(%s, output_dir = %s, quiet = TRUE, envir = e, params = %s)%s",
+                  deparse1(file.path(root, rmd)), deparse1(file.path(tempdir(), "html")), deparse1(params), save)
+  out <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"), c("-e", shQuote(expr)), stdout = TRUE, stderr = TRUE))
+  st <- attr(out, "status")
+  list(ok = is.null(st) || st == 0, log = out,
+       result = if (!is.null(keep) && file.exists(out_csv)) read.csv(out_csv, colClasses = "character") else NULL)
+}
+
+save_png <- function(path, width = 1800, height = 1100, expr) {
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  png(path, width = width, height = height, res = 200)
+  on.exit(dev.off())
+  force(expr)
+  invisible(path)
+}
+
+# Write text as UTF-8 whatever the session's locale
+write_md <- function(lines, path) {
+  con <- file(path, open = "wb"); on.exit(close(con))
+  writeBin(charToRaw(enc2utf8(paste0(paste(lines, collapse = "\n"), "\n"))), con)
+}
+DOT <- " \u00b7 "
+
+write_out <- function(df, path) { dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE); write_csv_std(df, path); path }
+
+git_commit <- function() {
+  x <- tryCatch(suppressWarnings(system2("git", c("-C", shQuote(root), "rev-parse", "--short", "HEAD"), stdout = TRUE, stderr = FALSE)),
+                error = function(e) character())
+  if (!length(x) || !is.null(attr(x, "status"))) return(character())
+  dirty <- tryCatch(suppressWarnings(system2("git", c("-C", shQuote(root), "status", "--porcelain", "--", "data", "metadata"), stdout = TRUE, stderr = FALSE)),
+                    error = function(e) character())
+  if (length(dirty)) paste0(x, " + uncommitted changes") else x
+}
+```
+
+# Building one experiment's outputs
+
+```{r report-fn}
+report_experiment <- function(exp, date, validation, metric_choice = "auto") {
+  inv <- list_data_files(root)
+  lat <- latest_versions(inv)
+  e_inv <- inv[inv$experiment_dir %in% exp, ]
+  if (!nrow(e_inv)) { cat(exp, ": no files under data/\n"); return(invisible(NULL)) }
+  node_dir <- e_inv$node_dir[1]
+  exp_rel <- file.path("data", node_dir, exp)
+  a_rel <- file.path("outputs", "analysis", node_dir, exp)
+  r_rel <- file.path("outputs", "data_reports", node_dir, exp)
+  a_dir <- file.path(root, a_rel); r_dir <- file.path(root, r_rel)
+  unlink(a_dir, recursive = TRUE)                          # analysis outputs always reflect the current data
+  dir.create(a_dir, recursive = TRUE); dir.create(r_dir, recursive = TRUE, showWarnings = FALSE)
+  up <- "../../../../"                                      # from outputs/data_reports/<NODE>/<EXP>/ to the repo root
+  link <- function(rel, text = basename(rel)) sprintf("[%s](%s%s)", text, up, rel)
+  tables_out <- character(); figures_out <- character(); notes <- character()
+  rel <- function(p) ifelse(startsWith(p, paste0(root, "/")), substring(p, nchar(root) + 2), p)
+  in_a <- function(p) substring(p, nchar(a_dir) + 2)
+  tbl_path <- function(name) file.path(a_dir, "tables", sprintf("%s_%s.csv", name, exp))
+  fig_path <- function(name) file.path(a_dir, "figures", sprintf("%s_%s.png", name, exp))
+  add_table <- function(df, name) { if (is.null(df) || !nrow(df)) return(NULL); tables_out <<- c(tables_out, write_out(df, tbl_path(name))) }
+
+  read_tbl <- function(t) {
+    x <- lat[lat$experiment_dir == exp & lat$table == t, ]
+    if (!nrow(x)) return(NULL)
+    d <- do.call(rbind, lapply(x$path, function(p) { d <- read_csv_text(file.path(root, p)); d$.file <- p; d }))
+    d$.date_dir <- x$date_dir[match(d$.file, x$path)]
+    d
+  }
+  dd <- read_dictionary(root)
+  experiments <- read_csv_text(file.path(root, "metadata", "experiments.csv"))
+  ex_row <- experiments[experiments$experiment_id == exp, ]
+
+  # ---- inventory -------------------------------------------------------------------------------
+  e_lat <- lat[lat$experiment_dir == exp, ]
+  inventory <- do.call(rbind, lapply(intersect(c("raw", "processed"), unique(e_inv$stage)), function(st) {
+    f <- e_inv[e_inv$stage == st & e_inv$depth == 4, ]
+    sheet <- grepl(METADATA_RE, f$file, perl = TRUE) | grepl(SIZES_RE, f$file, perl = TRUE) | grepl(TEMPS_RE, f$file, perl = TRUE)
+    data.frame(folder = paste0(st, "/"),
+               tables = paste(sort(unique(f$table[!is.na(f$table)])), collapse = ", "),
+               upload_sheets = paste(f$file[sheet], collapse = ", "),
+               plate_reader_files = sum(is.na(f$table) & !sheet), stringsAsFactors = FALSE)
+  }))
+  table_summary <- do.call(rbind, lapply(unique(e_lat$table), function(t) {
+    d <- read_tbl(t)
+    fl <- if ("qc_flag" %in% names(d)) { tb <- table(d$qc_flag); paste(names(tb), tb, sep = ": ", collapse = ", ") } else ""
+    data.frame(table = t, stage = e_lat$stage[e_lat$table == t][1],
+               rows = nrow(d), qc_flags = fl, stringsAsFactors = FALSE)
+  }))
+
+  # every record flagged 3 (suspect), 4 (fail) or 9 (missing), across all tables
+  qc_flagged <- do.call(rbind, lapply(unique(e_lat$table), function(t) {
+    d <- read_tbl(t)
+    if (!"qc_flag" %in% names(d)) return(NULL)
+    d <- d[d$qc_flag %in% c("3", "4", "9"), ]
+    if (!nrow(d)) return(NULL)
+    pk <- dd$field[dd$table == t & dd$key == "pk"]
+    data.frame(table = t, record = do.call(paste, c(d[pk], sep = " | ")), qc_flag = d$qc_flag, notes = d$notes,
+               file = d$.file, stringsAsFactors = FALSE)
+  }))
+  add_table(qc_flagged, "qc_flagged")
+
+  # ---- validation ------------------------------------------------------------------------------
+  val <- NULL
+  if (!is.null(validation)) {
+    val <- validation[grepl(paste0("(^|/)", exp, "(/|_|$)"), validation$file) |
+                        grepl(paste0("\\b", exp, "\\b"), validation$message), c("level", "file", "row", "field", "message")]
+  }
+
+  # ---- resazurin -------------------------------------------------------------------------------
+  runs <- read_tbl("resazurin_runs"); reads <- read_tbl("resazurin_reads")
+  metab <- read_tbl("resazurin_metabolism"); cf <- read_tbl("resazurin_curve_features"); summ <- read_tbl("resazurin_summary")
+  run_tab <- NULL; missing_fields <- NULL; groups_tab <- NULL; model_tab <- NULL; pair_tab <- NULL; built <- NULL; temp_tab <- NULL; temp_runs <- NULL
+  metric <- NA; n_used <- 0; n_dropped <- 0; factors <- character(); design_used <- ""
+  if (!is.null(runs) && !is.null(reads)) {
+    # run start date (YYYYMMDD), used to group the raw-fluorescence figures
+    runs$.date_dir <- gsub("-", "", runs$run_date)
+    reads$t <- num(reads$timepoint_h); reads$rfu <- num(reads$fluorescence_rfu)
+    run_tab <- do.call(rbind, lapply(seq_len(nrow(runs)), function(i) {
+      r <- runs[i, ]; x <- reads[reads$run_id == r$run_id, ]
+      data.frame(run_id = r$run_id, run_date = r$run_date,
+                 temp_c = r$incubation_temp_c, format = r$container_format, plates = length(unique(x$plate_id)),
+                 timepoints_h = paste(sort(unique(x$t)), collapse = ", "),
+                 sample_wells = length(unique(paste(x$plate_id, x$well)[x$well_type == "sample"])),
+                 blank_wells = length(unique(paste(x$plate_id, x$well)[x$well_type == "blank"])),
+                 reads_flagged = sum(x$qc_flag %in% c("3", "4")), operator = r$operator_id, instrument = r$instrument_id,
+                 qc_flag = r$qc_flag, stringsAsFactors = FALSE)
+    }))
+    add_table(run_tab, "runs")
+    req <- dd$field[dd$table == "resazurin_runs" & dd$required == "yes"]
+    missing_fields <- do.call(rbind, lapply(seq_len(nrow(runs)), function(i) {
+      m <- req[unlist(runs[i, req]) %in% c("NA", "")]
+      if (length(m)) data.frame(run_id = runs$run_id[i], missing = paste(m, collapse = ", ")) else NULL
+    }))
+    deviations <- unique(runs[, c("run_id", "sop_deviations")])
+
+    # raw fluorescence QC figure for each run start date
+    for (dt in sort(unique(runs$.date_dir))) {
+      x <- reads[reads$run_id %in% runs$run_id[runs$.date_dir == dt], ]
+      plates <- unique(x$plate_id); n <- length(plates); nc <- min(6, n); nr <- ceiling(n / nc)
+      f <- file.path(a_dir, "figures", sprintf("raw_rfu_by_plate_%s_%s.png", exp, dt))
+      save_png(f, width = 400 * nc + 200, height = 380 * nr + 150, {
+        op <- par(mfrow = c(nr, nc), mar = c(3.5, 4.6, 2, 0.5), mgp = c(3.2, 0.7, 0), oma = c(0, 0, 2, 0))
+        for (p in plates) {
+          y <- x[x$plate_id == p, ]
+          plot(NA, xlim = range(y$t, na.rm = TRUE), ylim = range(y$rfu, na.rm = TRUE), xlab = "hours", ylab = "RFU",
+               main = sub("^[A-Z]+-RZ-[0-9]{8}-", "run ", p), cex.main = 0.9, las = 1)
+          for (w in unique(y$well)) {
+            z <- y[y$well == w, ]; z <- z[order(z$t), ]
+            lines(z$t, z$rfu, lwd = 1.2, col = if (z$well_type[1] == "blank") "black" else if (any(z$qc_flag == "4")) "#D55E00" else "grey60")
+          }
+        }
+        mtext(sprintf("%s  plates started %s  (black = blank, red = flagged 4)", exp, dt), outer = TRUE, cex = 0.8)
+        par(op)
+      })
+      figures_out <- c(figures_out, f)
+    }
+
+    stale <- setdiff(runs$run_id, if (is.null(summ)) character() else summ$run_id)
+    if (length(stale)) notes <- c(notes, sprintf("Processed tables are missing run(s) %s. Run `pipeline/resazurin/process.Rmd` for this experiment.", paste(stale, collapse = ", ")))
+  }
+
+  if (!is.null(metab) && !is.null(cf) && !is.null(reads)) {
+    # every animal has a corrected_fc curve; metabolism needs a shell size
+    base <- cf[cf$value_metric == "corrected_fc" & !cf$qc_flag %in% c("4", "9"), c("run_id", "animal_key")]
+    met_ok <- paste(cf$run_id, cf$animal_key)[cf$value_metric == "metabolism" & is.finite(num(cf$auc_total))]
+    n_met <- sum(paste(base$run_id, base$animal_key) %in% met_ok)
+    metric <- if (metric_choice == "auto") (if (nrow(base) && n_met == nrow(base)) "metabolism" else "corrected_fc") else metric_choice
+    if (metric_choice == "auto" && metric == "corrected_fc")
+      notes <- c(notes, if (n_met == 0) "No shell sizes, so results use the blank-corrected fold change (`corrected_fc`), not size-normalized metabolism."
+                        else sprintf("Only %d of %d animals have a shell size, so results use the blank-corrected fold change (`corrected_fc`) for everyone. Set `metric = \"metabolism\"` to analyse only the measured animals.", n_met, nrow(base)))
+
+    # one row per animal in each run: plate, unit, groups, AUC
+    wells <- unique(metab[, c("run_id", "plate_id", "well", "animal_key")])
+    rw <- unique(reads[reads$well_type == "sample", c("run_id", "plate_id", "well", "unit_id", "animal_id")])
+    an <- merge(wells, rw, by = c("run_id", "plate_id", "well"))
+    an <- an[!duplicated(paste(an$run_id, an$animal_key)), ]
+    feat <- cf[cf$value_metric == metric, ]
+    fc_flag <- cf[cf$value_metric == "corrected_fc", c("run_id", "animal_key", "qc_flag")]
+    an <- merge(an, fc_flag, by = c("run_id", "animal_key"))                       # every animal with a curve
+    an <- merge(an, feat[, c("run_id", "animal_key", "auc_total", "trajectory_class", intersect(CURVE_FEATURES, names(feat)), "qc_flag")],
+                by = c("run_id", "animal_key"), all.x = TRUE, suffixes = c("_fc", ""))
+    an$qc_flag[is.na(an$qc_flag)] <- "9"
+    an$y <- num(an$auc_total)
+    an$temp_c <- runs$incubation_temp_c[match(an$run_id, runs$run_id)]
+    units <- tryCatch(read_csv_text(file.path(root, "metadata", "units.csv")), error = function(e) NULL)
+    if (!is.null(units)) {
+      an$family_id <- na_str(units$family_id[match(an$unit_id, units$unit_id)])
+      an$priming_treatment <- na_str(units$priming_treatment[match(an$unit_id, units$unit_id)])
+    }
+
+    # group factors: the extra columns of the plate metadata sheets, then whatever varies in the runs and units
+    built <- tryCatch(build_experiment(exp, root, write = FALSE), error = function(e) NULL)
+    if (!is.null(built) && length(built$groups)) {
+      wk <- match(paste(an$run_id, an$plate_id, an$well), paste(built$wells$run_id, built$wells$plate_id, built$wells$well))
+      for (g in built$groups) {
+        if (g %in% names(an)) { notes <- c(notes, sprintf("Plate metadata column `%s` has the same name as a built-in column and was not used as a group.", g)); next }
+        v <- na_str(built$wells[[g]][wk]); nl <- length(unique(na.omit(v)))
+        if (nl >= 2 && nl <= nrow(an) / 2) { an[[g]] <- v; factors <- c(factors, g) }
+      }
+      design_used <- "the plate metadata sheets"
+    }
+    # families: the plate metadata sheet's family_id column (oysters with no unit), else metadata/units.csv
+    if (!is.null(built) && "family_id" %in% names(built$wells)) {
+      wk <- match(paste(an$run_id, an$plate_id, an$well), paste(built$wells$run_id, built$wells$plate_id, built$wells$well))
+      fam <- na_str(built$wells$family_id[wk])
+      if (!"family_id" %in% names(an)) an$family_id <- fam else an$family_id <- ifelse(is.na(fam), an$family_id, fam)
+      nl <- length(unique(na.omit(an$family_id)))
+      if (nl >= 2 && nl <= nrow(an) / 2) factors <- c(factors, "family_id")
+    }
+    varies <- function(col) col %in% names(an) && length(unique(na.omit(na_str(an[[col]])))) > 1
+    if (varies("temp_c")) factors <- c("temp_c", factors)
+    if (varies("priming_treatment")) factors <- c(factors, "priming_treatment")
+    factors <- unique(factors)
+
+    keep <- !an$qc_flag %in% c("4", "9") & is.finite(an$y)
+    # every animal in the runs, including those with no curve at all (e.g. no T0 read)
+    all_animals <- if (!is.null(summ)) unique(paste(summ$run_id, summ$animal_key)) else unique(paste(an$run_id, an$animal_key))
+    n_dropped <- length(all_animals) - sum(keep)
+    d <- an[keep, ]
+    n_used <- nrow(d)
+    d$group <- if (length(factors)) do.call(paste, c(lapply(factors, function(f) paste(f, d[[f]])), sep = DOT)) else "all animals"
+    an$group <- if (length(factors)) do.call(paste, c(lapply(factors, function(f) paste(f, an[[f]])), sep = DOT)) else "all animals"
+    add_table(an[, c("run_id", "plate_id", "well", "animal_key", "unit_id", "animal_id", intersect(c("family_id", "priming_treatment"), names(an)),
+                     factors[!factors %in% c("priming_treatment")], "group", "auc_total", "trajectory_class", "qc_flag")],
+              "analysis_data")
+
+    # descriptive statistics by group
+    summarise <- function(by) {
+      s <- split(d$y, d[[by]])
+      s <- s[lengths(s) > 0]
+      if (!length(s)) return(NULL)
+      data.frame(group_by = by, group = names(s), n = vapply(s, length, 1L), mean_auc = vapply(s, mean, 0),
+                 sd = vapply(s, sd, 0), se = vapply(s, function(v) sd(v) / sqrt(length(v)), 0),
+                 median = vapply(s, median, 0), min = vapply(s, min, 0), max = vapply(s, max, 0),
+                 stringsAsFactors = FALSE, row.names = NULL)
+    }
+    if (nrow(d)) {
+      groups_tab <- do.call(rbind, c(list(summarise("group")), if (length(factors) > 1) lapply(factors, summarise)))
+      add_table(cbind(metric = metric, groups_tab), "auc_by_group")
+      fs <- intersect(CURVE_FEATURES, names(d))
+      cfg <- do.call(rbind, lapply(split(d, d$group), function(z)
+        data.frame(group = z$group[1], n = nrow(z), t(vapply(fs, function(f) mean(num(z[[f]]), na.rm = TRUE), 0)), check.names = FALSE)))
+      add_table(cbind(metric = metric, cfg), "curve_features_by_group")
+      tc <- as.data.frame.matrix(table(d$group, d$trajectory_class))
+      add_table(cbind(group = rownames(tc), tc), "trajectory_classes")
+    }
+
+    # model
+    mf <- factors[vapply(factors, function(f) length(unique(na.omit(d[[f]]))) > 1, TRUE)]
+    # a factor known for only some animals (e.g. priming_treatment for oysters with a unit) is left out of the model
+    # so every animal stays in; then keep the factors that still vary
+    gone <- mf[vapply(mf, function(f) any(is.na(d[[f]])), TRUE)]
+    if (length(gone)) notes <- c(notes, sprintf("Left out of the ANOVA because some animals have no value: %s.", paste0("`", gone, "`", collapse = ", ")))
+    mf <- setdiff(mf, gone)
+    dm <- d[complete.cases(d[, mf, drop = FALSE]), ]
+    mf <- mf[vapply(mf, function(f) length(unique(dm[[f]])) > 1, TRUE)]
+    if (length(mf) && nrow(dm) >= 4) {
+      for (f in mf) dm[[f]] <- factor(dm[[f]])
+      dm$plate_id <- factor(dm$plate_id)
+      bt <- paste0("`", mf, "`")
+      rhs <- paste(bt, collapse = if (length(mf) <= 2) " * " else " + ")
+      # Plate as an error stratum needs replicate plates: more plates than group combinations that differ between plates
+      between <- mf[vapply(mf, function(f) all(tapply(dm[[f]], dm$plate_id, function(z) length(unique(z))) == 1), TRUE)]
+      n_between <- if (length(between)) nrow(unique(dm[, between, drop = FALSE])) else 1
+      use_err <- nlevels(dm$plate_id) >= 3 && nrow(dm) / nlevels(dm$plate_id) >= 2 && nlevels(dm$plate_id) > n_between
+      if (!use_err && length(between) && nlevels(dm$plate_id) == n_between)
+        notes <- c(notes, sprintf("Each %s group was on its own plate, so group and plate effects can't be separated. The tests treat animals as replicates; a difference could come from the plate rather than the treatment.",
+                                  paste0("`", between, "`", collapse = " × ")))
+      form <- as.formula(paste("y ~", rhs, if (use_err) "+ Error(plate_id)" else ""))
+      fit <- tryCatch(suppressWarnings(aov(form, data = dm)), error = function(e) { notes <<- c(notes, paste("ANOVA failed:", conditionMessage(e))); NULL })
+      if (!is.null(fit)) {
+        s <- summary(fit)
+        strata <- if (use_err) s else list(" " = s)
+        model_tab <- do.call(rbind, lapply(names(strata), function(k) {
+          tb <- strata[[k]][[1]]
+          stratum <- if (!use_err) "" else if (k == "Error: Within") "within plates" else if (k == "Error: plate_id") "between plates" else sub("^Error: ", "", k)
+          data.frame(stratum = stratum, term = gsub("`| +$", "", rownames(tb)),
+                     df = tb[["Df"]], sum_sq = tb[["Sum Sq"]], mean_sq = tb[["Mean Sq"]],
+                     F = if ("F value" %in% names(tb)) tb[["F value"]] else NA, p = if ("Pr(>F)" %in% names(tb)) tb[["Pr(>F)"]] else NA,
+                     stringsAsFactors = FALSE, row.names = NULL)
+        }))
+        model_tab$model <- deparse1(form)
+        add_table(cbind(metric = metric, model_tab), "anova")
+      }
+      pair_tab <- do.call(rbind, lapply(unique(c(mf, if (length(mf) > 1) "group")), function(f) {
+        g <- factor(dm[[f]]); if (nlevels(g) < 2) return(NULL)
+        pt <- tryCatch(pairwise.t.test(dm$y, g, p.adjust.method = "holm"), error = function(e) NULL)
+        if (is.null(pt)) return(NULL)
+        m <- pt$p.value; idx <- which(!is.na(m), arr.ind = TRUE)
+        if (!nrow(idx)) return(NULL)
+        mu <- tapply(dm$y, g, mean)
+        data.frame(factor = f, level_a = rownames(m)[idx[, 1]], level_b = colnames(m)[idx[, 2]],
+                   mean_diff = mu[rownames(m)[idx[, 1]]] - mu[colnames(m)[idx[, 2]]], p_holm = m[idx],
+                   stringsAsFactors = FALSE, row.names = NULL)
+      }))
+      add_table(cbind(metric = metric, pair_tab), "pairwise")
+    }
+
+    # figures
+    grp <- sort(unique(an$group)); cols <- setNames(rep(OKABE_ITO, length.out = length(grp)), grp)
+    mt <- metab; mt$t <- num(mt$timepoint_h); mt$v <- num(mt[[metric]])
+    mt <- merge(mt, an[, c("run_id", "animal_key", "group", "qc_flag")], by = c("run_id", "animal_key"), suffixes = c("", ".animal"))
+    ylab <- if (metric == "metabolism") "metabolism (fold change / size)" else "blank-corrected fold change"
+    legend_out <- function() {
+      if (length(grp) > 16) { mtext(sprintf("%d groups: see the AUC by group table for their names", length(grp)), side = 3, line = 0.1, cex = 0.6); return(invisible()) }
+      legend("topleft", legend = grp, col = cols, lwd = 2, bty = "n", cex = 0.75)
+    }
+    if (nrow(mt) && any(is.finite(mt$v))) {
+      f <- fig_path("curves_individual")
+      save_png(f, expr = {
+        par(mar = c(4, 4.5, 2.5, 1)); plot(NA, xlim = range(mt$t), ylim = range(mt$v, na.rm = TRUE), xlab = "hours", ylab = ylab, las = 1,
+                                           main = sprintf("%s: every animal (dashed = flagged 3, grey = left out)", exp), cex.main = 0.85)
+        for (k in unique(paste(mt$run_id, mt$animal_key))) {
+          z <- mt[paste(mt$run_id, mt$animal_key) == k, ]; z <- z[order(z$t), ]
+          out <- z$qc_flag.animal[1] %in% c("4", "9")
+          lines(z$t, z$v, col = if (out) "grey80" else adjustcolor(cols[z$group[1]], 0.7), lty = if (z$qc_flag.animal[1] == "3") 2 else 1)
+        }
+        legend_out()
+      }); figures_out <- c(figures_out, f)
+      ok <- !mt$qc_flag.animal %in% c("4", "9") & is.finite(mt$v)
+      agg <- aggregate(v ~ group + t, data = mt[ok, ], FUN = function(z) c(m = mean(z), se = sd(z) / sqrt(length(z))))
+      agg <- do.call(data.frame, agg)
+      f <- fig_path("curves_mean_by_group")
+      save_png(f, expr = {
+        par(mar = c(4, 4.5, 2.5, 1))
+        lo <- agg$v.m - ifelse(is.na(agg$v.se), 0, agg$v.se); hi <- agg$v.m + ifelse(is.na(agg$v.se), 0, agg$v.se)
+        plot(NA, xlim = range(agg$t), ylim = range(c(lo, hi)), xlab = "hours", ylab = ylab, las = 1,
+             main = sprintf("%s: mean \u00b1 SE by group", exp), cex.main = 0.9)
+        for (g in grp) { z <- agg[agg$group == g, ]; z <- z[order(z$t), ]; if (!nrow(z)) next
+          polygon(c(z$t, rev(z$t)), c(z$v.m - z$v.se, rev(z$v.m + z$v.se)), col = adjustcolor(cols[g], 0.18), border = NA)
+          lines(z$t, z$v.m, col = cols[g], lwd = 2.2); points(z$t, z$v.m, col = cols[g], pch = 19, cex = 0.7) }
+        legend_out()
+      }); figures_out <- c(figures_out, f)
+    }
+    if (nrow(d)) {
+      f <- fig_path("auc_by_group")
+      lab_lines <- min(22, max(5, 1 + 0.36 * max(nchar(grp))))      # bottom margin for the rotated group labels
+      save_png(f, width = min(6000, max(1400, 110 * length(grp) + 500)), height = 800 + 36 * lab_lines, expr = {
+        par(mar = c(lab_lines, 4.5, 2.5, 1))
+        g <- factor(d$group, levels = grp)
+        boxplot(d$y ~ g, outline = FALSE, col = adjustcolor(cols, 0.25), border = cols, las = 2, xlab = "", ylab = paste("AUC,", metric),
+                main = sprintf("%s: AUC by group (n = %d animals)", exp, nrow(d)), cex.main = 0.9, cex.axis = 0.75)
+        stripchart(d$y ~ g, vertical = TRUE, method = "jitter", jitter = 0.15, pch = 19, cex = 0.6, col = adjustcolor(cols, 0.8), add = TRUE)
+      }); figures_out <- c(figures_out, f)
+      f <- fig_path("auc_by_plate")
+      pl <- sort(unique(d$plate_id))
+      save_png(f, width = min(6000, max(1400, 90 * length(pl) + 500)), expr = {
+        par(mar = c(9, 4.5, 2.5, 1))
+        p <- factor(d$plate_id, levels = pl)
+        plot(jitter(as.integer(p), 0.6), d$y, pch = 19, cex = 0.7, col = adjustcolor(cols[d$group], 0.85), xaxt = "n", xlab = "",
+             ylab = paste("AUC,", metric), las = 1, main = sprintf("%s: AUC by plate, coloured by group", exp), cex.main = 0.9)
+        axis(1, at = seq_along(pl), labels = sub("^[A-Z]+-RZ-", "", pl), las = 2, cex.axis = 0.65)
+        if (length(grp) <= 16) legend("topleft", legend = grp, col = cols, pch = 19, bty = "n", cex = 0.75)
+      }); figures_out <- c(figures_out, f)
+    }
+  }
+
+  # ---- incubation temperatures (temperature log) ---------------------------------------------------
+  if (is.null(built) && length(raw_files(exp_raw_dir(exp, root))$meta))
+    built <- tryCatch(build_experiment(exp, root, write = FALSE), error = function(e) NULL)
+  tl <- tryCatch(experiment_temperatures(exp, root, wells = if (!is.null(built)) built$wells else NULL), error = function(e) NULL)
+  if (!is.null(tl) && nrow(tl)) {
+    tl$panel <- ifelse(is.na(tl$run_id), paste(tl$date, "(no run)"), tl$run_id)
+    tl$plate_label <- ifelse(is.na(tl$plate_raw), tl$plate, tl$plate_raw)
+    add_table(tl[, setdiff(names(tl), c("panel", "plate_label"))], "temperature_readings")
+    agg <- function(v) c(n = length(v), mean = mean(v), sd = if (length(v) > 1) sd(v) else NA, min = min(v), max = max(v))
+    a <- aggregate(temperature_c ~ panel + date + plate_label + timepoint_h, data = tl, FUN = agg)
+    temp_tab <- data.frame(run = a$panel, date = a$date, plate = a$plate_label, timepoint_h = a$timepoint_h, round(as.data.frame(a$temperature_c), 2))
+    temp_tab$target_c <- tl$target_c[match(paste(temp_tab$date, temp_tab$plate), paste(tl$date, tl$plate_label))]
+    temp_tab$deviation_c <- round(temp_tab$mean - temp_tab$target_c, 2)
+    temp_tab$check <- ifelse(is.na(temp_tab$deviation_c), "no target", ifelse(abs(temp_tab$deviation_c) > TEMP_TOL_C, sprintf("off by > %g \u00b0C", TEMP_TOL_C),
+                       ifelse(temp_tab$n < TEMP_MIN_N, sprintf("< %d readings", TEMP_MIN_N), "ok")))
+    temp_tab <- temp_tab[order(temp_tab$run, temp_tab$plate, temp_tab$timepoint_h), ]
+    add_table(temp_tab, "temperature_summary")
+    temp_runs <- do.call(rbind, lapply(split(temp_tab, temp_tab$run), function(d) data.frame(
+      run = d$run[1], plates = length(unique(d$plate)), timepoints = length(unique(d$timepoint_h)), readings = sum(d$n),
+      target_c = paste(sort(unique(d$target_c)), collapse = ", "), mean_c = round(weighted.mean(d$mean, d$n), 2),
+      range_c = sprintf("%.1f to %.1f", min(d$min), max(d$max)), max_deviation_c = if (all(is.na(d$deviation_c))) NA else d$deviation_c[which.max(abs(d$deviation_c))],
+      check = if (any(grepl("off", d$check))) "check" else "ok", stringsAsFactors = FALSE)))
+    n_off <- sum(grepl("off", temp_tab$check))
+    if (n_off) notes <- c(notes, sprintf("%d plate/timepoint(s) averaged more than %g \u00b0C from their target incubation temperature (see Incubation temperatures).", n_off, TEMP_TOL_C))
+    panels <- unique(tl$panel); n <- length(panels); nc <- min(3, n); nr <- ceiling(n / nc)
+    f <- fig_path("temperature_by_run")
+    save_png(f, width = max(1300, 650 * nc + 200), height = 520 * nr + 260, expr = {
+      op <- par(mfrow = c(nr, nc), mar = c(4, 4.5, 2.5, 1), oma = c(0, 0, 3, 0))
+      for (pn in panels) {
+        d <- tl[tl$panel == pn, ]; tg <- unique(na.omit(d$target_c))
+        pls <- unique(d$plate_label); pls <- pls[natural_order(pls)]; pc <- grDevices::hcl.colors(max(3, length(pls)), "Dark 3")[seq_along(pls)]
+        yl <- range(c(d$temperature_c, tg - TEMP_TOL_C, tg + TEMP_TOL_C), na.rm = TRUE) + c(-0.5 - 0.3 * ceiling(length(pls) / 4), 0.5)   # room for the legend
+        plot(NA, xlim = range(d$timepoint_h), ylim = yl, xlab = "hours since T0", ylab = "well temperature (\u00b0C)", las = 1, main = pn, cex.main = 0.9)
+        for (t in tg) { rect(par("usr")[1], t - TEMP_TOL_C, par("usr")[2], t + TEMP_TOL_C, col = adjustcolor("grey80", 0.5), border = NA); abline(h = t, lty = 2) }
+        for (i in seq_along(pls)) {
+          z <- d[d$plate_label == pls[i], ]
+          points(jitter(z$timepoint_h, amount = 0.05), z$temperature_c, pch = 19, cex = 0.7, col = adjustcolor(pc[i], 0.7))
+          mm <- aggregate(temperature_c ~ timepoint_h, data = z, FUN = mean)
+          lines(mm$timepoint_h, mm$temperature_c, col = pc[i], lwd = 2)
+        }
+        legend("bottom", legend = pls, col = pc, lwd = 2, seg.len = 1.5, bty = "n", cex = 0.7, ncol = min(4, length(pls)), xpd = NA)
+      }
+      mtext(sprintf("%s: well temperatures by run", exp), outer = TRUE, cex = 0.9, line = 1.5, font = 2)
+      mtext(sprintf("points = readings, line = plate mean, dashed = target, grey band = target \u00b1 %g \u00b0C", TEMP_TOL_C), outer = TRUE, cex = 0.7, line = 0.3)
+      par(op)
+    }); figures_out <- c(figures_out, f)
+  }
+
+  # ---- analysis README -------------------------------------------------------------------------
+  used <- e_lat$path
+  pipeline <- if (!is.null(cf)) unique(cf$pipeline_version)[1] else NA
+  commit <- git_commit()
+  write_md(c(sprintf("# Analysis outputs: %s", exp), "",
+               sprintf("Made on %s by `pipeline/experiment_report.Rmd`%s%s. **Do not edit by hand**: every file in this folder is replaced each time the report is run.",
+                       format(as.Date(date, "%Y%m%d")), if (!is.na(pipeline)) paste0(", ", pipeline) else "", if (length(commit)) paste0(", commit ", commit) else ""),
+               "", sprintf("Data report: [`data_report_%s_%s.md`](../../../data_reports/%s/%s/data_report_%s_%s.md)", exp, date, node_dir, exp, exp, date),
+               if (!is.na(metric)) c("", sprintf("Statistics use the AUC of `%s`%s.", metric, if (length(factors)) paste0(", grouped by ", paste0("`", factors, "`", collapse = " and ")) else "")),
+               "", "## Tables", "", if (length(tables_out)) sprintf("- [`%s`](%s)", basename(tables_out), in_a(tables_out)) else "_None._",
+               "", "## Figures", "", if (length(figures_out)) sprintf("- [`%s`](%s)", in_a(figures_out), in_a(figures_out)) else "_None._",
+               "", "## Made from", "", sprintf("- `%s`", used), "- the plate metadata sheet(s) in `raw/` (groups)"),
+             file.path(a_dir, "README.md"))
+
+  # ---- data report -----------------------------------------------------------------------------
+  rpt_name <- sprintf("data_report_%s_%s", exp, date)
+  files_dir <- file.path(r_dir, paste0(rpt_name, "_files"))
+  unlink(files_dir, recursive = TRUE)
+  snap <- function(f) { if (!length(f) || !file.exists(f)) return(character()); dir.create(files_dir, showWarnings = FALSE)
+    file.copy(f, file.path(files_dir, basename(f)), overwrite = TRUE); sprintf("![%s](%s_files/%s)", basename(f), rpt_name, basename(f)) }
+  pick_fig <- function(name) figures_out[basename(figures_out) == sprintf("%s_%s.png", name, exp)]
+
+  dates <- if (!is.null(runs)) sort(unique(gsub("-", "", runs$run_date))) else character()
+  n_raw <- sum(e_inv$stage %in% "raw" & e_inv$depth == 4)
+  n_err <- if (is.null(val)) NA else sum(val$level == "ERROR"); n_warn <- if (is.null(val)) NA else sum(val$level == "WARNING")
+  lead <- c(sprintf("**%s** (%s node) has %d raw file(s)%s.", exp, ex_row$node[1] %||% node_dir, n_raw,
+                    if (!is.null(run_tab)) sprintf(", with %d resazurin run(s) started on %d date(s) (%s), %d plate(s) and %d animal(s) analysed",
+                                                   nrow(run_tab), length(dates), paste(dates, collapse = ", "), sum(run_tab$plates), n_used) else ""),
+            if (!is.na(n_err)) sprintf("Validation: **%d error(s)**, %d warning(s) for this experiment.", n_err, n_warn),
+            if (!is.null(model_tab)) {
+              m <- model_tab[!is.na(model_tab$p), ]
+              if (nrow(m)) sprintf("ANOVA on AUC (%s): %s.", metric, paste(sprintf("%s%s F = %s, p = %s", m$term, ifelse(nzchar(m$stratum), paste0(" (", m$stratum, ")"), ""),
+                                                                    fmt_cell(m$F), fmt_p(m$p)), collapse = "; "))
+            })
+  ex_tab <- if (nrow(ex_row)) data.frame(field = names(ex_row), value = unlist(ex_row[1, ]), stringsAsFactors = FALSE) else NULL
+  md <- c(sprintf("# Data report: %s", exp), "",
+          paste0(format(as.Date(date, "%Y%m%d")), DOT, "made by `pipeline/experiment_report.Rmd`", DOT, "dictionary ", dictionary_version(root),
+                 if (!is.na(pipeline)) paste0(DOT, pipeline) else "", if (length(commit)) paste0(DOT, "commit ", commit) else ""), "",
+          paste(lead, collapse = " "), "",
+          if (length(notes)) c(paste0("> **Note:** ", notes), ""),
+          "## Experiment", "", md_table(ex_tab), "", sprintf("Experiment README: %s", link(file.path(exp_rel, "README.md"), "README.md")), "",
+          "## Data in the repo", "", md_table(inventory), "", md_table(table_summary), "",
+          "## Validation", "",
+          if (is.null(val)) "_Not run._" else if (!nrow(val)) "All checks passed for this experiment." else md_table(val, 30), "")
+  if (!is.null(run_tab)) {
+    md <- c(md, "## Resazurin runs", "", md_table(run_tab), "",
+            if (!is.null(missing_fields)) c("Required run fields still `NA` (the validator allows these only when the run is flagged 4 or 9):", "", md_table(missing_fields), ""),
+            "**SOP deviations**", "", md_table(deviations), "",
+            "### Raw fluorescence by plate", "")
+    for (f in figures_out[grepl("raw_rfu_by_plate", figures_out)]) md <- c(md, snap(f), "")
+  }
+  md <- c(md, "## Incubation temperatures", "",
+          if (is.null(temp_runs)) sprintf("_No temperature log yet. Add `temperature_%s.csv` to `raw/` with 3-5 well temperatures per plate per timepoint._", exp) else
+            c(sprintf("From the temperature log: %d readings. Points are single readings, the line is each plate's mean, the dashed line is the target from the plate metadata sheet, and the band is \u00b1%g \u00b0C.",
+                      sum(temp_runs$readings), TEMP_TOL_C), "",
+              snap(pick_fig("temperature_by_run")), "", md_table(temp_runs), "",
+              if (any(grepl("off|<", temp_tab$check))) c("Plate/timepoints to check:", "", md_table(temp_tab[temp_tab$check != "ok", ]), "")
+              else c("Every plate stayed within the tolerance of its target at every timepoint.", ""),
+              sprintf("Every plate and timepoint: %s.", link(rel(tbl_path("temperature_summary"))))), "")
+  md <- c(md, "## Quality control", "",
+          if (is.null(qc_flagged)) "No records are flagged 3 (suspect), 4 (fail) or 9 (missing)." else
+            c(sprintf("%d record(s) are flagged 3, 4 or 9. The full list is in %s.", nrow(qc_flagged), link(rel(tbl_path("qc_flagged")))), "",
+              md_table(setNames(aggregate(record ~ table + qc_flag + reason,
+                                          data = transform(qc_flagged, reason = ifelse(nchar(notes) > 90, paste0(substr(notes, 1, 87), "..."), notes)),
+                                          FUN = length), c("table", "qc_flag", "reason (notes)", "records")))), "")
+  if (!is.na(metric)) {
+    md <- c(md, "## Results", "",
+            sprintf("Each animal's AUC of `%s`. %d animal(s) analysed; %d left out because they are flagged 4 or 9 or have no AUC.%s",
+                    metric, n_used, n_dropped, if (length(factors)) sprintf(" Groups: %s.", paste0("`", factors, "`", collapse = ", ")) else ""), "",
+            snap(pick_fig("curves_mean_by_group")), "", snap(pick_fig("auc_by_group")), "",
+            "### AUC by group", "", md_table(groups_tab), "")
+    if (!is.null(model_tab))
+      md <- c(md, "### ANOVA", "", sprintf("Model: `%s`", model_tab$model[1]), "",
+              md_table(transform(model_tab[, c("stratum", "term", "df", "sum_sq", "mean_sq", "F")], p = fmt_p(model_tab$p))), "")
+    else md <- c(md, "_No ANOVA: the data have no group factor with two or more levels (add a treatment column to the plate metadata sheet to define groups)._", "")
+    if (!is.null(pair_tab) && nrow(pair_tab))
+      md <- c(md, "### Pairwise comparisons (t-tests, Holm-adjusted)", "", md_table(transform(pair_tab, p_holm = fmt_p(pair_tab$p_holm))), "")
+  }
+  md <- c(md, "## All outputs", "",
+          sprintf("Tables and figures for the current data are in %s.", link(file.path(a_rel, "README.md"), paste0("outputs/analysis/", node_dir, "/", exp, "/"))), "",
+          if (length(tables_out)) sprintf("- %s", vapply(tables_out, function(f) link(rel(f)), "")),
+          if (length(figures_out)) sprintf("- %s", vapply(figures_out, function(f) link(rel(f)), "")), "",
+          "## Data files used", "", sprintf("- %s", vapply(used, function(p) link(p, p), "")), "")
+  md <- md[!is.na(md)]
+  report_file <- file.path(r_dir, paste0(rpt_name, ".md"))
+  write_md(md, report_file)
+
+  # index of reports, newest first
+  rp <- sort(list.files(r_dir, "^data_report_.*\\.md$"), decreasing = TRUE)
+  write_md(c(sprintf("# Data reports: %s", exp), "",
+               "One report per run of `pipeline/experiment_report.Rmd`, named `data_report_<EXPERIMENT_ID>_<YYYYMMDD>.md`. Older reports are kept as a record of the data at that date. The current tables and figures are in",
+               sprintf("[`outputs/analysis/%s/%s/`](../../../analysis/%s/%s/README.md).", node_dir, exp, node_dir, exp), "",
+               sprintf("- [%s](%s)%s", sub("\\.md$", "", rp), rp, ifelse(seq_along(rp) == 1, " (latest)", ""))),
+             file.path(r_dir, "README.md"))
+  cat(sprintf("%s: wrote %s and %d table(s), %d figure(s) in %s\n", exp, rel(report_file), length(tables_out), length(figures_out), a_rel))
+  invisible(report_file)
+}
+`%||%` <- function(a, b) if (length(a) && !is.na(a[1])) a else b
+```
+
+# Run
+
+```{r run}
+date <- if (nzchar(params$date)) params$date else format(Sys.Date(), "%Y%m%d")
+if (!grepl(DATE_DIR_RE, date) || is.na(as.Date(date, "%Y%m%d"))) stop("date must be YYYYMMDD")
+inv <- list_data_files(root)
+exps <- if (nzchar(params$experiment)) trimws(strsplit(params$experiment, ",")[[1]]) else sort(unique(inv$experiment_dir[inv$in_place]))
+cat("Experiments:", paste(exps, collapse = ", "), "\n")
+
+if (isTRUE(params$process)) {
+  has_rz <- exps[exps %in% c(inv$experiment_dir[inv$table %in% "resazurin_reads"], experiments_with_sheets(root))]
+  if (length(has_rz)) {
+    p <- render_child("pipeline/resazurin/process.Rmd", list(experiment = paste(has_rz, collapse = ",")))
+    cat(if (p$ok) "process.Rmd: ok\n" else paste(c("process.Rmd FAILED:", tail(p$log, 15)), collapse = "\n"), "\n")
+  }
+}
+validation <- NULL
+if (isTRUE(params$validate)) {
+  v <- render_child("pipeline/validate.Rmd", keep = "issues")
+  validation <- if (is.null(v$result)) data.frame(level = character(), file = character(), row = character(), field = character(), message = character()) else v$result
+  cat(sprintf("validate.Rmd: %d error(s), %d warning(s) in the whole repo\n", sum(validation$level == "ERROR"), sum(validation$level == "WARNING")))
+}
+written <- character()
+for (e in exps) written <- c(written, report_experiment(e, date, validation, params$metric))
+```
+
+# Reports written
+
+```{r show, results = "asis"}
+for (f in written) {
+  cat("\n\n---\n\n")
+  md <- readLines(f)
+  md <- gsub("\\]\\((data_report_[^)]+_files/)", paste0("](", dirname(f), "/\\1"), md)   # images resolve from this HTML
+  cat(md, sep = "\n")
+}
+```

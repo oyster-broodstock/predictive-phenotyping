@@ -131,7 +131,7 @@ resazurin_reads,measurement_id,7,Size measurement of the animal in this well (us
 resazurin_reads,timepoint_h,8,Hours since solution added,decimal,h,"0,1,2,...6",,no,,,,,yes,1,shared,pk,,METHODS (hourly 4-6 h),Draft,
 resazurin_reads,read_datetime,9,Actual read time,datetime,,ISO 8601 with offset,,no,,,,,yes,2027-10-20T10:02:00-04:00,shared,,,,Draft,
 resazurin_reads,fluorescence_rfu,10,Raw fluorescence,decimal,RFU,>=0,,no,,"[0,)",,,yes,18342,shared,,,,Draft,
-resazurin_reads,qc_flag,11,Read-level QC flag (4 = overflow/saturated or excluded in the plate metadata sheet; value may then be NA),integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6 (flag every lab table),Proposed,Written by code/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
+resazurin_reads,qc_flag,11,Read-level QC flag (4 = overflow/saturated or excluded in the plate metadata sheet; value may then be NA),integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6 (flag every lab table),Proposed,Written by pipeline/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
 resazurin_reads,notes,12,Free-text comments (e.g. overflow; exclusion reason),string,,max 500 chars,,no,,,,500,no,,shared,,,,Proposed,
 resazurin_summary,animal_key,1,animal_id; or unit_id + plate + well (unit|P{n}-well); or plate + well (P{n}-well) for untagged oysters with no unit,string,,,,no,,,,,yes,P1-B3,shared,pk,,,Proposed,PK = animal_key + run_id
 resazurin_summary,run_id,2,Run,string,,FK resazurin_runs.run_id,,no,,,,,yes,VIMS-RZ-20271020-01,shared,pk,resazurin_runs.run_id,,Draft,

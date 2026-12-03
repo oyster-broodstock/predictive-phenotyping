@@ -1,7 +1,7 @@
 name: Experiment reports
 
 # When a pull request adds or changes raw data, re-process the experiments it touches, write their
-# analysis tables, figures and dated data report (code/experiment_report.Rmd), and commit them to the
+# analysis tables, figures and dated data report (pipeline/experiment_report.Rmd), and commit them to the
 # pull request, so the data manager reads the report while reviewing.
 #
 # Set up once: add a repository secret REPORTS_TOKEN (a fine-grained personal access token with
@@ -77,11 +77,11 @@ jobs:
         env:
           EXPERIMENTS: ${{ steps.exps.outputs.list }}
         run: |
-          Rscript -e 'rmarkdown::render("code/experiment_report.Rmd", output_dir = "outputs/html", params = list(experiment = Sys.getenv("EXPERIMENTS")))'
+          Rscript -e 'rmarkdown::render("pipeline/experiment_report.Rmd", output_dir = "outputs/html", params = list(experiment = Sys.getenv("EXPERIMENTS")))'
 
       - name: Update the ID log (metadata/ID_LOG.md)
         if: steps.guard.outputs.skip != 'true'
-        run: Rscript -e 'rmarkdown::render("code/id_log.Rmd", output_dir = "outputs/html")'
+        run: Rscript -e 'rmarkdown::render("pipeline/id_log.Rmd", output_dir = "outputs/html")'
 
       - name: Commit the outputs to this branch
         if: steps.guard.outputs.skip != 'true'

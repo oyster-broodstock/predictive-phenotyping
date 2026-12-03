@@ -4,5 +4,6 @@
 #
 # *              @DATA-MANAGER-USERNAME
 # /metadata/     @DATA-MANAGER-USERNAME
-# /code/         @DATA-MANAGER-USERNAME
+# /pipeline/     @DATA-MANAGER-USERNAME
 # /data/UW/      @UW-NODE-LEAD-USERNAME
+# /analyses/UW/  @UW-NODE-LEAD-USERNAME

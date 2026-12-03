@@ -1,16 +1,17 @@
 # Oyster CAP: predictive phenotyping data
 
-The shared, permanent home for the Oyster CAP project's data: resazurin metabolic assays, size measurements, tissue samples, physiology and ring trials from the five nodes (ARS, NOAA, TAMU, UW and VIMS), with the code that checks, processes and summarizes them.
+The shared, permanent home for the Oyster CAP project's data: resazurin metabolic assays, size measurements, tissue samples, physiology and ring trials from the five nodes (ARS, NOAA, TAMU, UW and VIMS), with the shared pipeline that checks, processes and summarizes them, and a place for everyone's own analyses.
 
 > **MOCK DATA:** apart from `C1-VIMS-tumbledemo` (a real VIMS demo) and `C1-UW-rztemptest` (real 2025 UW test data), every experiment in `data/` is synthetic test data, and so are the results in `outputs/`. Mock rows carry `notes = MOCK DATA`.
 
-**The documentation is four pages:**
+**The documentation is five pages:**
 
 | Page | For | What's in it |
 |---|---|---|
 | **This page** | Everyone | What's where, the rules on one page, who's who, results, using the data in R |
 | 📘 **[Upload guide](docs/upload_guide.md)** | Anyone adding data | GitHub in plain English, the **resazurin experiment to-do list**, every upload click, error messages, fixing mistakes, names and IDs |
 | 🔖 **[ID log](metadata/ID_LOG.md)** | Anyone needing a code | Every code in use (experiments, operators, instruments, units, families, sites, runs, reagent lots, samples) and the next free one for each node. Built automatically |
+| 📊 **[Analysis guide](analyses/README.md)** | Anyone writing their own R code | Where your own analysis scripts go, the rules, how to start one from the template, which data tables to use |
 | 🛠 **[Technical guide](docs/technical.md)** | Data managers, analysts, admins | How the resazurin pipeline and statistics work, how the data dictionary and validator rules are built, one-time repo settings |
 
 ---
@@ -27,7 +28,8 @@ The shared, permanent home for the Oyster CAP project's data: resazurin metaboli
 | **Fix data that are already merged** | [Upload guide §6](docs/upload_guide.md#6-adding-more-later-and-fixing-mistakes) |
 | **Know what goes in each column** | [Data dictionary](metadata/data_dictionary.csv), [allowed values](metadata/vocab.csv), [templates](docs/templates/) |
 | **See the results for an experiment** | [`outputs/data_reports/`](outputs/data_reports/): one report per experiment ([what's there](#results-outputs)) |
-| **Analyse the data in R** | [Using the data in R](#using-the-data-in-r) below, and the [technical guide](docs/technical.md) |
+| **Analyse the data in R** | [Using the data in R](#using-the-data-in-r) below |
+| **Write my own analysis script** for an experiment | [Analysis guide](analyses/README.md#make-a-new-analysis-step-by-step) |
 | **Set up the repo (admins)** | [Technical guide §3](docs/technical.md#3-repo-setup-admins-one-time) |
 
 ---
@@ -70,7 +72,7 @@ The shared, permanent home for the Oyster CAP project's data: resazurin metaboli
 | Access | Only *Shared* fields here: *Restricted* fields (storage locations, exact coordinates) stay `NA`; *Confidential* tables never appear | |
 | Not on GitHub | Photos, PDFs, notebook scans, working spreadsheets, proprietary instrument files (Gen5 `.xpt`): on Drive, linked from the experiment README | |
 
-`code/validate.Rmd` checks these rules on every pull request.
+`pipeline/validate.Rmd` checks these rules on every pull request.
 
 ---
 
@@ -83,7 +85,7 @@ predictive-phenotyping/
 │   └── UW/C1-UW-heatpriming/
 │       ├── README.md           what the experiment is (from docs/templates/experiment_README.md)
 │       ├── raw/                what was uploaded: plate-reader files + plate metadata sheet + size sheet + temperature log (+ other tables)
-│       └── processed/          made by code: run, read, size and result tables; don't edit
+│       └── processed/          made by the pipeline: run, read, size and result tables; don't edit
 ├── metadata/                ← THE RULES AND THE REGISTRIES
 │   ├── ID_LOG.md               every code in use + next free codes (built automatically)
 │   ├── experiments.csv         registry of experiments   ← you add a row for a new experiment
@@ -95,14 +97,22 @@ predictive-phenotyping/
 │   ├── tables.csv              all 24 tables: one row means what, key, who submits, where it lives
 │   ├── id_scheme.csv, conventions.csv, open_questions.csv   copied from the dictionary workbook
 │   └── dictionary_amendments.csv, DICTIONARY_VERSION        see the technical guide
-├── outputs/                 ← RESULTS YOU CAN READ WITHOUT RUNNING CODE (written by code)
+├── outputs/                 ← PIPELINE RESULTS YOU CAN READ WITHOUT RUNNING CODE (rewritten on every run)
 │   ├── data_reports/<NODE>/<EXPERIMENT_ID>/   dated summary reports
-│   └── analysis/<NODE>/<EXPERIMENT_ID>/       current tables and figures
+│   └── analysis/<NODE>/<EXPERIMENT_ID>/       current tables and figures (your own analyses go in analyses/, not here)
 ├── docs/
 │   ├── upload_guide.md         everything for uploaders
 │   ├── technical.md            pipeline, dictionary, admin settings
 │   └── templates/              plate metadata, size sheet and temperature log templates, table templates, experiment README
-├── code/                    ← R MARKDOWN NOTEBOOKS (not needed to upload)
+├── analyses/                ← YOUR OWN ANALYSES (anyone): scripts + their results, read-only on the data
+│   ├── README.md               the analysis guide
+│   ├── _template/              analysis_TEMPLATE.Rmd: copy this to start
+│   ├── <NODE>/<EXPERIMENT_ID>/ one experiment's extra analyses
+│   └── project/<topic>/        analyses across experiments
+├── pipeline/                ← THE SHARED PIPELINE (data manager): checks, processing, reports for every experiment
+│   ├── validate.Rmd, experiment_report.Rmd, id_log.Rmd, oystercap.Rmd
+│   ├── resazurin/              build, normalize, features, analyze, predict + tests
+│   └── tools/                  data dictionary builder
 └── .github/                 ← the automatic checks, the report workflow, the pull request form
 ```
 
@@ -127,7 +137,7 @@ All 24 dictionary tables (sites, broodstock, families, deployment units, field s
 - **`outputs/data_reports/<NODE>/<EXPERIMENT_ID>/`** keeps **every** dated report (`data_report_<EXP>_<YYYYMMDD>.md`, with its figures in `…_files/`), so you can see what the data looked like on any date. Its `README.md` lists them, newest first. A second run on the same day replaces that day's report.
 - **`outputs/analysis/<NODE>/<EXPERIMENT_ID>/`** always shows the **current** data: `tables/` (runs, per-animal data, AUC by group, ANOVA, pairwise tests, curve features, trajectory classes, QC flags) and `figures/` (raw fluorescence per run date, well temperatures over time against their targets, curves, AUC by group and plate). Replaced on every run.
 - **`outputs/analysis/project/resazurin/`**: family statistics and phenotype prediction across experiments.
-- All are updated by the *Experiment reports* workflow on pull requests that add data, or by knitting `code/experiment_report.Rmd`. `outputs/html/` (knitted notebooks) isn't committed.
+- All are updated by the *Experiment reports* workflow on pull requests that add data, or by knitting `pipeline/experiment_report.Rmd`. `outputs/html/` (knitted notebooks) isn't committed.
 
 ---
 
@@ -189,17 +199,19 @@ You don't need R to upload data. To analyse it:
 
 ```r
 setwd("~/Documents/GitHub/predictive-phenotyping")          # wherever you cloned it
-source(knitr::purl("code/oystercap.Rmd", output = tempfile(), quiet = TRUE))
+source(knitr::purl("pipeline/oystercap.Rmd", output = tempfile(), quiet = TRUE))
 reads <- load_table("resazurin_reads")                       # every node, newest versions, typed columns
 summ  <- load_table("resazurin_summary", nodes = c("UW", "NOAA"))
 ```
 
 | Notebook (open in RStudio, click **Knit**) | What it does |
 |---|---|
-| `code/validate.Rmd` | The same checks as the pull request, on your copy |
-| `code/experiment_report.Rmd` | Remakes an experiment's data report (**Knit with Parameters…** → experiment ID) |
-| `code/id_log.Rmd` | Rebuilds `metadata/ID_LOG.md` |
-| `code/resazurin/process.Rmd` | Builds the run/read/size tables from the uploads (`build.Rmd`), then normalization, AUC and curve features |
-| `code/resazurin/analyze.Rmd` | Family statistics and phenotype prediction across experiments |
+| `pipeline/validate.Rmd` | The same checks as the pull request, on your copy |
+| `pipeline/experiment_report.Rmd` | Remakes an experiment's data report (**Knit with Parameters…** → experiment ID) |
+| `pipeline/id_log.Rmd` | Rebuilds `metadata/ID_LOG.md` |
+| `pipeline/resazurin/process.Rmd` | Builds the run/read/size tables from the uploads (`build.Rmd`), then normalization, AUC and curve features |
+| `pipeline/resazurin/analyze.Rmd` | Family statistics and phenotype prediction across experiments |
 
 How they work: [technical guide](docs/technical.md).
+
+**Your own analyses** go in `analyses/`, not in `pipeline/`. `pipeline/` is the shared code that runs on every experiment, so only the data manager changes it. To start a script for one experiment, copy `analyses/_template/analysis_TEMPLATE.Rmd` into `analyses/<NODE>/<EXPERIMENT_ID>/`; the [analysis guide](analyses/README.md) walks through it step by step.

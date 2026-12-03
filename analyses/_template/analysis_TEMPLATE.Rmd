@@ -1,0 +1,156 @@
+---
+title: "TITLE: what this analysis asks, in a few words"
+author: "YOUR NAME"
+date: "`r Sys.Date()`"
+output: github_document
+params:
+  experiment: "C1-UW-rzfamilytest"
+---
+
+<!--
+HOW TO USE THIS TEMPLATE (full instructions: analyses/README.md)
+1. Copy this file into analyses/<NODE>/<EXPERIMENT_ID>/ and rename it
+   <short_topic>.Rmd, e.g. analyses/UW/C1-UW-rzfamilytest/auc_vs_size.Rmd
+2. Change the title, author and the experiment ID in params above.
+3. Fill in "About this analysis", replace the example analysis with yours.
+4. Click Knit. The results page (.md) and the output/ folder are written
+   next to this file; commit them with the .Rmd.
+Never edit files in data/, pipeline/ or outputs/ from here: this script only READS them.
+-->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, comment = "",
+                      fig.width = 7, fig.height = 4.5, dpi = 150)
+```
+
+# About this analysis
+
+- **Question:** WHAT DO YOU WANT TO KNOW?
+- **Experiment:** `r params$experiment`
+- **Data used:** the pipeline's per-oyster table and size measurements (see "Load the data").
+- **Status:** draft / ready for review / final
+- **Contact:** YOUR NAME or operator code
+
+# Setup
+
+This finds the top of the repo, loads the shared helper functions (read only) and sets where this script saves its own tables and figures (`output/`, next to this file).
+
+```{r paths}
+# Repo root: the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- normalizePath(getwd())
+while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+  if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+  root <- dirname(root)
+}
+# Load the shared helpers (read_csv_text(), load_table(), write_csv_std() ...) from the pipeline
+source_rmd <- function(path, envir = parent.frame()) {
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+}
+source_rmd(file.path(root, "pipeline", "oystercap.Rmd"))
+
+exp_id   <- params$experiment
+node     <- strsplit(exp_id, "-")[[1]][2]                        # C1-UW-... -> UW
+results  <- file.path(root, "outputs", "analysis", node, exp_id, "tables")
+out_dir  <- "output"                                             # this script's own results
+dir.create(out_dir, showWarnings = FALSE)
+
+if (!dir.exists(results))
+  stop("No pipeline results for ", exp_id, " yet. Merge the data upload first ",
+       "(or knit pipeline/experiment_report.Rmd for this experiment).")
+```
+
+# Load the data
+
+The pipeline has already checked and cleaned the data. Start from its tables, not from the raw plate-reader files, so your numbers match the official data report.
+
+| File (in `outputs/analysis/<NODE>/<EXPERIMENT_ID>/tables/`) | One row per |
+|---|---|
+| `analysis_data_<EXP>.csv` | oyster: run, plate, well, family, treatment groups, AUC, trajectory class, QC flag |
+| `auc_by_group_<EXP>.csv` | group: n, mean, SD, SE of AUC |
+| `runs_<EXP>.csv` | run: date, temperature, settings |
+| `temperature_summary_<EXP>.csv` | plate x timepoint: measured well temperatures vs target |
+
+```{r load}
+read_result <- function(name) {
+  f <- file.path(results, paste0(name, "_", exp_id, ".csv"))
+  if (!file.exists(f)) stop("Missing ", f)
+  df <- read_csv_text(f)
+  df[df == "NA"] <- NA
+  df
+}
+
+oysters <- read_result("analysis_data")
+oysters$auc_total <- as.numeric(oysters$auc_total)
+
+# Sizes (optional): processed measurements table. An untagged oyster's
+# measurement_id is its plate_id + well, so it joins to analysis_data like this:
+sizes <- tryCatch(load_table("measurements"), error = function(e) NULL)
+if (!is.null(sizes)) {
+  sizes <- sizes[sizes$experiment_id == exp_id, c("measurement_id", "shell_length_mm")]
+  oysters$measurement_id <- paste0(oysters$plate_id, "-", oysters$well)
+  oysters <- merge(oysters, sizes, by = "measurement_id", all.x = TRUE)
+}
+
+# Leave out oysters flagged 4 (fail) or 9 (missing), as the pipeline does
+oysters <- oysters[!oysters$qc_flag %in% c("4", "9"), ]
+cat(nrow(oysters), "oysters in", length(unique(oysters$run_id)), "run(s)\n")
+head(oysters)
+```
+
+# Analysis
+
+**Example — replace with your own.** AUC (total metabolism) by family, and against shell length when sizes exist.
+
+```{r example-family}
+by <- if ("family_id" %in% names(oysters) && any(!is.na(oysters$family_id))) "family_id" else "group"
+boxplot(auc_total ~ oysters[[by]], data = oysters, las = 2, xlab = "", ylab = "AUC",
+        main = paste("AUC by", by), cex.axis = 0.7)
+
+summary_tab <- aggregate(auc_total ~ oysters[[by]], data = oysters,
+                         FUN = function(x) c(n = length(x), mean = mean(x), sd = sd(x)))
+summary_tab <- do.call(data.frame, summary_tab)
+names(summary_tab) <- c(by, "n", "mean_auc", "sd_auc")
+summary_tab
+```
+
+```{r example-size}
+ok <- if ("shell_length_mm" %in% names(oysters)) !is.na(oysters$shell_length_mm) else FALSE
+ok <- ok & !is.na(oysters$auc_total)
+if (any(ok)) {
+  plot(oysters$shell_length_mm[ok], oysters$auc_total[ok], pch = 16, col = "#2a6f97aa",
+       xlab = "Shell length (mm)", ylab = "AUC", main = "AUC vs size")
+  fit <- lm(auc_total ~ shell_length_mm, data = oysters[ok, ])
+  abline(fit, lwd = 2)
+  summary(fit)$coefficients
+}
+```
+
+# Save results
+
+Write tables and figures into `output/` with `write_csv_std()` (standard CSV) and `png()`. Name files after this script so it's clear where they came from.
+
+```{r save}
+write_csv_std(summary_tab, file.path(out_dir, paste0("auc_by_", by, "_", exp_id, ".csv")))
+
+png(file.path(out_dir, paste0("auc_by_", by, "_", exp_id, ".png")), width = 2000, height = 1300, res = 250)
+boxplot(auc_total ~ oysters[[by]], data = oysters, las = 2, xlab = "", ylab = "AUC", cex.axis = 0.7)
+invisible(dev.off())
+list.files(out_dir)
+```
+
+# Notes and decisions
+
+- Write down anything a reader needs to know: oysters you left out and why, choices you made, open questions.
+
+# Session info
+
+```{r session}
+sessionInfo()
+```

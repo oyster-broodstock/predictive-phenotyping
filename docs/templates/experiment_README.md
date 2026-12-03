@@ -32,7 +32,7 @@ Treatments, plates, timepoints, replication. A plate map in words or a small tab
 | file | contents |
 |---|---|
 | `raw/...` | everything uploaded: plate-reader exports, `plate_metadata_<EXPERIMENT_ID>.csv`, `sizes_<EXPERIMENT_ID>.csv` |
-| `processed/...` | produced by `code/...` version ... |
+| `processed/...` | produced by `pipeline/...` version ... |
 
 Data reports and figures: `outputs/data_reports/<NODE>/<EXPERIMENT_ID>/` and `outputs/analysis/<NODE>/<EXPERIMENT_ID>/`.
 

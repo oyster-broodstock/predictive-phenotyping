@@ -11,9 +11,9 @@ Thumbs.db
 *.xls
 *.xlsm
 ~$*
-# ... except plate-reader exports, which are kept with the tables made from them in data/<NODE>/<EXPERIMENT_ID>/raw/<YYYYMMDD>/
-!data/*/*/raw/*/*.xlsx
-!data/*/*/raw/*/*.xls
+# ... except plate-reader exports, which are kept with the tables made from them in data/<NODE>/<EXPERIMENT_ID>/raw/
+!data/*/*/raw/*.xlsx
+!data/*/*/raw/*.xls
 
 # Local scratch
 scratch/
@@ -21,11 +21,12 @@ tmp/
 
 # Knitted notebook HTML is scratch. Everything else in outputs/ (analysis tables, figures, data reports) is committed
 outputs/html/
-!code/resazurin/tests/fixtures/**/*.xlsx
+!pipeline/resazurin/tests/fixtures/**/*.xlsx
 
 # Knitted reports and knitr scratch next to notebooks
-code/**/*.html
-code/**/*_files/
+pipeline/**/*.html
+pipeline/**/*_files/
+analyses/**/*.html
 *.knit.md
 
 # scratch folder for files Claude hands over (not part of the repo)

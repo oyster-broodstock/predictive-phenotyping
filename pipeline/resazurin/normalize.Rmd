@@ -1,0 +1,155 @@
+---
+title: "normalize: resazurin fold change, blank correction, size normalization and AUC"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+---
+
+This is a port of RobertsLab/sormi-assay-development `Resazurin/pipeline/01.00-resazurin-*.Rmd` (Huffmyer et al. 2025, *From Blue to Pink*), in base R.
+
+**Input:** one row per well × timepoint, with columns `run_id`, `plate_id`, `well`, `trace_id`, `is_blank` (logical), `time_hr`, `value` (RFU), `size` (numeric, may be `NA`) and `exclude` (logical).
+
+**Steps, per run:**
+
+1. **T0** is the earliest timepoint in the run. Each individual's fold change = RFU / its own T0 RFU.
+2. **Blank fold change** per plate × timepoint = plate mean blank RFU / pooled mean blank RFU at T0. A run with no blank wells gets blank fold change 0, because no background correction is possible.
+3. **`corrected_fc`** = fold_change − blank_fold_change.
+4. **`metabolism`** = corrected_fc / size, the "size-normalised fold change".
+5. **AUC**: the trapezoid rule over time, per individual.
+
+**Plate consistency** (sormi): every plate × timepoint read should cover the same number of wells (the mode). sormi drops plates that fail; here they are kept and flagged.
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+
+```
+
+# Pipeline version and AUC
+
+```{r version-auc}
+PIPELINE_VERSION <- "rz-pipeline v1.0.0"
+
+trapezoid_auc <- function(time_hr, value) {
+  ok <- is.finite(time_hr) & is.finite(value)
+  t <- time_hr[ok]; v <- value[ok]
+  if (length(t) < 2) return(NA_real_)
+  o <- order(t); t <- t[o]; v <- v[o]
+  sum(diff(t) * (head(v, -1) + tail(v, -1)) / 2)
+}
+
+mode_int <- function(x) as.integer(names(which.max(table(x))))
+```
+
+
+# Normalize one run
+
+```{r normalize-run}
+normalize_run <- function(d) {
+  msgs <- character()
+  t0 <- min(d$time_hr[is.finite(d$time_hr)])
+  # 1. per-individual T0 baseline
+  s0 <- d[!d$is_blank & d$time_hr == t0 & is.finite(d$value), ]
+  base <- tapply(s0$value, s0$trace_id, mean)
+  d$value_t0 <- unname(base[d$trace_id])
+  d$fold_change <- ifelse(!d$is_blank & is.finite(d$value_t0) & d$value_t0 > 0, d$value / d$value_t0, NA_real_)
+  n_no_t0 <- length(unique(d$trace_id[!d$is_blank & !d$trace_id %in% names(base)]))
+  if (n_no_t0) msgs <- c(msgs, sprintf("%d individual(s) have no T0 read; their fold change is NA", n_no_t0))
+  # 2. blank fold change
+  has_blanks <- any(d$is_blank & is.finite(d$value))
+  key <- paste(d$plate_id, d$time_hr, sep = "\r")
+  if (has_blanks) {
+    b <- d[d$is_blank & is.finite(d$value), ]
+    mean_blank_t0 <- mean(b$value[b$time_hr == t0])
+    if (!is.finite(mean_blank_t0)) msgs <- c(msgs, "No blank reads at T0; blank correction gives NA")
+    bm <- tapply(b$value, paste(b$plate_id, b$time_hr, sep = "\r"), mean)
+    d$mean_blank_rfu <- unname(bm[key])
+    d$blank_fold_change <- d$mean_blank_rfu / mean_blank_t0
+    no_blank_plate <- setdiff(unique(d$plate_id), unique(b$plate_id))
+    if (length(no_blank_plate))
+      msgs <- c(msgs, sprintf("Plate(s) without blanks in a run that has blanks: %s (corrected fold change NA)", paste(no_blank_plate, collapse = ", ")))
+  } else {
+    msgs <- c(msgs, "No blank wells in this run; blank fold change set to 0 (no background correction)")
+    d$mean_blank_rfu <- NA_real_
+    d$blank_fold_change <- 0
+  }
+  # 3-4.
+  d$corrected_fc <- d$fold_change - d$blank_fold_change
+  d$metabolism <- ifelse(is.finite(d$size) & d$size > 0 & is.finite(d$corrected_fc), d$corrected_fc / d$size, NA_real_)
+  # plate consistency
+  wc <- tapply(d$well, paste(d$plate_id, d$time_hr, sep = "\r"), function(w) length(unique(w)))
+  expected <- mode_int(wc)
+  bad_reads <- names(wc)[wc != expected]
+  bad_plates <- unique(sub("\r.*$", "", bad_reads))
+  d$plate_inconsistent <- d$plate_id %in% bad_plates
+  if (length(bad_plates))
+    msgs <- c(msgs, sprintf("Plate consistency check FAILED for %s (expected %d wells at every timepoint)",
+                            paste(bad_plates, collapse = ", "), expected))
+  d$t0_h <- t0
+  attr(d, "messages") <- msgs
+  d
+}
+```
+
+
+# Normalize all runs
+
+```{r normalize-all}
+normalize_resazurin <- function(reads) {
+  stopifnot(all(c("run_id", "plate_id", "well", "trace_id", "is_blank", "time_hr", "value", "size", "exclude") %in% names(reads)))
+  out <- lapply(split(reads, reads$run_id), normalize_run)
+  msgs <- unlist(lapply(names(out), function(r) if (length(attr(out[[r]], "messages"))) paste0(r, ": ", attr(out[[r]], "messages"))))
+  d <- do.call(rbind, out); rownames(d) <- NULL
+  attr(d, "messages") <- msgs
+  d
+}
+```
+
+
+# Per-individual summary
+
+This gives AUC and maximum fold change per individual, for samples only. Excluded wells are dropped, as in sormi.
+
+```{r summarise}
+# Per-individual AUC + max fold change (samples only, excluded wells dropped as in sormi)
+summarise_individuals <- function(norm, id_cols = c("run_id", "trace_id")) {
+  s <- norm[!norm$is_blank & !norm$exclude, ]
+  grp <- do.call(paste, c(s[id_cols], sep = "\r"))
+  rows <- lapply(split(seq_len(nrow(s)), grp), function(ix) {
+    x <- s[ix, ]
+    data.frame(x[1, id_cols, drop = FALSE],
+               auc_metabolism = trapezoid_auc(x$time_hr, x$metabolism),
+               auc_corrected_fc = trapezoid_auc(x$time_hr, x$corrected_fc),
+               max_fold_change = suppressWarnings(max(x$corrected_fc[is.finite(x$corrected_fc)])),
+               n_timepoints = sum(is.finite(x$time_hr) & is.finite(x$metabolism)),
+               size = x$size[1], plate_inconsistent = any(x$plate_inconsistent),
+               stringsAsFactors = FALSE)
+  })
+  out <- do.call(rbind, rows); rownames(out) <- NULL
+  out$max_fold_change[!is.finite(out$max_fold_change)] <- NA_real_
+  out
+}
+```
+
