@@ -554,6 +554,36 @@ if (nrow(rf)) {
 ```
 
 
+```{r log-output, include = FALSE}
+# Also print every problem to the console, so it shows in the GitHub Actions log (the "Details" link)
+# and not only in this HTML report. On GitHub, each problem also becomes an annotation: it appears on the
+# check's Summary page and next to the file in the pull request's "Files changed" tab.
+on_github <- nzchar(Sys.getenv("GITHUB_ACTIONS", ""))
+say <- function(...) cat(..., "\n", sep = "", file = stderr())
+say(strrep("=", 70))
+say(sprintf("DATA VALIDATION %s: %d error(s), %d warning(s)", if (n_err) "FAILED" else "PASSED", n_err, n_warn))
+say(strrep("=", 70))
+for (i in seq_len(nrow(issues))) {
+  where <- issues$file[i]
+  if (nzchar(issues$row[i])) where <- paste0(where, "  row ", issues$row[i])
+  if (nzchar(issues$field[i])) where <- paste0(where, "  column ", issues$field[i])
+  say(sprintf("%-7s %s", issues$level[i], where))
+  say(sprintf("        %s", issues$message[i]))
+  if (on_github) {
+    enc  <- function(x) gsub("\n", "%0A", gsub("\r", "%0D", gsub("%", "%25", x, fixed = TRUE)))
+    encp <- function(x) gsub(",", "%2C", gsub(":", "%3A", enc(x), fixed = TRUE), fixed = TRUE)
+    title <- if (nzchar(issues$field[i])) paste("Data check:", issues$field[i]) else "Data check"
+    props <- paste0("file=", encp(issues$file[i]))
+    if (grepl("^[0-9]+$", issues$row[i])) props <- paste0(props, ",line=", issues$row[i])
+    props <- paste0(props, ",title=", encp(title))
+    say(sprintf("::%s %s::%s", if (issues$level[i] == "ERROR") "error" else "warning", props, enc(issues$message[i])))
+  }
+}
+if (!nrow(issues)) say("All checks passed.")
+say(strrep("=", 70))
+if (on_github) say("The same list is on this run's Summary page, and the full report is under Artifacts > validation-report.")
+```
+
 ```{r github-summary}
 summary_file <- Sys.getenv("GITHUB_STEP_SUMMARY", "")
 if (nzchar(summary_file)) {

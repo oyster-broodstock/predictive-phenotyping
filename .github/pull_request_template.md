@@ -32,7 +32,7 @@
 - [ ] The experiment `README.md` is filled in and links to Drive
 - [ ] No restricted information (exact coordinates, storage locations, names)
 - [ ] I did **not** edit any file that is already on `main` (corrections = new `_v{n+1}` file)
-- [ ] The **Validate data** check is green (click *Details* if it is red)
+- [ ] The **Validate data** check is green (if it is red: *Details* → *Summary* lists every problem; see upload guide §5)
 
 ## Reviewer checklist (data manager)
 

@@ -217,6 +217,8 @@ Re-run on 2026-12-02 after going back to one flat `raw/` folder per experiment (
 
 These files define the standards for this repo. The validator (`pipeline/validate.Rmd`) and the pipeline (`pipeline/resazurin/`) read them, so changing a rule here changes what is enforced.
 
+**Where the validator's results go.** `validate.Rmd` reports each problem in four places: the knitted HTML (uploaded by the workflow as the `validation-report` artifact); the Actions log (a `DATA VALIDATION FAILED/PASSED` block printed to stderr, which knitr doesn't capture); the run's Summary page (a markdown table written to `$GITHUB_STEP_SUMMARY`); and GitHub annotations (`::error` / `::warning` with the file and, for a single row, the line), which also show in the pull request's *Files changed* tab. GitHub shows at most 10 error and 10 warning annotations per step; the Summary table and the log list every problem.
+
 ### 2.1 Source of truth: the EC-reviewed workbook
 
 The **Oyster CAP Data Dictionary** workbook (`Oyster_CAP_Data_Dictionary_v0.1.xlsx`, on Drive) is what the Executive Committee and node leads review. The CSVs below are generated from it, so **do not edit them by hand**:
