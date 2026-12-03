@@ -1,6 +1,6 @@
 # Analysis outputs: C1-UW-rzfamilytest
 
-Made on 2026-12-03 by `code/experiment_report.Rmd`, rz-pipeline v1.0.0, commit 5f6f283 + uncommitted changes. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
+Made on 2026-12-03 by `pipeline/experiment_report.Rmd`, rz-pipeline v1.0.0, commit f706d79 + uncommitted changes. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
 
 Data report: [`data_report_C1-UW-rzfamilytest_20261203.md`](../../../data_reports/UW/C1-UW-rzfamilytest/data_report_C1-UW-rzfamilytest_20261203.md)
 

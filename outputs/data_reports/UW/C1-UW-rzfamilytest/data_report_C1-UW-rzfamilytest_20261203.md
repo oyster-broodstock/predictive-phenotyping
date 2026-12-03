@@ -1,8 +1,8 @@
 # Data report: C1-UW-rzfamilytest
 
-2026-12-03 · made by `code/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit 5f6f283 + uncommitted changes
+2026-12-03 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit f706d79 + uncommitted changes
 
-**C1-UW-rzfamilytest** (UW node) has 174 raw file(s), with 2 resazurin run(s) started on 2 date(s) (20250903, 20250904), 57 plate(s) and 4788 animal(s) analysed. Validation: **1 error(s)**, 7 warning(s) for this experiment. ANOVA on AUC (corrected_fc): family_id (between plates) F = 0.5476, p = 0.944; family_id (within plates) F = 5.294, p = <0.001.
+**C1-UW-rzfamilytest** (UW node) has 174 raw file(s), with 2 resazurin run(s) started on 2 date(s) (20250903, 20250904), 57 plate(s) and 4788 animal(s) analysed. Validation: **0 error(s)**, 6 warning(s) for this experiment. ANOVA on AUC (corrected_fc): family_id (between plates) F = 0.5476, p = 0.944; family_id (within plates) F = 5.294, p = <0.001.
 
 > **Note:** Only 3145 of 4788 animals have a shell size, so results use the blank-corrected fold change (`corrected_fc`) for everyone. Set `metric = "metabolism"` to analyse only the measured animals.
 > **Note:** 18 plate/timepoint(s) averaged more than 2 °C from their target incubation temperature (see Incubation temperatures).
@@ -16,8 +16,8 @@
 | cycle | C1 |
 | title | TEST: resazurin across families |
 | assays | resazurin_runs;resazurin_reads;measurements |
-| start_date | 9/3/25 |
-| end_date | 9/4/25 |
+| start_date | 2025-09-03 |
+| end_date | 2025-09-04 |
 | status | complete |
 | contact_operator_id | UW-OP01 |
 | drive_folder | NA |
@@ -45,9 +45,7 @@ Experiment README: [README.md](../../../../data/UW/C1-UW-rzfamilytest/README.md)
 
 | level | file | row | field | message |
 |---|---|---|---|---|
-| ERROR | data/UW/C1-UW-rzfamilytest/raw/plate_metadata_C1-UW-rzfamilytest_20250903.csv |  |  | operator_id must be the same for every well of a plate (plates: 20250903 1) |
 | WARNING | data/UW/C1-UW-rzfamilytest/processed/resazurin_runs_C1-UW-rzfamilytest_20250904_v1.csv | 2,3 | excitation_nm | Differs from the expected value 530 in the SOP |
-| WARNING | data/UW/C1-UW-rzfamilytest/processed/resazurin_runs_C1-UW-rzfamilytest_20250904_v1.csv | 2,3 | run_date | run_date is outside the experiment's start/end dates in metadata/experiments.csv |
 | WARNING | data/UW/C1-UW-rzfamilytest/raw/20250903_plate1_T0.5.txt |  |  | 57 plate(s) have no T0 file, so their first read is used as the baseline (20250903 plate 1: T0.5; 20250903 plate 10: T0.5; 20250903 plate 11: T0.5; 20250903 plate 12: T0.5; ...). If the first read really was at 0 h, rename it T0 |
 | WARNING | data/UW/C1-UW-rzfamilytest/raw/sizes_C1-UW-rzfamilytest_20250903.csv |  |  | 1596 sample well(s) have no size: 20250904 1 A1; 20250904 1 A2; 20250904 1 A3; 20250904 1 A4; 20250904 1 A5; 20250904 1 A6 |
 | WARNING | data/UW/C1-UW-rzfamilytest/raw/temperature_C1-UW-rzfamilytest_20250903.csv |  |  | 39 plate(s) have no temperature readings: 20250903 14; 20250903 20; 20250903 21; 20250903 22; 20250903 23; 20250903 24 |
@@ -58,7 +56,7 @@ Experiment README: [README.md](../../../../data/UW/C1-UW-rzfamilytest/README.md)
 
 | run_id | run_date | temp_c | format | plates | timepoints_h | sample_wells | blank_wells | reads_flagged | operator | instrument | qc_flag |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| UW-RZ-20250903-01 | 2025-09-03 | 36 | 96_well | 38 | 0.5, 1.5, 2.5 | 3192 | 456 | 0 | UW-OP01 | UW-PR01 | 2 |
+| UW-RZ-20250903-01 | 2025-09-03 | 36 | 96_well | 38 | 0.5, 1.5, 2.5 | 3192 | 456 | 0 | UW-OP04 | UW-PR01 | 2 |
 | UW-RZ-20250904-01 | 2025-09-04 | 36 | 96_well | 19 | 0.5, 1.5, 2.5 | 1596 | 228 | 0 | UW-OP04 | UW-PR01 | 2 |
 
 **SOP deviations**
