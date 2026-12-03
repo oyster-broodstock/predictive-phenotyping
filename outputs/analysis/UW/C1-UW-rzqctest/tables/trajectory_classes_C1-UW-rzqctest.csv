@@ -1,0 +1,17 @@
+group,monotonic_increase
+temp_c 20 · treatment control · family_id C1-UW-F001,2
+temp_c 20 · treatment control · family_id C1-UW-F002,3
+temp_c 20 · treatment control · family_id C1-UW-F003,3
+temp_c 20 · treatment control · family_id C1-UW-F004,3
+temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,2
+temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,2
+temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,2
+temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,2
+temp_c 36 · treatment control · family_id C1-UW-F001,3
+temp_c 36 · treatment control · family_id C1-UW-F002,3
+temp_c 36 · treatment control · family_id C1-UW-F003,3
+temp_c 36 · treatment control · family_id C1-UW-F004,3
+temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,2
+temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,2
+temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,2
+temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,2
