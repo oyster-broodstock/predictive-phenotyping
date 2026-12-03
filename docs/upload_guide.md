@@ -314,7 +314,7 @@ Skip this if the experiment is already in the [ID log](../metadata/ID_LOG.md#exp
 
 ### Step 5: Wait for the checks and read your data report
 
-- **Validate data** appears within a few minutes: green ✓ = all good; yellow ● = running; red ✗ = see [section 5](#5-reading-the-automatic-check).
+- **Validate data** appears within a few minutes: green ✓ = all good; yellow ● = running; red ✗ = open the check's **Summary** page to see the list of problems ([section 5](#5-reading-the-automatic-check)).
 - **Experiment reports** then adds a commit with your data report, `outputs/data_reports/<NODE>/<EXPERIMENT_ID>/data_report_<EXPERIMENT_ID>_<YYYYMMDD>.md`, plus the tables and figures in `outputs/analysis/<NODE>/<EXPERIMENT_ID>/` and an updated [ID log](../metadata/ID_LOG.md). To read it: **Files changed** tab → the `data_report_….md` file → **⋯ → View file**. Check that:
   - [ ] the numbers of runs, plates and oysters are right;
   - [ ] the raw-fluorescence figure looks sensible (blanks flat, samples rising);
@@ -342,7 +342,16 @@ The reviewer clicks **Merge**; your data are in `main` and the branch is deleted
 
 ## 5. Reading the automatic check
 
-Click **Details** on the red ✗. Each problem lists its file, row and column. Fix it as in [Step 6](#step-6-fix-anything-the-reviewer-asks-for). **WARNING**s don't block your upload, but read them.
+When **Validate data** has a red ✗, there are three places to see what's wrong. Each one lists every problem with its file, row and column:
+
+1. **The Summary page (easiest).** Click **Details** next to the red ✗, then click **Summary** at the top of the left sidebar. Scroll to the **Data validation: FAILED** table. Errors are also listed there as red annotations.
+   - Not in a pull request (e.g. a check that failed on `main`)? Use the **Actions** tab at the top of the repo → **Validate data** → the run with the red ✗.
+2. **The log.** On the **Details** page, click the **Run validator** step to open it, then scroll to the block that starts `DATA VALIDATION FAILED`. Each problem has two lines: `ERROR` (or `WARNING`) with the file, row and column, then what's wrong.
+3. **The full report.** At the bottom of the Summary page, under **Artifacts**, click **validation-report** to download a zip. Open `validate.html` from it in your browser. It also counts the files in each experiment's `raw/` folder.
+
+In a pull request, the **Files changed** tab also marks each problem next to the file it's in.
+
+Fix each problem as in [Step 6](#step-6-fix-anything-the-reviewer-asks-for). **ERROR**s block the merge. **WARNING**s don't block your upload, but read them. If the step with the red ✗ is **Plate-reader parser tests** or **Upload tests** rather than **Run validator**, the problem is in the pipeline code, not in your data: post the link in Slack for the data manager.
 
 | The check says | It means | Fix |
 |---|---|---|
