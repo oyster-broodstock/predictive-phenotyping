@@ -1,4 +1,5 @@
 <!-- Title: <EXPERIMENT_ID> <what> <date>   e.g.  C1-UW-rzpilot resazurin run 2027-10-21 -->
+<!-- Adding an analysis script instead of data? Delete everything below and say what the analysis asks, which experiment(s) it uses, and where it is (analyses/<NODE>/<EXPERIMENT_ID>/). Guide: analyses/README.md -->
 <!-- Help for every step (resazurin to-do list, names, error messages): docs/upload_guide.md · codes: metadata/ID_LOG.md
      Fill in each section below. Hints like this one are hidden when the pull request is shown. -->
 

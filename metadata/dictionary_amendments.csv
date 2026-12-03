@@ -2,12 +2,12 @@ action,table,field,after,description,type,unit,format,required,example,access,so
 add_field,resazurin_runs,experiment_id,run_id,Repo experiment this run belongs to (must match the folder),string,,FK experiments.experiment_id,Y,C1-VIMS-heatpriming,Shared,Repo standard (2026-11-24),Proposed,Links runs to data/<NODE>/<EXPERIMENT_ID>/
 add_field,resazurin_runs,sop_deviations,ring_trial_id,"Every departure from the SOP, or exactly 'none'",string,,max 500 chars,Y,none,Shared,Data management chat (deviations are required metadata),Proposed,'none' is a positive statement that the SOP was followed
 add_field,resazurin_reads,measurement_id,unit_id,Size measurement of the animal in this well (used for size normalization),string,,FK measurements.measurement_id,Cond,C1-VIMS-ATL-YRK-U045-20271020-07,Shared,Pipeline (size normalization link),Proposed,Required when a unit has more than one measured animal on the run date; otherwise the pipeline matches by unit
-add_field,resazurin_reads,qc_flag,fluorescence_rfu,"Read-level QC flag (4 = overflow/saturated or excluded in the plate metadata sheet; value may then be NA)",integer,,vocab:qc_flag,Y,1,Shared,Charter s6 (flag every lab table),Proposed,Written by code/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
+add_field,resazurin_reads,qc_flag,fluorescence_rfu,"Read-level QC flag (4 = overflow/saturated or excluded in the plate metadata sheet; value may then be NA)",integer,,vocab:qc_flag,Y,1,Shared,Charter s6 (flag every lab table),Proposed,Written by pipeline/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
 add_field,resazurin_reads,notes,qc_flag,Free-text comments (e.g. overflow; exclusion reason),string,,max 500 chars,N,,Shared,,Proposed,
 add_field,physiology,qc_flag,instrument_id,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,Y,1,Shared,Charter s6 (flag every lab table),Proposed,Physiology was the only lab table without a flag
 add_field,physiology,notes,qc_flag,Free-text comments; do not put data values here,string,,max 500 chars,N,,Shared,,Proposed,
 add_vocab,container_format,6_well,,6-well plate,,,,,,,,Proposed,Pipeline autodetects 96/48/24/12/6-well exports
-add_table,resazurin_metabolism,,,"one well x timepoint after normalization (derived)",,,"run_id + plate_id + well + timepoint_h",,,,Coordinator pipeline,Proposed,"Output of code/resazurin/process.Rmd; processed/ only"
+add_table,resazurin_metabolism,,,"one well x timepoint after normalization (derived)",,,"run_id + plate_id + well + timepoint_h",,,,Coordinator pipeline,Proposed,"Output of pipeline/resazurin/process.Rmd; processed/ only"
 add_field,resazurin_metabolism,run_id,,Run,string,,FK resazurin_runs.run_id,Y,VIMS-RZ-20271020-01,Shared,,Proposed,
 add_field,resazurin_metabolism,plate_id,run_id,Plate,string,,{run_id}-P{n},Y,VIMS-RZ-20271020-01-P1,Shared,,Proposed,
 add_field,resazurin_metabolism,well,plate_id,Well,string,,A1-H12 or cup number,Y,B3,Shared,,Proposed,

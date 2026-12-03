@@ -1,0 +1,175 @@
+---
+title: "predict: family phenotype prediction from resazurin curve features"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+---
+
+This is a port of RobertsLab/sormi-assay-development `Resazurin/pipeline/04-resazurin-family-phenotype-prediction.Rmd`, in base R.
+
+```r
+res <- predict_family_phenotype(features, phenotype, primary = "composite_score")
+```
+
+**Inputs:**
+
+- `features`: one row per individual × curve (`value_metric`), with columns `family` and `context`, plus the curve features from `features.Rmd`.
+- `phenotype`: one row per family, with `family` plus one or more numeric phenotypes (higher = hardier).
+
+**Steps, as in sormi `04`:**
+
+1. **Family means** of every curve feature, within each context and pooled ("all"). Features present in fewer than `min_families` families are dropped.
+2. **Screen:** Spearman (primary) and Pearson correlation of each family-mean feature with each phenotype.
+3. **Leave-one-family-out cross-validation** of `phenotype ~ feature` for the top `n_candidates` features per context × curve. It reports the cross-validated Spearman correlation of predicted vs observed values, and the RMSE.
+4. **Resazurin index:** in the context × curve of the best single predictor, take the top `n_index` features, z-score them across families, align their signs with their correlation, and average them. The index is itself cross-validated.
+
+**One difference from sormi `04`:** only curve features are screened. In `04`, metadata columns that happened to be numeric (`round_group`, `cup_id_group`) were screened as if they were features.
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+source_rmd(file.path(root, "pipeline", "resazurin", "features.Rmd"))
+```
+
+# Stress context (sormi naming)
+
+```{r context}
+# sormi 04 classify_context(): stress context from the experiment name
+sormi_context <- function(experiment) {
+  fw <- grepl("freshwater", experiment, ignore.case = TRUE)
+  heat <- grepl("3[0-9]C", experiment, ignore.case = TRUE)
+  ifelse(fw & heat, "fw_heat", ifelse(fw, "freshwater_rt", ifelse(heat, "sw_heat", "other")))
+}
+```
+
+
+# Correlation and cross-validation helpers
+
+`stable_order()` reproduces dplyr's `arrange()` tie handling, so candidate selection matches sormi exactly.
+
+```{r helpers}
+cor_one <- function(x, y, min_n = 6) {
+  ok <- is.finite(x) & is.finite(y)
+  if (sum(ok) < min_n || stats::sd(x[ok]) == 0 || stats::sd(y[ok]) == 0)
+    return(c(n = sum(ok), spearman_rho = NA, spearman_p = NA, pearson_r = NA, pearson_p = NA))
+  sp <- suppressWarnings(stats::cor.test(x[ok], y[ok], method = "spearman"))
+  pe <- suppressWarnings(stats::cor.test(x[ok], y[ok], method = "pearson"))
+  c(n = sum(ok), spearman_rho = unname(sp$estimate), spearman_p = sp$p.value,
+    pearson_r = unname(pe$estimate), pearson_p = pe$p.value)
+}
+
+lofo_cv <- function(x, y, min_n = 6) {
+  ok <- is.finite(x) & is.finite(y); x <- x[ok]; y <- y[ok]
+  if (length(x) < min_n || stats::sd(x) == 0) return(c(n = length(x), cv_spearman = NA, cv_rmse = NA))
+  preds <- vapply(seq_along(x), function(i) {
+    fit <- stats::lm(y ~ x, data = data.frame(x = x[-i], y = y[-i]))
+    unname(stats::predict(fit, newdata = data.frame(x = x[i])))
+  }, 0)
+  c(n = length(x), cv_spearman = suppressWarnings(stats::cor(preds, y, method = "spearman")),
+    cv_rmse = sqrt(mean((preds - y)^2)))
+}
+
+# order rows by keys, then (stably) by a score -- reproduces dplyr's arrange() tie handling in sormi 04
+stable_order <- function(df, keys, score, decreasing = TRUE) {
+  o <- do.call(order, unname(as.list(df[keys])))
+  df <- df[o, , drop = FALSE]
+  df[order(if (decreasing) -df[[score]] else df[[score]], method = "radix"), , drop = FALSE]
+}
+```
+
+
+# Prediction
+
+```{r predict}
+predict_family_phenotype <- function(features, phenotype, primary, context_col = "context",
+                                     min_families = 6, n_candidates = 3, min_n_candidate = 7, n_index = 4,
+                                     feature_cols = setdiff(CURVE_FEATURES, "baseline_value")) {
+  phen_cols <- setdiff(names(phenotype), "family")
+  features$family <- as.character(features$family); phenotype$family <- as.character(phenotype$family)
+  features$context <- features[[context_col]]
+  feature_cols <- intersect(feature_cols, names(features))
+
+  # 1. family means, per context and pooled
+  long <- do.call(rbind, lapply(feature_cols, function(f)
+    data.frame(context = features$context, value_metric = features$value_metric, feature = f,
+               family = features$family, value = features[[f]], stringsAsFactors = FALSE)))
+  long <- long[is.finite(long$value), ]
+  long <- rbind(long, transform(long, context = "all"))
+  key <- paste(long$context, long$value_metric, long$feature, long$family, sep = "\r")
+  fm <- stats::aggregate(list(family_mean = long$value, n_indiv = rep(1L, nrow(long))),
+                         long[c("context", "value_metric", "feature", "family")],
+                         function(v) if (is.integer(v)) sum(v) else mean(v))
+  fm$family_mean <- stats::aggregate(long$value, long[c("context", "value_metric", "feature", "family")], mean)$x
+  fm$n_indiv <- stats::aggregate(long$value, long[c("context", "value_metric", "feature", "family")], length)$x
+  g <- paste(fm$context, fm$value_metric, fm$feature, sep = "\r")
+  nfam <- stats::ave(as.numeric(factor(fm$family)), g, FUN = function(z) length(unique(z)))
+  fm <- fm[nfam >= min_families, ]
+  fm <- fm[do.call(order, unname(as.list(fm[c("context", "value_metric", "feature", "family")]))), ]
+  rownames(fm) <- NULL
+
+  # 2. correlation screen
+  g <- paste(fm$context, fm$value_metric, fm$feature, sep = "\r")
+  cors <- do.call(rbind, lapply(split(fm, g), function(x) do.call(rbind, lapply(phen_cols, function(p) {
+    y <- phenotype[[p]][match(x$family, phenotype$family)]
+    data.frame(context = x$context[1], value_metric = x$value_metric[1], feature = x$feature[1],
+               phenotype = p, t(cor_one(x$family_mean, y, min_families)), stringsAsFactors = FALSE)
+  }))))
+  cors <- stable_order(transform(cors, abs_rho = abs(spearman_rho)), c("context", "value_metric", "feature", "phenotype"), "abs_rho")
+  cors$abs_rho <- NULL; rownames(cors) <- NULL
+
+  # 3. LOFO-CV on the top candidates per context x metric
+  pc <- cors[cors$phenotype == primary & is.finite(cors$spearman_rho) & cors$n >= min_n_candidate, ]
+  pcg <- paste(pc$context, pc$value_metric, sep = "\r")
+  cand <- do.call(rbind, lapply(split(pc, pcg), function(x) head(x[order(-abs(x$spearman_rho), method = "radix"), ], n_candidates)))
+  lofo <- do.call(rbind, lapply(seq_len(nrow(cand)), function(i) {
+    c_ <- cand[i, ]
+    x <- fm[fm$context == c_$context & fm$value_metric == c_$value_metric & fm$feature == c_$feature, ]
+    y <- phenotype[[primary]][match(x$family, phenotype$family)]
+    data.frame(context = c_$context, value_metric = c_$value_metric, feature = c_$feature,
+               t(lofo_cv(x$family_mean, y, min_families)), spearman_rho = c_$spearman_rho, stringsAsFactors = FALSE)
+  }))
+  lofo <- stable_order(lofo, c("context", "value_metric", "feature"), "cv_spearman"); rownames(lofo) <- NULL
+  best <- lofo[is.finite(lofo$cv_spearman), ][1, ]
+
+  # 4. resazurin index in the best context x metric
+  idx_feat <- cors[cors$phenotype == primary & cors$context == best$context & cors$value_metric == best$value_metric &
+                     is.finite(cors$spearman_rho) & cors$n >= min_n_candidate, ]
+  idx_feat <- head(idx_feat[order(-abs(idx_feat$spearman_rho), method = "radix"), ], n_index)
+  sub <- fm[fm$context == best$context & fm$value_metric == best$value_metric & fm$feature %in% idx_feat$feature, ]
+  sub$rho <- idx_feat$spearman_rho[match(sub$feature, idx_feat$feature)]
+  sub$z <- stats::ave(sub$family_mean, sub$feature, FUN = function(v) as.numeric(scale(v)))
+  sub$z_signed <- sub$z * sign(sub$rho)
+  index <- stats::aggregate(list(resazurin_index = sub$z_signed), sub["family"], function(v) mean(v, na.rm = TRUE))
+  index <- merge(index, phenotype, by = "family", all.x = TRUE)
+  idx_cv <- lofo_cv(index$resazurin_index, index[[primary]], min_families)
+  fit <- stats::lm(stats::as.formula(paste(primary, "~ resazurin_index")), data = index)
+  index$predicted <- as.numeric(stats::predict(fit, newdata = index))
+
+  list(family_features = fm, correlations = cors, lofo = lofo, best_single = best,
+       index_features = idx_feat[, c("feature", "spearman_rho", "n")], index = index,
+       index_cv = idx_cv, primary = primary)
+}
+```
+

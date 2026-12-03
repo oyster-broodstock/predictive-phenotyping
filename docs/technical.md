@@ -15,24 +15,26 @@ This pipeline takes plate-reader exports and turns them into curve characteristi
 ```
 data/<NODE>/<EXP>/raw/   what people upload, all days of the experiment together (no subfolders):
         │                 <start date>_plate<n>_T<hours>.txt  +  plate_metadata_<EXP>.csv  +  sizes_<EXP>.csv
-        │  code/validate.Rmd              checks the upload (also runs on every pull request)
-        │  code/resazurin/process.Rmd
+        │  pipeline/validate.Rmd              checks the upload (also runs on every pull request)
+        │  pipeline/resazurin/process.Rmd
         │     1. build.Rmd                exports + sheets -> runs, reads, measurements (autodetect plate format, times, ex/em, gain)
         │     2. normalize -> AUC -> curve features                                   (sormi 01.00 + 03.5)
         ▼
 data/<NODE>/<EXP>/processed/resazurin_runs_*, resazurin_reads_*, measurements_*,
                             resazurin_summary_*, resazurin_metabolism_*, resazurin_curve_features_*
-        ├─ code/experiment_report.Rmd   per experiment: statistics tables, figures, dated data report
+        ├─ pipeline/experiment_report.Rmd   per experiment: statistics tables, figures, dated data report
         │     ▼
         │  outputs/analysis/<NODE>/<EXP>/            tables/, figures/ (incl. raw-fluorescence QC per run date)
         │  outputs/data_reports/<NODE>/<EXP>/        data_report_<EXP>_<YYYYMMDD>.md
         │
-        └─ code/resazurin/analyze.Rmd     across experiments: family statistics + phenotype prediction (sormi 03.5 + 04)
+        └─ pipeline/resazurin/analyze.Rmd     across experiments: family statistics + phenotype prediction (sormi 03.5 + 04)
               ▼
            outputs/analysis/project/resazurin/curve_features/, .../phenotype_prediction/
 ```
 
 Everything in `outputs/` except `outputs/html/` (knitted notebooks) is committed, so the results can be read on GitHub without running any code.
+
+**`pipeline/` vs `analyses/`.** `pipeline/` holds only the shared code that runs on every experiment; change it only through a reviewed pull request, because it changes everyone's results. Its notebooks find the repo root by looking for `metadata/data_dictionary.csv` (or `$OYSTERCAP_ROOT`), so the folder name doesn't appear in any logic beyond the `source_rmd(file.path(root, "pipeline", ...))` calls and the workflow paths. One-off and exploratory work goes in `analyses/<NODE>/<EXPERIMENT_ID>/` or `analyses/project/<topic>/`, starting from `analyses/_template/analysis_TEMPLATE.Rmd`. Those scripts only read `data/`, `metadata/` and `outputs/analysis/`, and they write to their own `output/` folder ([analysis guide](../analyses/README.md)). The validator doesn't check `analyses/`, and the report workflow doesn't run for pull requests that change only `analyses/`.
 
 ### 1.0 How the notebooks are organized
 
@@ -94,17 +96,17 @@ All dates of an experiment are combined and written to `processed/resazurin_runs
 
 Gen5 binary `.xpt` files can't be read. Export the plate as text from Gen5 first.
 
-To check what the parser sees in a new instrument's files before uploading, knit `code/resazurin/plate_reader.Rmd` with the `files` parameter set to the exports folder:
+To check what the parser sees in a new instrument's files before uploading, knit `pipeline/resazurin/plate_reader.Rmd` with the `files` parameter set to the exports folder:
 
 ```bash
-Rscript -e 'rmarkdown::render("code/resazurin/plate_reader.Rmd", output_dir = "outputs/html", params = list(files = "data/VIMS/C1-VIMS-tumbledemo/raw"))'
+Rscript -e 'rmarkdown::render("pipeline/resazurin/plate_reader.Rmd", output_dir = "outputs/html", params = list(files = "data/VIMS/C1-VIMS-tumbledemo/raw"))'
 ```
 
 ### 1.2 Process: built tables → results
 
 ```bash
-Rscript -e 'rmarkdown::render("code/resazurin/process.Rmd", output_dir = "outputs/html")'      # all experiments: build, then process
-Rscript -e 'rmarkdown::render("code/resazurin/process.Rmd", output_dir = "outputs/html",
+Rscript -e 'rmarkdown::render("pipeline/resazurin/process.Rmd", output_dir = "outputs/html")'      # all experiments: build, then process
+Rscript -e 'rmarkdown::render("pipeline/resazurin/process.Rmd", output_dir = "outputs/html",
   params = list(experiment = "C1-UW-heatpriming", size_metric = "length"))'
 ```
 
@@ -145,7 +147,7 @@ Processed files are rebuilt from scratch on every run and never edited by hand. 
 ### 1.3 Experiment report: tables, figures and a data report
 
 ```bash
-Rscript -e 'rmarkdown::render("code/experiment_report.Rmd", output_dir = "outputs/html", params = list(experiment = "C1-VIMS-rzpilot"))'
+Rscript -e 'rmarkdown::render("pipeline/experiment_report.Rmd", output_dir = "outputs/html", params = list(experiment = "C1-VIMS-rzpilot"))'
 ```
 
 This re-runs `process.Rmd` and `validate.Rmd` for the experiment, then writes:
@@ -167,8 +169,8 @@ The analysis folder is replaced on every run; data reports are kept, one per dat
 ### 1.4 Analyze: families and phenotype prediction
 
 ```bash
-Rscript -e 'rmarkdown::render("code/resazurin/analyze.Rmd", output_dir = "outputs/html")'   # family statistics only
-Rscript -e 'rmarkdown::render("code/resazurin/analyze.Rmd", output_dir = "outputs/html",
+Rscript -e 'rmarkdown::render("pipeline/resazurin/analyze.Rmd", output_dir = "outputs/html")'   # family statistics only
+Rscript -e 'rmarkdown::render("pipeline/resazurin/analyze.Rmd", output_dir = "outputs/html",
   params = list(phenotype = "family_survival.csv", primary = "composite_score", contexts = "contexts.csv"))'   # + prediction
 ```
 
@@ -187,7 +189,7 @@ One difference from sormi `04`: only curve features are screened. In `04`, metad
 Run these after any change to the pipeline. Each is a notebook; knit it in RStudio (the sormi tests need the `sormi` parameter), or run:
 
 ```bash
-t() { Rscript -e "e <- new.env(); rmarkdown::render('code/resazurin/tests/$1.Rmd', output_dir = 'outputs/html', envir = e, params = list($2)); quit(status = as.integer(e\$fails > 0))"; }
+t() { Rscript -e "e <- new.env(); rmarkdown::render('pipeline/resazurin/tests/$1.Rmd', output_dir = 'outputs/html', envir = e, params = list($2)); quit(status = as.integer(e\$fails > 0))"; }
 t test_plate_reader                                      # 8 export formats, 96/48/24/12/6 wells, overflow, metadata
 t test_upload                                            # the three-file upload in raw/: build, process, validate, report (no outside data)
 git clone https://github.com/RobertsLab/sormi-assay-development /tmp/sormi
@@ -213,7 +215,7 @@ Re-run on 2026-12-02 after going back to one flat `raw/` folder per experiment (
 
 ## 2. Data dictionary and validator rules
 
-These files define the standards for this repo. The validator (`code/validate.Rmd`) and the pipeline (`code/resazurin/`) read them, so changing a rule here changes what is enforced.
+These files define the standards for this repo. The validator (`pipeline/validate.Rmd`) and the pipeline (`pipeline/resazurin/`) read them, so changing a rule here changes what is enforced.
 
 ### 2.1 Source of truth: the EC-reviewed workbook
 
@@ -221,7 +223,7 @@ The **Oyster CAP Data Dictionary** workbook (`Oyster_CAP_Data_Dictionary_v0.1.xl
 
 ```bash
 pip install openpyxl
-python3 code/tools/build_dictionary.py "path/to/Oyster_CAP_Data_Dictionary_vX.Y.xlsx"
+python3 pipeline/tools/build_dictionary.py "path/to/Oyster_CAP_Data_Dictionary_vX.Y.xlsx"
 ```
 
 The build then applies **`dictionary_amendments.csv`**, which holds changes proposed in this repo that are not in the workbook yet. Every amended row has `status = Proposed`. When the EC accepts an amendment into the workbook, delete it from the amendments file. `DICTIONARY_VERSION` records which workbook built the current files.
@@ -236,7 +238,7 @@ The build then applies **`dictionary_amendments.csv`**, which holds changes prop
 | `experiments.csv` | Registry of repo experiment IDs | Uploader, in the first PR of an experiment |
 | `units.csv` | Interim registry of deployment units → family, site, treatment. Lookups to `deployment_units.unit_id` also check it. | Data manager / producing node |
 | `operators.csv` | Person IDs (`UW-OP04`). Names stay in the restricted roster on Drive. | Coordinator |
-| `ID_LOG.md` | Readable log of every code in use and the next free codes, built from the registries and the data by `code/id_log.Rmd` | Generated (on every pull request) |
+| `ID_LOG.md` | Readable log of every code in use and the next free codes, built from the registries and the data by `pipeline/id_log.Rmd` | Generated (on every pull request) |
 | `instruments.csv` | Instrument and sensor IDs with make, model and serial. | Coordinator |
 
 ### 2.2 How the workbook's rules are enforced

@@ -336,7 +336,7 @@ To remove a file from your branch: open it on GitHub → **⋯ → Delete file**
 
 The reviewer clicks **Merge**; your data are in `main` and the branch is deleted. 🖥 Switch to **main** → **Fetch origin → Pull origin**, delete the old branch (**Branch → Delete…**), and start your next upload with a **new** branch.
 
-**Want to check before opening the pull request?** 🖥 With your files copied into the repo folder, open `code/validate.Rmd` in RStudio and click **Knit**: it runs the same checks and lists every problem with file, row and column. `code/resazurin/process.Rmd` builds the tables and plots every plate.
+**Want to check before opening the pull request?** 🖥 With your files copied into the repo folder, open `pipeline/validate.Rmd` in RStudio and click **Knit**: it runs the same checks and lists every problem with file, row and column. `pipeline/resazurin/process.Rmd` builds the tables and plots every plate.
 
 ---
 
@@ -446,4 +446,5 @@ Anything else: ask in the project Slack channel, with your pull request link.
 | Bad plate-reader file | add `EXCLUDED` to its name |
 | Correction after merge | new `_v2` file; never edit v1 |
 | Desktop routine | Pull before you start · Commit · Push when done |
+| Your own R analysis | `analyses/<NODE>/<EXPERIMENT_ID>/<topic>.Rmd`, from the template; branch `analysis/<EXPERIMENT_ID>-<topic>` ([analysis guide](../analyses/README.md)) |
 | Help | Project Slack channel, with your pull request link |

@@ -1,0 +1,249 @@
+---
+title: "Test: the three-file upload in an experiment's raw folder"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+---
+
+This test checks the upload model. People put three kinds of files directly in `data/<NODE>/<EXPERIMENT_ID>/raw/` (no subfolders), for every day of the experiment:
+
+1. the plate-reader exports, named `<YYYYMMDD>_<plate>_T<hours>.<ext>`, where the date is the day the plate was started;
+2. a plate metadata sheet, `plate_metadata_<EXPERIMENT_ID>.csv`, with one row per used well and the plate's start date;
+3. a size sheet, `sizes_<EXPERIMENT_ID>.csv`, with the size of the oyster in each sample well (here split in two sheets, which are combined);
+4. a temperature log, `temperature_<EXPERIMENT_ID>.csv`, with 3-5 well temperatures per plate per timepoint.
+
+It runs in a throwaway copy of the repo on small made-up exports, so it needs no outside data and runs in CI. It checks that:
+
+1. `process.Rmd` builds `resazurin_runs`, `resazurin_reads` and `measurements` into `processed/`: one run per start date and temperature, plate labels reused on another date kept apart, and a plate whose last read is the next day (`T24`) kept in its run.
+2. Sizes are linked to the reads, a corrected `_v2` metadata sheet replaces the original, a well marked `exclude` is flagged 4, and an export with `EXCLUDED` in its name is skipped.
+3. The temperature log is checked: a plate that drifted more than 2 °C from its target and a timepoint with too few readings are warnings, and a reading for a plate that isn't in the metadata is an error.
+4. `validate.Rmd` passes on a correct upload and fails on common mistakes: a metadata row for a plate with no exports, a size row for a well that is not in the metadata, a built table uploaded to `raw/`, an export name without a start date, and a subfolder in `raw/`.
+5. `experiment_report.Rmd` writes tables and figures (including the temperatures over time) (with a raw-fluorescence figure for each start date) to `outputs/analysis/<NODE>/<EXPERIMENT_ID>/` and a dated data report to `outputs/data_reports/<NODE>/<EXPERIMENT_ID>/`, using an extra metadata column (`line`) as the treatment group.
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+source_rmd(file.path(root, "pipeline", "oystercap.Rmd"))
+for (f in c("plate_reader", "layout", "build")) source_rmd(file.path(root, "pipeline", "resazurin", paste0(f, ".Rmd")))
+```
+
+# A throwaway experiment over two days
+
+Plates are 12-well, column 1 blanks and columns 2-4 one oyster each. Day 1 oysters come from registered units; day 2 oysters have no unit (identified by plate and well), only a `family_id`. On 2027-10-25 plates A, B and C are started at 20 C; plate C is read again the next morning (`T24`). On 2027-10-26 plate A (a new plate, same label) is started at 20 C and plate B at 30 C.
+
+```{r make-repo}
+fails <- 0
+check <- function(ok, msg) { cat(if (isTRUE(ok)) "ok   " else "FAIL ", msg, "\n"); if (!isTRUE(ok)) fails <<- fails + 1 }
+
+tmp <- file.path(tempdir(), "upload"); unlink(tmp, recursive = TRUE); dir.create(tmp)
+for (d in c("pipeline", "metadata", "docs")) file.copy(file.path(root, d), tmp, recursive = TRUE)
+exp_id <- "C1-ARS-uploadtest"
+# Only the test's own experiment is registered, so a problem in the repo's real experiments.csv (e.g. dates
+# reformatted by Excel in a pull request) is reported by the validator, not mistaken for a broken test.
+ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))[0, ]
+ex <- rbind(ex, data.frame(experiment_id = exp_id, node = "ARS", cycle = "C1", title = "Upload test",
+                           assays = "resazurin_runs;resazurin_reads;measurements", start_date = "2027-10-25", end_date = "2027-10-26",
+                           status = "complete", contact_operator_id = "ARS-OP04", drive_folder = "NA", notes = "TEST"))
+write_csv_std(ex, file.path(tmp, "metadata", "experiments.csv"))
+raw <- file.path(tmp, "data", "ARS", exp_id, "raw"); dir.create(raw, recursive = TRUE)
+file.copy(file.path(tmp, "docs", "templates", "experiment_README.md"), file.path(dirname(raw), "README.md"))
+
+units <- sprintf("C1-ARS-PAC-NET-U%03d", 1:3)
+write_export <- function(name, t) {
+  v <- matrix(round(c(rep(100, 3), 100 * (1 + 0.02 * t * runif(9, 0.5, 1.5))), 2), nrow = 3)   # col 1 blanks
+  writeLines(c("<>,1,2,3,4", paste(LETTERS[1:3], apply(v, 1, paste, collapse = ","), sep = ",")), file.path(raw, name))
+}
+plates <- data.frame(date = c("20271025", "20271025", "20271025", "20271026", "20271026"),
+                     plate = c("A", "B", "C", "A", "B"), temp = c("20", "20", "20", "20", "30"), stringsAsFactors = FALSE)
+set.seed(1)
+for (i in seq_len(nrow(plates))) {
+  tps <- if (plates$plate[i] == "C" && plates$date[i] == "20271025") c(0, 1, 2, 24) else 0:2
+  for (t in tps) write_export(sprintf("%s_plate%s_T%d.csv", plates$date[i], plates$plate[i], t), t)
+}
+meta <- do.call(rbind, lapply(seq_len(nrow(plates)), function(i) {
+  m <- expand.grid(col = 1:4, row = LETTERS[1:3], stringsAsFactors = FALSE)
+  data.frame(date = plates$date[i], plate = paste0("plate", plates$plate[i]), well = paste0(m$row, m$col),
+             well_type = ifelse(m$col == 1, "blank", "sample"),
+             # day 1 oysters come from registered units; day 2 oysters have no unit at all, only a family
+             unit_id = ifelse(m$col == 1 | plates$date[i] == "20271026", NA, units[pmax(m$col - 1, 1)]),
+             family_id = ifelse(m$col == 1, NA, sprintf("F%02d", match(m$row, LETTERS))),
+             temperature_c = plates$temp[i], line = ifelse(m$col == 1, NA, c("a", "b", "b")[pmax(m$col - 1, 1)]),
+             operator_id = "ARS-OP04", instrument_id = "ARS-PR01", reagent_lot = "R-27-TEST", resazurin_ug_ml = "111",
+             antibiotic = "none", volume_ul = "1000", gain = "50", protocol_version = "1.0.0", sop_deviations = "none",
+             exclude = FALSE, exclude_reason = NA, stringsAsFactors = FALSE)
+}))
+mf <- file.path(raw, sprintf("plate_metadata_%s.csv", exp_id))
+write.csv(meta, mf, row.names = FALSE, na = "")
+# correction: v2 marks one oyster as excluded; v1 stays as the record
+m2 <- meta; hit <- m2$date == "20271025" & m2$plate == "plateA" & m2$well == "A2"
+m2$exclude[hit] <- TRUE; m2$exclude_reason[hit] <- "gaping before T0"
+write.csv(m2, file.path(raw, sprintf("plate_metadata_%s_v2.csv", exp_id)), row.names = FALSE, na = "")
+s <- meta[meta$well_type == "sample", c("date", "plate", "well")]; s$shell_length_mm <- round(runif(nrow(s), 6, 10), 1)
+write.csv(s[s$date == "20271025", ], file.path(raw, sprintf("sizes_%s_day1.csv", exp_id)), row.names = FALSE)
+write.csv(s[s$date == "20271026", ], file.path(raw, sprintf("sizes_%s_day2.csv", exp_id)), row.names = FALSE)
+write_export("20271025_plateA_T1_EXCLUDED-wrong-gain.csv", 900)   # values would be > 1000
+# temperature log: 4 readings per plate per timepoint near the target; plate B on 2027-10-26 drifts to 33.5 C at 2 h,
+# and plate A on 2027-10-26 has only 2 readings at 1 h
+tl <- do.call(rbind, lapply(seq_len(nrow(plates)), function(i) {
+  tps <- if (plates$plate[i] == "C" && plates$date[i] == "20271025") c(0, 1, 2, 24) else 0:2
+  do.call(rbind, lapply(tps, function(t) {
+    n <- if (plates$date[i] == "20271026" && plates$plate[i] == "A" && t == 1) 2 else 4
+    temp <- as.numeric(plates$temp[i]) + round(rnorm(n, 0, 0.2), 1) + if (plates$date[i] == "20271026" && plates$plate[i] == "B" && t == 2) 3.5 else 0
+    data.frame(experiment_id = exp_id, date = plates$date[i], plate = paste0("plate", plates$plate[i]), timepoint_h = t,
+               well = c("A2", "B3", "C4", "A3")[seq_len(n)], temperature_c = temp, notes = "TEST")
+  }))
+}))
+write.csv(tl, file.path(raw, sprintf("temperature_%s.csv", exp_id)), row.names = FALSE)
+list.files(raw)
+```
+
+# Build the tables
+
+```{r build}
+Sys.setenv(OYSTERCAP_ROOT = tmp)
+R <- file.path(R.home("bin"), "Rscript")
+render_rmd <- function(rmd, params = list(), fail_on_errors = FALSE) {
+  expr <- sprintf("e <- new.env(); rmarkdown::render(%s, output_dir = %s, quiet = TRUE, envir = e, params = %s)%s",
+                  deparse1(file.path(tmp, rmd)), deparse1(file.path(tmp, "outputs", "reports")), deparse1(params),
+                  if (fail_on_errors) "; if (e$n_err) print(e$issues[e$issues$level == 'ERROR', c('file', 'field', 'message')]); quit(status = as.integer(e$n_err > 0))" else "")
+  out <- suppressWarnings(system2(R, c("-e", shQuote(expr)), stdout = TRUE, stderr = TRUE))
+  st <- attr(out, "status")
+  if (!is.null(st) && st != 0) attr(st, "out") <- out
+  st
+}
+errors_of <- function(st) { o <- attr(st, "out"); if (is.null(o)) "" else paste(o, collapse = "\n") }
+
+st1 <- render_rmd("pipeline/resazurin/process.Rmd", list(experiment = exp_id))
+if (!is.null(st1)) cat(paste("   |", tail(attr(st1, "out"), 20)), sep = "\n")
+check(is.null(st1), "process runs")
+proc <- file.path(dirname(raw), "processed")
+built <- sprintf(c("resazurin_runs_%s_20271026_v1.csv", "resazurin_reads_%s_20271026_v1.csv", "measurements_%s_20271026_v1.csv"), exp_id)
+check(all(file.exists(file.path(proc, built))), "runs, reads and measurements written to processed/ (dated by the last run)")
+check(!any(grepl("^(resazurin_|measurements_)", list.files(raw))) && !length(list.dirs(raw, recursive = FALSE)), "nothing is written into raw/")
+runs <- read_csv_text(file.path(proc, built[1])); reads <- read_csv_text(file.path(proc, built[2])); meas <- read_csv_text(file.path(proc, built[3]))
+check(setequal(runs$run_id, c("ARS-RZ-20271025-01", "ARS-RZ-20271026-01", "ARS-RZ-20271026-02")), "one run per start date and temperature (3 runs)")
+check(identical(runs$incubation_temp_c[runs$run_id == "ARS-RZ-20271026-02"], "30"), "the 30 C plate is its own run")
+check(all(runs$operator_id == "ARS-OP04") && all(runs$reagent_lot == "R-27-TEST"), "run details come from the metadata columns")
+check(length(unique(reads$plate_id)) == 5, "plate A of each day is a different plate (5 plates)")
+pc <- reads[reads$plate_id == "ARS-RZ-20271025-01-P3", ]
+check(setequal(unique(pc$timepoint_h), c("0", "1", "2", "24")), "plate C keeps its next-day T24 read in its run")
+check(nrow(reads) == 12 * (4 * 3 + 4), "12 wells x (4 plates x 3 + 1 plate x 4) timepoints of reads")
+check(!any(as.numeric(reads$fluorescence_rfu) > 1000, na.rm = TRUE), "the EXCLUDED export is skipped")
+check(nrow(meas) == 5 * 9 && all(!is.na(meas$shell_length_mm)), "a size for every oyster, from both size sheets")
+check(all(reads$measurement_id[reads$well_type == "sample"] != "NA"), "every sample read links to its size measurement")
+d2 <- meas[grepl("-20271026-", meas$measurement_id), ]
+check(nrow(d2) == 2 * 9 && all(grepl("^ARS-RZ-20271026-0[12]-P[0-9]+-[A-C][2-4]$", d2$measurement_id)) && all(d2$unit_id == "NA"),
+      "oysters without a unit get measurement IDs from their plate and well ({plate_id}-{well})")
+x <- reads[reads$plate_id == "ARS-RZ-20271025-01-P1" & reads$well == "A2", ]
+check(nrow(x) == 3 && all(x$qc_flag == "4"), "the well marked exclude in the _v2 sheet is flagged 4")
+summ <- read_csv_text(list.files(proc, "^resazurin_summary", full.names = TRUE))
+check(setequal(unique(summ$run_id), runs$run_id), "process analyses the runs of both days")
+k2 <- summ$animal_key[summ$run_id %in% c("ARS-RZ-20271026-01", "ARS-RZ-20271026-02")]
+check(length(k2) == 18 && all(grepl("^P[0-9]+-[A-C][2-4]$", k2)) && all(summ$auc[summ$run_id %in% c("ARS-RZ-20271026-01", "ARS-RZ-20271026-02")] != "NA"),
+      "oysters without a unit are analysed, keyed by plate and well (P{n}-well)")
+```
+
+# Validation
+
+```{r validate}
+st2 <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+if (!is.null(st2)) cat(paste("   |", tail(attr(st2, "out"), 20)), sep = "\n")
+check(is.null(st2), "validator passes on a correct upload")
+
+# mistakes the validator must catch (each one undone after its check)
+m2f <- file.path(raw, sprintf("plate_metadata_%s_v2.csv", exp_id)); keep <- readLines(m2f)
+extra <- m2[1, ]; extra$plate <- "plateD"
+write.csv(rbind(m2, extra), m2f, row.names = FALSE, na = "")
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("has no plate-reader files", errors_of(st)), "error: metadata names a plate that has no exports")
+writeLines(keep, m2f)
+
+write.csv(m2[!(m2$date == "20271026" & m2$plate == "plateB" & m2$well == "B3"), ], m2f, row.names = FALSE, na = "")
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("No sample well with this date, plate and well", errors_of(st)), "error: a size row for a well that is not in the metadata sheet")
+writeLines(keep, m2f)
+
+file.copy(file.path(proc, built[1]), raw)
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("built by code", errors_of(st)), "error: a built table uploaded to raw/")
+file.remove(file.path(raw, built[1]))
+
+file.copy(file.path(raw, "20271025_plateA_T0.csv"), file.path(raw, "plateA_T0.csv"))
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("must start with the date", errors_of(st)), "error: an export name without the start date")
+file.remove(file.path(raw, "plateA_T0.csv"))
+
+dir.create(file.path(raw, "20271025")); file.copy(file.path(raw, "20271025_plateA_T0.csv"), file.path(raw, "20271025"))
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("no subfolders", errors_of(st)), "error: a subfolder in raw/")
+unlink(file.path(raw, "20271025"), recursive = TRUE)
+
+# temperature log checks (warnings don't fail the check; an unknown plate does)
+probs <- check_experiment(raw, exp_id, tmp)
+check(any(grepl("more than 2 .*C from their target.*20271026 b T2", probs$message)), "warning: a plate that drifted from its target temperature")
+check(any(grepl("fewer than 3 readings.*20271026 a T1 \\(2\\)", probs$message)), "warning: a timepoint with fewer than 3 readings")
+check(!any(probs$level == "ERROR"), "the temperature log itself raises no errors")
+tf <- file.path(raw, sprintf("temperature_%s.csv", exp_id)); keep_t <- readLines(tf)
+bad_t <- tl[1, ]; bad_t$plate <- "plateZ"; write.csv(rbind(tl, bad_t), tf, row.names = FALSE)
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("No plate with this date and plate label", errors_of(st)), "error: a temperature reading for a plate that isn't in the metadata")
+writeLines(keep_t, tf)
+```
+
+# Experiment report
+
+```{r report}
+st7 <- render_rmd("pipeline/experiment_report.Rmd", list(experiment = exp_id, date = "20271027", validate = FALSE))
+if (!is.null(st7)) cat(paste("   |", tail(attr(st7, "out"), 20)), sep = "\n")
+a_dir <- file.path(tmp, "outputs", "analysis", "ARS", exp_id); r_dir <- file.path(tmp, "outputs", "data_reports", "ARS", exp_id)
+check(is.null(st7), "experiment_report runs")
+check(all(file.exists(file.path(a_dir, "figures", sprintf("raw_rfu_by_plate_%s_%s.png", exp_id, c("20271025", "20271026"))))),
+      "a raw-fluorescence figure for each start date")
+check(all(file.exists(file.path(a_dir, "tables", sprintf(c("auc_by_group_%s.csv", "anova_%s.csv", "runs_%s.csv"), exp_id)))), "statistics tables written")
+rep <- file.path(r_dir, sprintf("data_report_%s_20271027.md", exp_id))
+check(file.exists(rep) && file.exists(file.path(r_dir, "README.md")), "dated data report and its index written")
+md <- if (file.exists(rep)) readLines(rep, encoding = "UTF-8") else ""
+check(any(grepl("## Results", md)) && any(grepl("Model: `y ~", md)) && any(grepl("line", md)), "report has results, the ANOVA and the `line` group from the metadata")
+adf <- file.path(a_dir, "tables", sprintf("analysis_data_%s.csv", exp_id))
+ad <- if (file.exists(adf)) read.csv(adf, colClasses = "character") else data.frame()
+check("family_id" %in% names(ad) && all(ad$family_id[grepl("^ARS-RZ-20271026", ad$run_id)] %in% c("F01", "F02", "F03")),
+      "families come from the family_id column of the plate metadata sheet")
+check(any(grepl("started on 2 date", md)), "report lists the run start dates")
+check(file.exists(file.path(a_dir, "figures", sprintf("temperature_by_run_%s.png", exp_id))) &&
+      file.exists(file.path(a_dir, "tables", sprintf("temperature_summary_%s.csv", exp_id))), "temperature figure and summary table written")
+tsf <- file.path(a_dir, "tables", sprintf("temperature_summary_%s.csv", exp_id))
+ts <- if (file.exists(tsf)) read.csv(tsf, colClasses = "character") else data.frame(check = character())
+check(nrow(ts) == 4 * 3 + 4 && sum(grepl("^off", ts$check)) == 1, "temperature summary: one row per plate and timepoint, the drifted one marked")
+check(any(grepl("## Incubation temperatures", md)) && any(grepl("Plate/timepoints to check", md)), "report has the incubation temperature section, listing the drifted plate")
+imgs <- sub("^!\\[[^]]*\\]\\(([^)]+)\\)$", "\\1", grep("^!\\[", md, value = TRUE))
+check(length(imgs) > 0 && all(file.exists(file.path(r_dir, imgs))), "report figures are copied next to the report")
+st8 <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(is.null(st8), "validator ignores outputs/")
+Sys.unsetenv("OYSTERCAP_ROOT")
+```
+
+```{r result}
+cat(if (fails) sprintf("%d FAILED\n", fails) else "all upload tests passed\n")
+```

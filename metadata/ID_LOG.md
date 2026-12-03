@@ -1,6 +1,6 @@
 # ID log: every code in use
 
-Built by [`code/id_log.Rmd`](../code/id_log.Rmd) from the registries in this folder and the data in `data/`, and rebuilt automatically on every pull request. **Don't edit this page**: add or change a code in its registry (the *Register it in* column below).
+Built by [`pipeline/id_log.Rmd`](../pipeline/id_log.Rmd) from the registries in this folder and the data in `data/`, and rebuilt automatically on every pull request. **Don't edit this page**: add or change a code in its registry (the *Register it in* column below).
 
 [← Back to the main page](../README.md) · How IDs are built: [upload guide §7](../docs/upload_guide.md#7-names-and-ids) · [`id_scheme.csv`](id_scheme.csv)
 
