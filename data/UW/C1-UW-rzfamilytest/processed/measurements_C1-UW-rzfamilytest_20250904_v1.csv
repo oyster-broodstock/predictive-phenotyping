@@ -1,5 +1,5 @@
 measurement_id,unit_id,animal_id,obs_date,shell_length_mm,shell_width_mm,shell_depth_mm,total_weight_g,wet_meat_weight_g,dry_meat_weight_g,condition_index,operator_id,qc_flag,notes
-UW-RZ-20250903-01-P1-A1,NA,NA,2025-09-03,4.438,NA,NA,NA,NA,NA,NA,UW-OP01,1,NA
+UW-RZ-20250903-01-P1-A1,NA,NA,2025-09-03,4.438,NA,NA,NA,NA,NA,NA,UW-OP04,1,NA
 UW-RZ-20250903-01-P1-A2,NA,NA,2025-09-03,2.78,NA,NA,NA,NA,NA,NA,UW-OP04,1,NA
 UW-RZ-20250903-01-P1-A3,NA,NA,2025-09-03,3.647,NA,NA,NA,NA,NA,NA,UW-OP04,1,NA
 UW-RZ-20250903-01-P1-A4,NA,NA,2025-09-03,3.505,NA,NA,NA,NA,NA,NA,UW-OP04,1,NA
