@@ -1,5 +1,5 @@
 date,plate,well,well_type,temperature_c,family_id,operator_id,instrument_id,reagent_lot,resazurin_ug_ml,antibiotic,volume_ul,gain,protocol_version,sop_deviations,exclude,exclude_reason,notes
-20250903,plate1,A01,sample,36,89,UW-OP01,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,FALSE,,
+20250903,plate1,A01,sample,36,89,UW-OP04,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,FALSE,,
 20250903,plate1,A02,sample,36,89,UW-OP04,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,FALSE,,
 20250903,plate1,A03,sample,36,89,UW-OP04,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,FALSE,,
 20250903,plate1,A04,sample,36,89,UW-OP04,UW-PR01,R-27-001A,111,none,1000,100,1.0.0,none,FALSE,,
