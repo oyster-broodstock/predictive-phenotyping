@@ -1,4 +1,8 @@
 metric,stratum,term,df,sum_sq,mean_sq,F,p,model
-corrected_fc,between plates,temp_c,1,2571.93155922036,2571.93155922036,2.27726326206335,0.165560453583368,y ~ temp_c + Error(plate_id)
-corrected_fc,between plates,Residuals,9,10164.5621824199,1129.39579804666,NA,NA,y ~ temp_c + Error(plate_id)
-corrected_fc,within plates,Residuals,88,17486.4193096688,198.709310337145,NA,NA,y ~ temp_c + Error(plate_id)
+corrected_fc,between plates,temp_c,1,2571.93155922036,2571.93155922036,1.89796387405581,0.210737299046877,y ~ temp_c * tumbled + Error(plate_id)
+corrected_fc,between plates,tumbled,1,325.125953741817,325.125953741817,0.23992757991856,0.6392353798117,y ~ temp_c * tumbled + Error(plate_id)
+corrected_fc,between plates,temp_c:tumbled,1,353.733597220544,353.733597220544,0.26103866806157,0.625122548416683,y ~ temp_c * tumbled + Error(plate_id)
+corrected_fc,between plates,Residuals,7,9485.70263145754,1355.10037592251,NA,NA,y ~ temp_c * tumbled + Error(plate_id)
+corrected_fc,within plates,tumbled,1,1319.09407267097,1319.09407267097,7.02269683770617,0.00957770973874387,y ~ temp_c * tumbled + Error(plate_id)
+corrected_fc,within plates,temp_c:tumbled,1,13.6889813913985,13.6889813913985,0.0728784764638785,0.787837661104237,y ~ temp_c * tumbled + Error(plate_id)
+corrected_fc,within plates,Residuals,86,16153.6362556064,187.832979716354,NA,NA,y ~ temp_c * tumbled + Error(plate_id)
