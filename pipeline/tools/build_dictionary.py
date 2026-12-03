@@ -177,7 +177,7 @@ def main(xlsx):
             pos = (after[0] + 1) if after else ((same[-1] + 1) if same else len(fields))
             fields.insert(pos, row)
         elif a["action"] == "modify_field":
-            # change the description, example, notes, required and/or format (and its pattern) of a field that already exists (empty cells leave it as is)
+            # change the description, example, notes, required, type and/or format (and the rules made from it) of a field that already exists (empty cells leave it as is)
             hit = [x for x in fields if x["table"] == a["table"] and x["field"] == a["field"]]
             if not hit:
                 sys.exit(f"modify_field: {a['table']}.{a['field']} not found")
@@ -186,10 +186,17 @@ def main(xlsx):
                     hit[0][k] = a[k]
             if a["required"]:
                 hit[0]["required"] = {"Y": "yes", "N": "no", "Cond": "cond"}[a["required"]]
+            if a["type"]:
+                hit[0]["type"] = a["type"]
             if a["format"]:
+                # a new format replaces all the rules made from the old one (pattern, vocab, references ...)
+                rules, inline = parse_format(a["table"], a["field"], hit[0]["type"], a["format"])
+                for code in inline:
+                    vocab_rows.append(dict(vocab=rules["vocab"], value=code, label="", description="", status=a["status"]))
                 hit[0]["format"] = a["format"]
-                hit[0]["pattern"] = PATTERNS.get(a["format"], hit[0]["pattern"])
+                hit[0].update(rules)
             hit[0]["status"] = a["status"] or hit[0]["status"]
+
         else:
             sys.exit(f"Unknown amendment action: {a['action']}")
     # renumber order within each table
@@ -207,7 +214,7 @@ def main(xlsx):
     # built by code; resazurin_runs, resazurin_reads and measurements are made from the upload sheets (pipeline/resazurin/build.Rmd)
     processed = {"resazurin_summary", "resazurin_metabolism", "resazurin_curve_features",
                  "resazurin_runs", "resazurin_reads", "measurements"}
-    registry = {"experiments", "units", "operators", "instruments"}
+    registry = {"experiments"}
     trows = []
     for t in tables:
         name = t["table"]

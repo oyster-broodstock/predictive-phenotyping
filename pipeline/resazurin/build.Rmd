@@ -75,8 +75,13 @@ META_ALIASES <- list(
   exclude = c("exclude", "exclude_from_analysis", "omit"),
   exclude_reason = c("exclude_reason"),
   notes = c("notes", "note", "comments", "comment"))
-# Run details: one value per run, repeated on each row (fill down)
-RUN_FIELDS <- list(operator_id = "operator_id", instrument_id = "instrument_id",
+# Run details: one value per run, repeated on each row (fill down). The first seven usually come from the
+# node's metadata file (metadata/nodes/<NODE>.csv); a column of the same name in the plate sheet overrides it.
+RUN_FIELDS <- list(operator_id = c("operator", "operator_id", "initials", "operator_initials"),
+                   instrument_id = c("plate_reader", "instrument", "instrument_id"),
+                   instrument_serial = c("plate_reader_serial", "instrument_serial", "serial"),
+                   gear_type = c("gear_type", "gear"), site = c("site", "site_id"),
+                   oyster_source = c("oyster_source", "source"),
                    reagent_lot = c("reagent_lot", "resazurin_lot", "lot"), resazurin_ug_ml = "resazurin_ug_ml",
                    antibiotic = "antibiotic", volume_ul = c("volume_ul", "volume"), gain = "gain",
                    protocol_version = c("protocol_version", "protocol"), sop_deviations = c("sop_deviations", "deviations"),
@@ -119,6 +124,42 @@ rename_aliases <- function(df, aliases) {
     if (length(hit) && !std %in% names(df)) names(df)[names(df) == hit[1]] <- std
   }
   df
+}
+
+# Each node's setup: metadata/nodes/<NODE>.csv, one row per period, starting on valid_from (YYYY-MM-DD).
+# Plate sheet column (run field) <- node file column
+NODE_FIELDS <- c(operator_id = "operator", instrument_id = "plate_reader", instrument_serial = "plate_reader_serial",
+                 gain = "gain", gear_type = "gear_type", site = "site", oyster_source = "oyster_source")
+NODE_COLS <- c("node", "valid_from", unname(NODE_FIELDS), "notes")
+node_file <- function(node, root = repo_root()) file.path(root, "metadata", "nodes", paste0(node, ".csv"))
+read_node_setup <- function(node, root = repo_root()) {
+  p <- node_file(node, root)
+  if (!file.exists(p)) return(NULL)
+  d <- read_sheet(p)
+  for (k in NODE_COLS) if (!k %in% names(d)) d[[k]] <- NA_character_
+  d$valid_from_date <- as.Date(d$valid_from, "%Y-%m-%d")
+  d[order(d$valid_from_date), , drop = FALSE]
+}
+# For plate dates (YYYYMMDD): the row of the node file in force that day (latest valid_from on or before it), else NA
+node_row_for <- function(setup, dates) {
+  if (is.null(setup) || !nrow(setup)) return(rep(NA_integer_, length(dates)))
+  d <- as.Date(dates, "%Y%m%d")
+  vapply(d, function(x) { if (is.na(x)) return(NA_integer_); i <- which(!is.na(setup$valid_from_date) & setup$valid_from_date <= x)
+    if (length(i)) max(i) else NA_integer_ }, 0L)
+}
+# Fill run details the plate sheet leaves empty from the node file (the sheet wins where it has a value)
+apply_node_setup <- function(m, exp_id, root = repo_root()) {
+  if (is.null(m) || !nrow(m)) return(m)
+  node <- strsplit(exp_id, "-")[[1]][2]
+  setup <- read_node_setup(node, root)
+  r <- node_row_for(setup, m$date)
+  for (k in names(NODE_FIELDS)) {
+    if (!k %in% names(m)) m[[k]] <- NA_character_
+    fill <- is.na(m[[k]]) & !is.na(r)
+    if (any(fill)) m[[k]][fill] <- setup[[NODE_FIELDS[[k]]]][r[fill]]
+  }
+  attr(m, "node_setup") <- list(node = node, found = !is.null(setup), row = r)
+  m
 }
 
 # Excel may store 20271021 as a number or a date; return YYYYMMDD text
@@ -248,6 +289,12 @@ check_experiment <- function(dir, exp_id, root = repo_root()) {
 
   m <- tryCatch(read_sheets(fl$meta, read_plate_metadata), error = function(e) { add("ERROR", fl$meta[1], paste("Could not read the sheet:", conditionMessage(e))); NULL })
   if (is.null(m)) return(out)
+  g <- attr(m, "group_cols"); m <- apply_node_setup(m, exp_id, root); attr(m, "group_cols") <- g
+  ns <- attr(m, "node_setup"); nf <- file.path("metadata", "nodes", paste0(ns$node, ".csv"))
+  if (!ns$found) add("ERROR", file.path(root, nf), paste0("No node metadata file: add ", nf, " (template: docs/templates/node_TEMPLATE.csv) with your plate reader, gear, site and oyster source"))
+  else if (any(is.na(ns$row) & !is.na(m$date)))
+    add("ERROR", file.path(root, nf), paste0("No row in ", nf, " is in force for plates started ", paste(head(sort(unique(m$date[is.na(ns$row) & !is.na(m$date)])), 4), collapse = ", "),
+                                              ": add a row whose valid_from is on or before that date"))
   flag <- function(level, rows, msg) for (f in unique(m$.file[rows])) add(level, f, msg, m$.row[rows & m$.file == f])
   for (k in c("date", "plate", "well", "well_type")) for (f in fl$meta) if (all(is.na(m[[k]][m$.file == f])))
     add("ERROR", f, paste0("Missing column '", k, "' (see docs/templates/plate_metadata_TEMPLATE.csv)"))
@@ -260,17 +307,17 @@ check_experiment <- function(dir, exp_id, root = repo_root()) {
   dup <- duplicated(paste(m$date, m$plate, m$well)) & !is.na(m$well)
   if (any(dup)) flag("ERROR", dup, "The same date, plate and well appear twice")
   samp <- m$well_type %in% "sample"
-  # oysters need no ID: each is identified by its plate and well. unit_id (bag/tray) and animal_id (tag) are optional.
-  units <- tryCatch(read_csv_text(file.path(root, "metadata", "units.csv"))$unit_id, error = function(e) character())
-  unreg <- samp & !is.na(m$unit_id) & !m$unit_id %in% units
-  if (any(unreg)) flag("ERROR", unreg, paste0("unit_id not in metadata/units.csv (add it there, or leave unit_id empty: it is optional): ", paste(head(unique(m$unit_id[unreg]), 5), collapse = ", ")))
+  # oysters need no ID: each is identified by its plate and well. unit_id (a bag/tray label) and animal_id (tag) are optional free text.
   if (any(!is.na(m$unit_id) & !samp)) flag("WARNING", !is.na(m$unit_id) & !samp, "Blank and standard wells shouldn't have a unit_id")
   tnum <- suppressWarnings(as.numeric(m$temperature_c))
   if (any(!is.na(m$temperature_c) & is.na(tnum))) flag("ERROR", !is.na(m$temperature_c) & is.na(tnum), "temperature_c must be a number (\u00b0C)")
   pk <- paste(m$date, m$plate)
   for (k in c("temperature_c", "run", names(RUN_FIELDS))) {
     v <- tapply(m[[k]], pk, function(z) length(unique(na.omit(z))))
-    if (any(v > 1, na.rm = TRUE)) add("ERROR", fl$meta[1], paste0(k, " must be the same for every well of a plate (plates: ", paste(names(v)[v > 1], collapse = ", "), ")"))
+    if (any(v > 1, na.rm = TRUE)) {
+      col <- if (k %in% names(NODE_FIELDS)) NODE_FIELDS[[k]] else k
+      add("ERROR", fl$meta[1], paste0(col, " must be the same for every well of a plate (plates: ", paste(names(v)[v > 1], collapse = ", "), ")"))
+    }
   }
   if (all(is.na(m$sop_deviations))) add("WARNING", fl$meta[1], "Add a sop_deviations column (write 'none' if the SOP was followed)")
   rq <- m$run_qc_flag %in% c("3", "4") & is.na(m$run_notes)
@@ -454,20 +501,21 @@ build_date <- function(date, m, s, exports, excluded, exp_id) {
                       protocol_version = rf("protocol_version", "1.0.0"), reagent_lot = rf("reagent_lot"),
                       resazurin_ug_ml = rf("resazurin_ug_ml", "111"), antibiotic = rf("antibiotic"),
                       incubation_temp_c = rf("temperature_c"), container_format = unique(d$container_format)[1],
-                      volume_ul = rf("volume_ul"), instrument_id = rf("instrument_id"),
+                      volume_ul = rf("volume_ul"), instrument_id = rf("instrument_id"), instrument_serial = rf("instrument_serial"),
                       excitation_nm = if (!is.na(pick("excitation_nm"))) fmt_num(pick("excitation_nm")) else rf("excitation_nm"),
                       emission_nm = if (!is.na(pick("emission_nm"))) fmt_num(pick("emission_nm")) else rf("emission_nm"),
                       gain = if (!is.na(pick("gain"))) as.character(pick("gain")) else rf("gain"),
-                      calibration_standard_id = NA_character_, operator_id = rf("operator_id"), ring_trial_id = NA_character_,
+                      calibration_standard_id = NA_character_, operator_id = rf("operator_id"),
+                      gear_type = rf("gear_type"), site = rf("site"), oyster_source = rf("oyster_source"), ring_trial_id = NA_character_,
                       sop_deviations = rf("sop_deviations"), qc_flag = "2", notes = NA_character_, stringsAsFactors = FALSE)
-    req <- c("reagent_lot", "antibiotic", "volume_ul", "instrument_id", "operator_id", "gain", "excitation_nm", "emission_nm",
+    req <- c("reagent_lot", "antibiotic", "volume_ul", "instrument_id", "gain", "excitation_nm", "emission_nm",
              "incubation_temp_c", "sop_deviations")
     miss <- req[is.na(unlist(run[1, req]))]
     run$notes <- paste0("plates: ", paste(paste0(names(plate_map), " = ", sub(".*-", "", plate_map)), collapse = "; "),
                         "; built from ", length(unique(d$file)), " export(s) started ", date, " (", unique(d$detector)[1], ")",
                         if (length(day_excluded)) paste0("; left out: ", paste(basename(day_excluded), collapse = " ")) else "",
                         if (any(no_clock)) "; no clock time in the exports, so read_datetime = date + nominal hours" else "",
-                        if (length(miss)) paste0("; not in the plate metadata sheet: ", paste(miss, collapse = ", ")) else "")
+                        if (length(miss)) paste0("; not in the plate metadata sheet or node file: ", paste(miss, collapse = ", ")) else "")
     if (length(miss)) run$qc_flag <- "9"
     given <- rf("run_qc_flag")
     if (given %in% c("3", "4")) run$qc_flag <- given
@@ -511,6 +559,7 @@ build_experiment <- function(exp_id, root = repo_root(), write = TRUE) {
   m <- tryCatch(read_sheets(fl$meta, read_plate_metadata), error = function(e) {
     message("  ", exp_id, ": could not read the plate metadata (", conditionMessage(e), "); see the validator report"); NULL })
   if (is.null(m)) return(invisible(NULL))
+  g <- attr(m, "group_cols"); m <- apply_node_setup(m, exp_id, root); attr(m, "group_cols") <- g
   s <- if (length(fl$sizes)) tryCatch(read_sheets(fl$sizes, read_sizes), error = function(e) NULL) else NULL
   ex_date <- export_date(fl$exports)
   dates <- sort(unique(na.omit(m$date)))

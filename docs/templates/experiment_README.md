@@ -8,7 +8,7 @@
 | **Experiment ID** | C1-NODE-shortname |
 | **Title** | |
 | **Node** | |
-| **Contact (operator_id)** | |
+| **Contact (initials)** | |
 | **Cycle** | C1 |
 | **Dates** | YYYY-MM-DD to YYYY-MM-DD |
 | **SOP / protocol version(s)** | e.g. Resazurin SOP 1.0.0 |
@@ -21,7 +21,7 @@ What question this experiment answers, in two or three sentences.
 
 ## Animals
 
-Which units / cohorts (see `metadata/units.csv`), how many animals, how they were selected.
+Which oysters (families, cohort, source; the node's gear, site and oyster source are in `metadata/nodes/<NODE>.csv`), how many, how they were selected.
 
 ## Design
 

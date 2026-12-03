@@ -1,0 +1,25 @@
+date,plate,well,well_type,family_id,priming_treatment,animal_id,treatment,temperature_c,reagent_lot,resazurin_ug_ml,antibiotic,volume_ul,protocol_version,sop_deviations,run_qc_flag,run_notes,notes
+20271020,plate1,A1,sample,C1-VIMS-F001,CTRL,NA,CTRL,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,A2,sample,C1-VIMS-F002,THERM,NA,THERM,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,A3,sample,C1-VIMS-F003,CTRL,NA,CTRL,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,A4,sample,C1-VIMS-F004,THERM,NA,THERM,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,A5,sample,C1-VIMS-F005,CTRL,NA,CTRL,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,A6,sample,C1-VIMS-F001,THERM,NA,THERM,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,B1,sample,C1-VIMS-F002,CTRL,NA,CTRL,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,B2,sample,C1-VIMS-F003,THERM,NA,THERM,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,B3,sample,C1-VIMS-F004,CTRL,NA,CTRL,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,B4,sample,C1-VIMS-F005,THERM,NA,THERM,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,B5,sample,C1-VIMS-F001,CTRL,NA,CTRL,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,B6,sample,C1-VIMS-F002,THERM,NA,THERM,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,C1,sample,C1-VIMS-F003,CTRL,NA,CTRL,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,C2,sample,C1-VIMS-F004,THERM,NA,THERM,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,C3,sample,C1-VIMS-F005,CTRL,NA,CTRL,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,C4,sample,C1-VIMS-F001,THERM,NA,THERM,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,C5,sample,C1-VIMS-F001,CTRL,NA,CTRL,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,C6,sample,C1-VIMS-F002,THERM,NA,THERM,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,D1,sample,C1-VIMS-F003,CTRL,NA,CTRL,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,D2,sample,C1-VIMS-F004,THERM,NA,THERM,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,D3,blank,,,NA,NA,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,D4,blank,,,NA,NA,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,D5,blank,,,NA,NA,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA
+20271020,plate1,D6,blank,,,NA,NA,20,R-27-001A,111,none,1000,1.0.0,Incubator drifted to 21.4 C between 3 h and 4 h reads,3,Incubator drifted to 21.4 C between 3 h and 4 h reads,MOCK DATA

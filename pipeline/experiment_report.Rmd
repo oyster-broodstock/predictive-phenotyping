@@ -46,7 +46,7 @@ outputs/
 - `process`: run `pipeline/resazurin/process.Rmd` for the experiment first, so the processed tables match the raw data. Default TRUE.
 - `validate`: run `pipeline/validate.Rmd` and put this experiment's problems in the report. Default TRUE.
 
-**Groups.** Groups come from the plate metadata sheets: `temperature_c`, and every extra column the uploader added (e.g. `treatment`, `tumbled`, `family`), when it has between 2 levels and half as many levels as animals. `priming_treatment` from `metadata/units.csv` is added when it varies.
+**Groups.** Groups come from the plate metadata sheets: `temperature_c`, and every extra column the uploader added (e.g. `treatment`, `tumbled`, `family`), when it has between 2 levels and half as many levels as animals.
 
 **Statistics.** The response is each animal's area under the curve (AUC) of the chosen metric. Records flagged 4 (fail) or 9 (missing) are left out. With one or two group factors the model is a two-way ANOVA with interaction; with more, the factors are additive. When there are three or more plates with at least two animals each, plate is added as an error stratum (`Error(plate_id)`), which is the split-plot ANOVA for designs where some factors vary between plates (temperature) and others within plates. Pairwise comparisons are Holm-adjusted t-tests for each factor.
 
@@ -238,7 +238,9 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
                  timepoints_h = paste(sort(unique(x$t)), collapse = ", "),
                  sample_wells = length(unique(paste(x$plate_id, x$well)[x$well_type == "sample"])),
                  blank_wells = length(unique(paste(x$plate_id, x$well)[x$well_type == "blank"])),
-                 reads_flagged = sum(x$qc_flag %in% c("3", "4")), operator = r$operator_id, instrument = r$instrument_id,
+                 reads_flagged = sum(x$qc_flag %in% c("3", "4")), operator = r$operator_id, plate_reader = r$instrument_id,
+                 gear = if (is.null(r$gear_type)) NA else r$gear_type, site = if (is.null(r$site)) NA else r$site,
+                 oyster_source = if (is.null(r$oyster_source)) NA else r$oyster_source,
                  qc_flag = r$qc_flag, stringsAsFactors = FALSE)
     }))
     add_table(run_tab, "runs")
@@ -298,13 +300,8 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
     an$qc_flag[is.na(an$qc_flag)] <- "9"
     an$y <- num(an$auc_total)
     an$temp_c <- runs$incubation_temp_c[match(an$run_id, runs$run_id)]
-    units <- tryCatch(read_csv_text(file.path(root, "metadata", "units.csv")), error = function(e) NULL)
-    if (!is.null(units)) {
-      an$family_id <- na_str(units$family_id[match(an$unit_id, units$unit_id)])
-      an$priming_treatment <- na_str(units$priming_treatment[match(an$unit_id, units$unit_id)])
-    }
 
-    # group factors: the extra columns of the plate metadata sheets, then whatever varies in the runs and units
+    # group factors: the extra columns of the plate metadata sheets, then whatever varies in the runs
     built <- tryCatch(build_experiment(exp, root, write = FALSE), error = function(e) NULL)
     if (!is.null(built) && length(built$groups)) {
       wk <- match(paste(an$run_id, an$plate_id, an$well), paste(built$wells$run_id, built$wells$plate_id, built$wells$well))
@@ -315,7 +312,7 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
       }
       design_used <- "the plate metadata sheets"
     }
-    # families: the plate metadata sheet's family_id column (oysters with no unit), else metadata/units.csv
+    # families: the plate metadata sheet's family_id column
     if (!is.null(built) && "family_id" %in% names(built$wells)) {
       wk <- match(paste(an$run_id, an$plate_id, an$well), paste(built$wells$run_id, built$wells$plate_id, built$wells$well))
       fam <- na_str(built$wells$family_id[wk])

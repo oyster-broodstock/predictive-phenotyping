@@ -21,7 +21,7 @@ What question this experiment answers, in two or three sentences.
 
 ## Animals
 
-Which units / cohorts (see `metadata/units.csv`), how many animals, how they were selected.
+Which oysters (families, cohort, source; the node's gear, site and oyster source are in `metadata/nodes/UW.csv`), how many, how they were selected.
 
 ## Design
 

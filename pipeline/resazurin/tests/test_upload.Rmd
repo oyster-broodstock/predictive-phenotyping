@@ -51,7 +51,7 @@ for (f in c("plate_reader", "layout", "build")) source_rmd(file.path(root, "pipe
 
 # A throwaway experiment over two days
 
-Plates are 12-well, column 1 blanks and columns 2-4 one oyster each. Day 1 oysters come from registered units; day 2 oysters have no unit (identified by plate and well), only a `family_id`. On 2027-10-25 plates A, B and C are started at 20 C; plate C is read again the next morning (`T24`). On 2027-10-26 plate A (a new plate, same label) is started at 20 C and plate B at 30 C.
+Plates are 12-well, column 1 blanks and columns 2-4 one oyster each. Day 1 oysters have a free-text bag label in `unit_id`; day 2 oysters have no unit (identified by plate and well), only a `family_id`. The plate reader, operator and site come from the node file `metadata/nodes/ARS.csv`, which changes reader on 2027-10-26; one plate's sheet names a different operator, which overrides the node file. On 2027-10-25 plates A, B and C are started at 20 C; plate C is read again the next morning (`T24`). On 2027-10-26 plate A (a new plate, same label) is started at 20 C and plate B at 30 C.
 
 ```{r make-repo}
 fails <- 0
@@ -65,12 +65,16 @@ exp_id <- "C1-ARS-uploadtest"
 ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))[0, ]
 ex <- rbind(ex, data.frame(experiment_id = exp_id, node = "ARS", cycle = "C1", title = "Upload test",
                            assays = "resazurin_runs;resazurin_reads;measurements", start_date = "2027-10-25", end_date = "2027-10-26",
-                           status = "complete", contact_operator_id = "ARS-OP04", drive_folder = "NA", notes = "TEST"))
+                           status = "complete", contact_operator_id = "AB", drive_folder = "NA", notes = "TEST"))
 write_csv_std(ex, file.path(tmp, "metadata", "experiments.csv"))
 raw <- file.path(tmp, "data", "ARS", exp_id, "raw"); dir.create(raw, recursive = TRUE)
 file.copy(file.path(tmp, "docs", "templates", "experiment_README.md"), file.path(dirname(raw), "README.md"))
 
-units <- sprintf("C1-ARS-PAC-NET-U%03d", 1:3)
+# node setup: a new plate reader and operator from 2027-10-26
+writeLines(c("node,valid_from,operator,plate_reader,plate_reader_serial,gain,gear_type,site,oyster_source,notes",
+             "ARS,2027-01-01,AB,Reader One,SN-1,NA,bag,PAC-NET,ARS hatchery,TEST",
+             "ARS,2027-10-26,CD,Reader Two,SN-2,NA,bag,PAC-NET,ARS hatchery,TEST"), file.path(tmp, "metadata", "nodes", "ARS.csv"))
+units <- sprintf("bag %d", 1:3)   # free-text bag labels: optional, not registered anywhere
 write_export <- function(name, t) {
   v <- matrix(round(c(rep(100, 3), 100 * (1 + 0.02 * t * runif(9, 0.5, 1.5))), 2), nrow = 3)   # col 1 blanks
   writeLines(c("<>,1,2,3,4", paste(LETTERS[1:3], apply(v, 1, paste, collapse = ","), sep = ",")), file.path(raw, name))
@@ -86,11 +90,13 @@ meta <- do.call(rbind, lapply(seq_len(nrow(plates)), function(i) {
   m <- expand.grid(col = 1:4, row = LETTERS[1:3], stringsAsFactors = FALSE)
   data.frame(date = plates$date[i], plate = paste0("plate", plates$plate[i]), well = paste0(m$row, m$col),
              well_type = ifelse(m$col == 1, "blank", "sample"),
-             # day 1 oysters come from registered units; day 2 oysters have no unit at all, only a family
+             # day 1 oysters carry a bag label; day 2 oysters have no unit at all, only a family
              unit_id = ifelse(m$col == 1 | plates$date[i] == "20271026", NA, units[pmax(m$col - 1, 1)]),
              family_id = ifelse(m$col == 1, NA, sprintf("F%02d", match(m$row, LETTERS))),
              temperature_c = plates$temp[i], line = ifelse(m$col == 1, NA, c("a", "b", "b")[pmax(m$col - 1, 1)]),
-             operator_id = "ARS-OP04", instrument_id = "ARS-PR01", reagent_lot = "R-27-TEST", resazurin_ug_ml = "111",
+             # no operator or plate reader columns: they come from the node file, except plate B on day 2 (another operator)
+             operator = if (plates$date[i] == "20271026" && plates$plate[i] == "B") "EF" else NA,
+             reagent_lot = "R-27-TEST", resazurin_ug_ml = "111",
              antibiotic = "none", volume_ul = "1000", gain = "50", protocol_version = "1.0.0", sop_deviations = "none",
              exclude = FALSE, exclude_reason = NA, stringsAsFactors = FALSE)
 }))
@@ -145,7 +151,13 @@ check(!any(grepl("^(resazurin_|measurements_)", list.files(raw))) && !length(lis
 runs <- read_csv_text(file.path(proc, built[1])); reads <- read_csv_text(file.path(proc, built[2])); meas <- read_csv_text(file.path(proc, built[3]))
 check(setequal(runs$run_id, c("ARS-RZ-20271025-01", "ARS-RZ-20271026-01", "ARS-RZ-20271026-02")), "one run per start date and temperature (3 runs)")
 check(identical(runs$incubation_temp_c[runs$run_id == "ARS-RZ-20271026-02"], "30"), "the 30 C plate is its own run")
-check(all(runs$operator_id == "ARS-OP04") && all(runs$reagent_lot == "R-27-TEST"), "run details come from the metadata columns")
+check(all(runs$reagent_lot == "R-27-TEST"), "run details come from the metadata columns")
+r1 <- runs[runs$run_id == "ARS-RZ-20271025-01", ]; r2 <- runs[runs$run_id == "ARS-RZ-20271026-01", ]; r3 <- runs[runs$run_id == "ARS-RZ-20271026-02", ]
+check(r1$instrument_id == "Reader One" && r1$instrument_serial == "SN-1" && r1$operator_id == "AB" && r1$site == "PAC-NET" && r1$oyster_source == "ARS hatchery",
+      "plate reader, operator, site and source come from the node file row in force (day 1)")
+check(r2$instrument_id == "Reader Two" && r2$operator_id == "CD", "a later node file row applies to plates started on or after its valid_from (day 2)")
+check(r3$instrument_id == "Reader Two" && r3$operator_id == "EF", "an operator column in the plate sheet overrides the node file")
+check(all(meas$operator_id[grepl("-20271025-", meas$measurement_id) | grepl("^ARS-RZ-20271025", meas$measurement_id)] == "AB"), "size measurements get the run's operator")
 check(length(unique(reads$plate_id)) == 5, "plate A of each day is a different plate (5 plates)")
 pc <- reads[reads$plate_id == "ARS-RZ-20271025-01-P3", ]
 check(setequal(unique(pc$timepoint_h), c("0", "1", "2", "24")), "plate C keeps its next-day T24 read in its run")
@@ -184,6 +196,18 @@ write.csv(m2[!(m2$date == "20271026" & m2$plate == "plateB" & m2$well == "B3"), 
 st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
 check(!is.null(st) && grepl("No sample well with this date, plate and well", errors_of(st)), "error: a size row for a well that is not in the metadata sheet")
 writeLines(keep, m2f)
+
+nf <- file.path(tmp, "metadata", "nodes", "ARS.csv"); keep_nf <- readLines(nf)
+writeLines(sub("2027-01-01", "2027-10-26", keep_nf[1:2]), nf)
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("is in force for plates started 20271025", errors_of(st)), "error: no node file row in force on a plate's start date")
+writeLines(c(keep_nf, keep_nf[3]), nf)
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("Two rows start on the same valid_from", errors_of(st)), "error: two node file rows with the same valid_from")
+file.remove(nf)
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("No node metadata file", errors_of(st)), "error: the node has no metadata file")
+writeLines(keep_nf, nf)
 
 file.copy(file.path(proc, built[1]), raw)
 st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)

@@ -1,6 +1,6 @@
-run_id,experiment_id,node,run_date,protocol_version,reagent_lot,resazurin_ug_ml,antibiotic,incubation_temp_c,container_format,volume_ul,instrument_id,excitation_nm,emission_nm,gain,calibration_standard_id,operator_id,ring_trial_id,sop_deviations,qc_flag,notes
-ARS-RZ-20280215-01,C1-HUB-ring1,ARS,2028-02-15,1.0.0,R-28-002A,111,none,20,24_well,1000,ARS-PR01,530,590,auto,CAL-2028-A,ARS-OP04,RT-C1-1,none,1,MOCK DATA
-NOAA-RZ-20280215-01,C1-HUB-ring1,NOAA,2028-02-15,1.0.0,R-28-002A,111,none,20,24_well,1000,NOAA-PR01,530,590,auto,CAL-2028-A,NOAA-OP04,RT-C1-1,none,1,MOCK DATA
-TAMU-RZ-20280215-01,C1-HUB-ring1,TAMU,2028-02-15,1.0.0,R-28-002A,111,none,20,24_well,1000,TAMU-PR01,530,590,auto,CAL-2028-A,TAMU-OP04,RT-C1-1,none,1,MOCK DATA
-UW-RZ-20280215-01,C1-HUB-ring1,UW,2028-02-15,1.0.0,R-28-002A,111,none,20,24_well,1000,UW-PR01,530,590,auto,CAL-2028-A,UW-OP04,RT-C1-1,none,1,MOCK DATA
-VIMS-RZ-20280215-01,C1-HUB-ring1,VIMS,2028-02-15,1.0.0,R-28-002A,111,none,20,24_well,1000,VIMS-PR01,530,590,auto,CAL-2028-A,VIMS-OP04,RT-C1-1,none,1,MOCK DATA
+run_id,experiment_id,node,run_date,protocol_version,reagent_lot,resazurin_ug_ml,antibiotic,incubation_temp_c,container_format,volume_ul,instrument_id,instrument_serial,excitation_nm,emission_nm,gain,calibration_standard_id,operator_id,gear_type,site,oyster_source,ring_trial_id,sop_deviations,qc_flag,notes
+ARS-RZ-20280215-01,C1-HUB-ring1,ARS,2028-02-15,1.0.0,R-28-002A,111,none,20,24_well,1000,ARS-PR01,NA,530,590,auto,CAL-2028-A,ARS-OP04,NA,NA,NA,RT-C1-1,none,1,MOCK DATA
+NOAA-RZ-20280215-01,C1-HUB-ring1,NOAA,2028-02-15,1.0.0,R-28-002A,111,none,20,24_well,1000,NOAA-PR01,NA,530,590,auto,CAL-2028-A,NOAA-OP04,NA,NA,NA,RT-C1-1,none,1,MOCK DATA
+TAMU-RZ-20280215-01,C1-HUB-ring1,TAMU,2028-02-15,1.0.0,R-28-002A,111,none,20,24_well,1000,TAMU-PR01,NA,530,590,auto,CAL-2028-A,TAMU-OP04,NA,NA,NA,RT-C1-1,none,1,MOCK DATA
+UW-RZ-20280215-01,C1-HUB-ring1,UW,2028-02-15,1.0.0,R-28-002A,111,none,20,24_well,1000,UW-PR01,NA,530,590,auto,CAL-2028-A,UW-OP04,NA,NA,NA,RT-C1-1,none,1,MOCK DATA
+VIMS-RZ-20280215-01,C1-HUB-ring1,VIMS,2028-02-15,1.0.0,R-28-002A,111,none,20,24_well,1000,VIMS-PR01,NA,530,590,auto,CAL-2028-A,VIMS-OP04,NA,NA,NA,RT-C1-1,none,1,MOCK DATA

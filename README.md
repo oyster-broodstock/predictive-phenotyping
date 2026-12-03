@@ -10,7 +10,7 @@ The shared, permanent home for the Oyster CAP project's data: resazurin metaboli
 |---|---|---|
 | **This page** | Everyone | What's where, the rules on one page, who's who, results, using the data in R |
 | 📘 **[Upload guide](docs/upload_guide.md)** | Anyone adding data | GitHub in plain English, the **resazurin experiment to-do list**, every upload click, error messages, fixing mistakes, names and IDs |
-| 🔖 **[ID log](metadata/ID_LOG.md)** | Anyone needing a code | Every code in use (experiments, operators, instruments, units, families, sites, runs, reagent lots, samples) and the next free one for each node. Built automatically |
+| 🔖 **[ID log](metadata/ID_LOG.md)** | Anyone needing a code | Every code in use (experiments, families, runs, reagent lots, samples), the next free one for each node, and each node's setup. Built automatically |
 | 📊 **[Analysis guide](analyses/README.md)** | Anyone writing their own R code | Where your own analysis scripts go, the rules, how to start one from the template, which data tables to use |
 | 🛠 **[Technical guide](docs/technical.md)** | Data managers, analysts, admins | How the resazurin pipeline and statistics work, how the data dictionary and validator rules are built, one-time repo settings |
 
@@ -42,7 +42,7 @@ The shared, permanent home for the Oyster CAP project's data: resazurin metaboli
                   of the repo                                                          + data report        approves
 ```
 
-1. **Prepare** your files. For resazurin, four kinds: the **plate-reader files** (`<start date>_plate<n>_T<hours>`, e.g. `20271021_plate1_T0.txt`), a **plate metadata sheet** saying which oyster and treatment is in each well ([template](docs/templates/plate_metadata_TEMPLATE.csv)), a **size sheet** ([template](docs/templates/sizes_TEMPLATE.csv)) and a **temperature log** with 3-5 well temperatures per plate per timepoint ([template](docs/templates/temperature_TEMPLATE.csv)). Follow the [resazurin to-do list](docs/upload_guide.md#2-resazurin-experiment-to-do-list). Other data use the table [templates](docs/templates/).
+1. **Prepare** your files. For resazurin, four kinds: the **plate-reader files** (`<start date>_plate<n>_T<hours>`, e.g. `20271021_plate1_T0.txt`), a **plate metadata sheet** saying which oyster and treatment is in each well ([template](docs/templates/plate_metadata_TEMPLATE.csv)), a **size sheet** ([template](docs/templates/sizes_TEMPLATE.csv)) and a **temperature log** with 3-5 well temperatures per plate per timepoint ([template](docs/templates/temperature_TEMPLATE.csv)). Follow the [resazurin to-do list](docs/upload_guide.md#2-resazurin-experiment-to-do-list). Other data use the table [templates](docs/templates/). Your node's plate reader, usual operator, gear, site and oyster source are written once in [`metadata/nodes/<NODE>.csv`](metadata/nodes/), not in every sheet.
 2. **Make a branch**, your own working copy, named `upload/<EXPERIMENT_ID>-<YYYYMMDD>`.
 3. **Upload** into `data/<NODE>/<EXPERIMENT_ID>/raw/`. Every day of one experiment goes in the same `raw/`; a different experiment gets its own folder.
 4. **Open a pull request**, fill in its checklist, and post the link in Slack.
@@ -62,8 +62,9 @@ The shared, permanent home for the Oyster CAP project's data: resazurin metaboli
 | File types | CSV (UTF-8) for tables; plate-reader files and the two resazurin sheets may be `.xlsx`. Max 10 MB | |
 | Empty cells | `NA` in tables (empty is fine in the resazurin sheets) | |
 | Dates | `YYYY-MM-DD`; date-times ISO 8601 with offset (`2027-10-21T09:00:00-07:00`; sensors UTC `Z`) | `2027-10-21` |
-| People | Operator IDs, never names | `UW-OP04` |
-| Codes | Registered before use; never reused. See the [ID log](metadata/ID_LOG.md). Oysters in resazurin runs need no ID: each is identified by its plate and well, with its family in `family_id` | |
+| People | Initials, never full names | `ASH` |
+| Node setup | Plate reader, usual operator, gear, site and oyster source: once per node in [`metadata/nodes/<NODE>.csv`](metadata/nodes/), one row per period from `valid_from`. A change = a new row, never an edit | `UW.csv` |
+| Codes | Only experiments, families, tags and samples have codes; never reused. See the [ID log](metadata/ID_LOG.md). People, plate readers, gear and bags have none. Oysters in resazurin runs need no ID: each is identified by its plate and well, with its family in `family_id` | |
 | Allowed values | Copied exactly from [`vocab.csv`](metadata/vocab.csv) | `CTRL`, not `control` |
 | QC flags | `1` pass · `2` not checked · `3` suspect · `4` fail · `9` missing. 3 and 4 need a reason; required values may be `NA` only when flagged 4 or 9. Flag, never delete | |
 | SOP deviations | Required for every run; `none` if none | |
@@ -89,9 +90,7 @@ predictive-phenotyping/
 ├── metadata/                ← THE RULES AND THE REGISTRIES
 │   ├── ID_LOG.md               every code in use + next free codes (built automatically)
 │   ├── experiments.csv         registry of experiments   ← you add a row for a new experiment
-│   ├── units.csv               registry of gear units → family, site, treatment (optional for resazurin)
-│   ├── operators.csv           registry of people's codes (names stay on Drive)   ← data manager
-│   ├── instruments.csv         registry of plate readers and sensors              ← data manager
+│   ├── nodes/<NODE>.csv        each node's setup: plate reader, operator, gear, site, oyster source   ← each node
 │   ├── data_dictionary.csv     every column of every table: meaning, unit, format, required?
 │   ├── vocab.csv               allowed values for categorical columns
 │   ├── tables.csv              all 24 tables: one row means what, key, who submits, where it lives
@@ -120,10 +119,10 @@ predictive-phenotyping/
 
 | Table | Where | One row per | Links to |
 |---|---|---|---|
-| `resazurin_runs` | processed (built from the plate metadata sheet) | assay run: protocol, reagent lot, instrument, settings, **sop_deviations** | `experiments`, `operators`, `instruments` |
-| `resazurin_reads` | processed (built from the plate-reader files) | plate × well × timepoint | `resazurin_runs`, `units`, `measurements` |
-| `measurements` | processed (built from the size sheet; an untagged oyster's ID is its plate and well); raw when measured without a resazurin run | animal (or unit) × date | `units`, `operators` |
-| `samples` | raw | tissue sample | `units` |
+| `resazurin_runs` | processed (built from the plate metadata sheet) | assay run: protocol, reagent lot, plate reader, settings, operator, gear, site, oyster source (from the node file), **sop_deviations** | `experiments` |
+| `resazurin_reads` | processed (built from the plate-reader files) | plate × well × timepoint | `resazurin_runs`, `measurements` |
+| `measurements` | processed (built from the size sheet; an untagged oyster's ID is its plate and well); raw when measured without a resazurin run | animal × date | |
+| `samples` | raw | tissue sample | |
 | `physiology` | raw | sample × assay | `samples` |
 | `ring_trials` | raw (hub) | blind-coded animal × node | `resazurin_runs` |
 | `resazurin_summary` | processed | animal × run: AUC, max fold change | `resazurin_runs` |
@@ -159,7 +158,7 @@ Oyster CAP/  (Google Drive)
   03_supporting_data/<NODE>/<EXPERIMENT_ID>/    same IDs as GitHub
       instrument_exports/       proprietary or very large instrument files only
       images/  notebook_scans/
-  04_restricted/                operator roster (codes → names), sample storage logs, site coordinates
+  04_restricted/                roster of people (initials → names), sample storage logs, site coordinates
   05_analysis_drafts/  06_manuscripts/  07_meetings/
 ```
 
@@ -181,7 +180,7 @@ The experiment ID ties everything together: GitHub folder, Drive folder, file na
 | hub (cross-node ring trials, inter-calibration) | Standardization Coordinator (interim: Gavery) | 〃 |
 
 - **Uploaders (each node):** prepare files, open the pull request, fix anything flagged.
-- **Lead data manager:** owns `metadata/`, reviews and merges pull requests, maintains the validator, assigns operator and instrument codes, gives repo access.
+- **Lead data manager:** owns `metadata/`, reviews and merges pull requests, maintains the validator, gives repo access.
 - **Standardization Coordinator:** ring trials and SOP versions (`data/hub/`), site codes.
 - **Node leads:** approve their node's submissions (via CODEOWNERS, when configured).
 

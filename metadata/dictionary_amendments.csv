@@ -2,12 +2,12 @@ action,table,field,after,description,type,unit,format,required,example,access,so
 add_field,resazurin_runs,experiment_id,run_id,Repo experiment this run belongs to (must match the folder),string,,FK experiments.experiment_id,Y,C1-VIMS-heatpriming,Shared,Repo standard (2026-11-24),Proposed,Links runs to data/<NODE>/<EXPERIMENT_ID>/
 add_field,resazurin_runs,sop_deviations,ring_trial_id,"Every departure from the SOP, or exactly 'none'",string,,max 500 chars,Y,none,Shared,Data management chat (deviations are required metadata),Proposed,'none' is a positive statement that the SOP was followed
 add_field,resazurin_reads,measurement_id,unit_id,Size measurement of the animal in this well (used for size normalization),string,,FK measurements.measurement_id,Cond,C1-VIMS-ATL-YRK-U045-20271020-07,Shared,Pipeline (size normalization link),Proposed,Required when a unit has more than one measured animal on the run date; otherwise the pipeline matches by unit
-add_field,resazurin_reads,qc_flag,fluorescence_rfu,"Read-level QC flag (4 = overflow/saturated or excluded in the plate metadata sheet; value may then be NA)",integer,,vocab:qc_flag,Y,1,Shared,Charter s6 (flag every lab table),Proposed,Written by pipeline/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
+add_field,resazurin_reads,qc_flag,fluorescence_rfu,Read-level QC flag (4 = overflow/saturated or excluded in the plate metadata sheet; value may then be NA),integer,,vocab:qc_flag,Y,1,Shared,Charter s6 (flag every lab table),Proposed,Written by pipeline/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
 add_field,resazurin_reads,notes,qc_flag,Free-text comments (e.g. overflow; exclusion reason),string,,max 500 chars,N,,Shared,,Proposed,
 add_field,physiology,qc_flag,instrument_id,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,Y,1,Shared,Charter s6 (flag every lab table),Proposed,Physiology was the only lab table without a flag
 add_field,physiology,notes,qc_flag,Free-text comments; do not put data values here,string,,max 500 chars,N,,Shared,,Proposed,
 add_vocab,container_format,6_well,,6-well plate,,,,,,,,Proposed,Pipeline autodetects 96/48/24/12/6-well exports
-add_table,resazurin_metabolism,,,"one well x timepoint after normalization (derived)",,,"run_id + plate_id + well + timepoint_h",,,,Coordinator pipeline,Proposed,"Output of pipeline/resazurin/process.Rmd; processed/ only"
+add_table,resazurin_metabolism,,,one well x timepoint after normalization (derived),,,run_id + plate_id + well + timepoint_h,,,,Coordinator pipeline,Proposed,Output of pipeline/resazurin/process.Rmd; processed/ only
 add_field,resazurin_metabolism,run_id,,Run,string,,FK resazurin_runs.run_id,Y,VIMS-RZ-20271020-01,Shared,,Proposed,
 add_field,resazurin_metabolism,plate_id,run_id,Plate,string,,{run_id}-P{n},Y,VIMS-RZ-20271020-01-P1,Shared,,Proposed,
 add_field,resazurin_metabolism,well,plate_id,Well,string,,A1-H12 or cup number,Y,B3,Shared,,Proposed,
@@ -22,7 +22,7 @@ add_field,resazurin_metabolism,metabolism,size_mm,corrected_fc / size_mm,decimal
 add_field,resazurin_metabolism,pipeline_version,metabolism,Version of shared analysis code,string,,git tag,Y,rz-pipeline v1.0.0,Shared,,Proposed,
 add_field,resazurin_metabolism,qc_flag,pipeline_version,Record-level QC flag,integer,,vocab:qc_flag,Y,1,Shared,,Proposed,
 add_field,resazurin_metabolism,notes,qc_flag,Free-text comments,string,,max 500 chars,N,,Shared,,Proposed,
-add_table,resazurin_curve_features,,,"one animal x run x value metric (derived curve traits)",,,"animal_key + run_id + value_metric",,,,Coordinator pipeline,Proposed,"Port of sormi 03.5 curve features"
+add_table,resazurin_curve_features,,,one animal x run x value metric (derived curve traits),,,animal_key + run_id + value_metric,,,,Coordinator pipeline,Proposed,Port of sormi 03.5 curve features
 add_field,resazurin_curve_features,animal_key,,"animal_id, or unit_id + plate + well for untagged animals (unit|P{n}-well)",string,,,Y,C1-VIMS-ATL-YRK-U045|P1-B3,Shared,,Proposed,
 add_field,resazurin_curve_features,run_id,animal_key,Run,string,,FK resazurin_runs.run_id,Y,VIMS-RZ-20271020-01,Shared,,Proposed,
 add_field,resazurin_curve_features,value_metric,run_id,Curve the features describe,categorical,,corrected_fc | metabolism,Y,metabolism,Shared,,Proposed,
@@ -63,29 +63,24 @@ add_field,experiments,assays,title,Semicolon list of tables expected,string,,,Y,
 add_field,experiments,start_date,assays,Start,date,,YYYY-MM-DD,Y,2027-10-20,Shared,,Proposed,
 add_field,experiments,end_date,start_date,End (NA while running),date,,YYYY-MM-DD,N,,Shared,,Proposed,
 add_field,experiments,status,end_date,Status,categorical,,planned | in_progress | complete,Y,complete,Shared,,Proposed,
-add_field,experiments,contact_operator_id,status,Point of contact,string,,FK registry operator_id,Y,VIMS-OP02,Shared,,Proposed,
+add_field,experiments,contact_operator_id,status,Point of contact: initials (free text; no registration),string,,max 100 chars,Y,ASH,Shared,,Proposed,Was an operator ID until 2026-12-02; operators are no longer registered
 add_field,experiments,drive_folder,contact_operator_id,Link to the Drive folder with instrument exports and images,string,,,N,,Shared,,Proposed,
 add_field,experiments,notes,drive_folder,Free text,string,,max 500 chars,N,,Shared,,Proposed,
-add_table,units,,,one deployment unit (interim registry until deployment_units tables are submitted),,,unit_id,,,,Data manager,Proposed,metadata/units.csv; lookups to deployment_units.unit_id also check this registry
-add_field,units,unit_id,,Unit,string,,ID_Scheme: unit_id,Y,C1-VIMS-ATL-YRK-U045,Shared,,Proposed,Primary key
-add_field,units,family_id,unit_id,Family (or POOLED),string,,ID_Scheme: family_id,Y,C1-VIMS-F012,Shared,,Proposed,Used to aggregate phenotypes to families
-add_field,units,site_id,family_id,Site,string,,ID_Scheme: site_id,Y,ATL-YRK,Shared,,Proposed,
-add_field,units,priming_treatment,site_id,Treatment group,categorical,,vocab:priming_treatment,Y,CTRL,Shared,,Proposed,
-add_field,units,notes,priming_treatment,Free text,string,,max 500 chars,N,,Shared,,Proposed,
-add_table,operators,,,one person (registry; names kept in the restricted roster),,,operator_id,,,,Coordinator,Draft,ID_Scheme: registry links to name
-add_field,operators,operator_id,,Person,string,,{NODE}-OP{nn},Y,VIMS-OP02,Shared,ID_Scheme,Draft,Primary key; never reused
-add_field,operators,node,operator_id,Home node,categorical,,UW | VIMS | TAMU | ARS | NOAA | HUB,Y,VIMS,Shared,,Draft,
-add_field,operators,role,node,Role,string,,,Y,technician,Shared,,Draft,
-add_field,operators,active,role,Currently active,boolean,,TRUE | FALSE,Y,TRUE,Shared,,Draft,
-add_table,instruments,,,one instrument or sensor (registry),,,instrument_id,,,,Coordinator,Draft,ID_Scheme: registry with make/model/serial
-add_field,instruments,instrument_id,,Instrument or sensor,string,,{NODE}-{TYPE}{nn},Y,VIMS-PR01,Shared,ID_Scheme,Draft,Primary key
-add_field,instruments,node,instrument_id,Node,categorical,,vocab:node,Y,VIMS,Shared,,Draft,
-add_field,instruments,type,node,Instrument type,string,,,Y,plate_reader,Shared,,Draft,
-add_field,instruments,make,type,Manufacturer,string,,,Y,Agilent BioTek,Shared,,Draft,
-add_field,instruments,model,make,Model,string,,,Y,Synergy HTX,Shared,,Draft,
-add_field,instruments,serial,model,Serial number,string,,,N,,Shared,,Draft,Used to check plate-reader exports against the run's instrument_id
-add_field,instruments,notes,serial,Free text,string,,max 500 chars,N,,Shared,,Draft,
-modify_field,resazurin_summary,animal_key,,"animal_id, or unit_id + plate + well for untagged animals (unit|P{n}-well)",,,,,C1-VIMS-ATL-YRK-U045|P1-B3,,,Proposed,"Plate added 2026-12-01: the same unit in the same well on two plates of one run is two animals"
-modify_field,measurements,total_weight_g,,,,,,N,,,,Proposed,"Not required: resazurin size sheets record shell length; weight is optional (2026-12-02)"
-modify_field,measurements,measurement_id,,,,,{animal_id}-{YYYYMMDD}-{nn} or {plate_id}-{well},,UW-RZ-20271021-01-P3-B4,,,Proposed,"Oysters need no unit: an untagged oyster is identified by its plate and well (2026-12-02); older {unit_id}-{YYYYMMDD}-{nn} IDs stay valid"
-modify_field,resazurin_summary,animal_key,,"animal_id; or unit_id + plate + well (unit|P{n}-well); or plate + well (P{n}-well) for untagged oysters with no unit",,,,,P1-B3,,,Proposed,"P{n}-well added 2026-12-02: unit_id is optional"
+modify_field,resazurin_summary,animal_key,,"animal_id, or unit_id + plate + well for untagged animals (unit|P{n}-well)",,,,,C1-VIMS-ATL-YRK-U045|P1-B3,,,Proposed,Plate added 2026-12-01: the same unit in the same well on two plates of one run is two animals
+modify_field,measurements,total_weight_g,,,,,,N,,,,Proposed,Not required: resazurin size sheets record shell length; weight is optional (2026-12-02)
+modify_field,measurements,measurement_id,,,,,{animal_id}-{YYYYMMDD}-{nn} or {plate_id}-{well},,UW-RZ-20271021-01-P3-B4,,,Proposed,Oysters need no unit: an untagged oyster is identified by its plate and well (2026-12-02); older {unit_id}-{YYYYMMDD}-{nn} IDs stay valid
+modify_field,resazurin_summary,animal_key,,animal_id; or unit_id + plate + well (unit|P{n}-well); or plate + well (P{n}-well) for untagged oysters with no unit,,,,,P1-B3,,,Proposed,P{n}-well added 2026-12-02: unit_id is optional
+modify_field,resazurin_runs,instrument_id,,"Plate reader make and model (free text), from the node's metadata file (metadata/nodes/<NODE>.csv) unless the plate sheet names another",,,max 100 chars,Y,Agilent BioTek Synergy HTX,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+modify_field,resazurin_runs,operator_id,,"Initials of the person running the assay (free text; no registration), from the node's metadata file unless the plate sheet names someone",,,max 50 chars,N,ASH,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+add_field,resazurin_runs,instrument_serial,instrument_id,"Plate reader serial number, from the node's metadata file",string,,max 100 chars,N,1234567,Shared,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+add_field,resazurin_runs,gear_type,operator_id,"Gear the oysters came from (e.g. bag, tray, upweller), from the node's metadata file",string,,max 100 chars,N,bag,Shared,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+add_field,resazurin_runs,site,gear_type,"Site the oysters came from, from the node's metadata file",string,,max 100 chars,N,PAC-NET,Shared,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+add_field,resazurin_runs,oyster_source,site,"Where the oysters came from (hatchery, cohort or broodstock line), from the node's metadata file",string,,max 100 chars,N,UW hatchery 2025 cohort,Shared,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+modify_field,resazurin_reads,unit_id,,Optional bag or tray label the oyster came from (free text; no registration),,,max 100 chars,N,bag 3,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+modify_field,measurements,unit_id,,Optional bag or tray label the oyster came from (free text; no registration),,,max 100 chars,N,bag 3,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+modify_field,measurements,operator_id,,Initials of the person who measured (free text; no registration),,,max 50 chars,N,ASH,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+modify_field,field_survival,operator_id,,Initials of the person who counted (free text; no registration),,,max 50 chars,,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+modify_field,physiology,instrument_id,,Instrument make and model (free text),,,max 100 chars,,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+modify_field,disease_qpcr,instrument_id,,Thermocycler make and model (free text),,,max 100 chars,,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+modify_field,env_timeseries,sensor_id,,"Sensor make, model and serial or label (free text)",,,max 100 chars,,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+modify_field,sensor_calibration,sensor_id,,"Sensor make, model and serial or label (free text)",,,max 100 chars,,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"

@@ -28,9 +28,9 @@
 - [ ] Temperature log (`temperature_<EXPERIMENT_ID>.csv`): 3-5 well temperatures per plate per timepoint
 - [ ] Column names were copied from the templates in `docs/templates/`, not typed
 - [ ] Any `run_qc_flag` or size `qc_flag` of 3 or 4 is explained
-- [ ] New operators / units / experiments were added to `metadata/` in this PR
+- [ ] A new experiment is added to `metadata/experiments.csv`, and a change in our plate reader, operator, gear, site or oyster source is a new row in `metadata/nodes/<NODE>.csv`, in this PR
 - [ ] The experiment `README.md` is filled in and links to Drive
-- [ ] No restricted information (exact coordinates, storage locations, names)
+- [ ] No restricted information (exact coordinates, storage locations, full names: use initials)
 - [ ] I did **not** edit any file that is already on `main` (corrections = new `_v{n+1}` file)
 - [ ] The **Validate data** check is green (if it is red: *Details* → *Summary* lists every problem; see upload guide §5)
 

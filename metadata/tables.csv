@@ -26,6 +26,3 @@ partner_operations,one partner x period x metric,partner_code + period + metric,
 resazurin_metabolism,one well x timepoint after normalization (derived),run_id + plate_id + well + timepoint_h,Coordinator pipeline,,,,processed,Proposed,Output of pipeline/resazurin/process.Rmd; processed/ only
 resazurin_curve_features,one animal x run x value metric (derived curve traits),animal_key + run_id + value_metric,Coordinator pipeline,,,,processed,Proposed,Port of sormi 03.5 curve features
 experiments,one repo experiment (registry),experiment_id,Data manager,,,,metadata/experiments.csv,Proposed,metadata/experiments.csv
-units,one deployment unit (interim registry until deployment_units tables are submitted),unit_id,Data manager,,,,metadata/units.csv,Proposed,metadata/units.csv; lookups to deployment_units.unit_id also check this registry
-operators,one person (registry; names kept in the restricted roster),operator_id,Coordinator,,,,metadata/operators.csv,Draft,ID_Scheme: registry links to name
-instruments,one instrument or sensor (registry),instrument_id,Coordinator,,,,metadata/instruments.csv,Draft,ID_Scheme: registry with make/model/serial
