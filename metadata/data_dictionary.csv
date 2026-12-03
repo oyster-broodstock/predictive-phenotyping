@@ -83,11 +83,11 @@ field_survival,n_live,4,Live animals counted,integer,count,>=0,,no,,"[0,)",,,yes
 field_survival,n_dead,5,Dead (gaping or empty) since last count,integer,count,>=0,,no,,"[0,)",,,yes,37,shared,,,,Draft,
 field_survival,n_removed,6,Removed for sampling or density reduction,integer,count,>=0,,no,,"[0,)",,,yes,15,shared,,,METHODS: thinning at 50%,Draft,Needed to compute survival correctly
 field_survival,count_method,7,Whole count or subsample estimate,categorical,,full | subsample,field_survival.count_method,no,,,,,yes,full,shared,,,,Draft,
-field_survival,operator_id,8,Person who counted,string,,FK registry operator_id,,no,,,,,yes,VIMS-OP02,shared,,operators.operator_id,Plan Sec.3,Draft,
+field_survival,operator_id,8,Initials of the person who counted (free text; no registration),string,,max 50 chars,,no,,,,50,yes,VIMS-OP02,shared,,,Plan Sec.3,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 field_survival,qc_flag,9,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
 field_survival,notes,10,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
 measurements,measurement_id,1,One measured individual at one time,string,,{animal_id}-{YYYYMMDD}-{nn} or {plate_id}-{well},,no,"^((C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-F[0-9]{3}-T[0-9]{4}-[0-9]{8}-[0-9]{2}|((C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-(ATL|GULF|PAC)-[A-Z0-9]{3}-U[0-9]{3}|(C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-F[0-9]{3}-T[0-9]{4})-[0-9]{8}-[0-9]{2}|(UW|VIMS|TAMU|ARS|NOAA)-RZ-[0-9]{8}-[0-9]{2}-P[0-9]+-[A-P][0-9]{1,2})$",,,,yes,UW-RZ-20271021-01-P3-B4,shared,pk,,,Proposed,Primary key. Oysters without a tag are identified by their plate and well (proposed 2026-12-02); older IDs {unit_id}-{YYYYMMDD}-{nn} stay valid
-measurements,unit_id,2,Unit sampled,string,,FK deployment_units.unit_id,,no,,,,,cond,C1-VIMS-ATL-YRK-U045,shared,,deployment_units.unit_id,,Draft,"Optional: the bag/tray the oyster came from, if known. An untagged oyster is identified by its plate and well (proposed 2026-12-02)"
+measurements,unit_id,2,Optional bag or tray label the oyster came from (free text; no registration),string,,max 100 chars,,no,,,,100,no,bag 3,shared,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 measurements,animal_id,3,Tagged animal measured,string,,FK animals.animal_id,,no,,,,,cond,,shared,,animals.animal_id,,Draft,
 measurements,obs_date,4,Date measured,date,,YYYY-MM-DD,,no,,,,,yes,2027-10-20,shared,,,,Draft,
 measurements,shell_length_mm,5,Longest anterior-posterior shell dimension,decimal,mm,1 dp,,no,,,,,yes,38.6,shared,,,METHODS,Needs site input,Confirm length definition and caliper vs image
@@ -97,7 +97,7 @@ measurements,total_weight_g,8,Whole live weight,decimal,g,2 dp,,no,,,,,no,6.42,s
 measurements,wet_meat_weight_g,9,Shucked wet tissue weight,decimal,g,3 dp,,no,,,,,no,,shared,,,,Draft,
 measurements,dry_meat_weight_g,10,Dried tissue weight,decimal,g,3 dp,,no,,,,,no,,shared,,,,Draft,
 measurements,condition_index,11,Condition index,decimal,,,,no,,,,,no,,shared,,,DMP data types,Needs EC decision,"Pick one formula (e.g., Lucas & Beninger) project-wide"
-measurements,operator_id,12,Measurer,string,,FK registry,,no,,,,,yes,VIMS-OP02,shared,,operators.operator_id,,Draft,
+measurements,operator_id,12,Initials of the person who measured (free text; no registration),string,,max 50 chars,,no,,,,50,no,ASH,shared,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 measurements,qc_flag,13,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
 measurements,notes,14,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
 resazurin_runs,run_id,1,One plate-reader session,string,,ID_Scheme: run_id,,no,^(UW|VIMS|TAMU|ARS|NOAA)-RZ-[0-9]{8}-[0-9]{2}$,,,,yes,VIMS-RZ-20271020-01,shared,pk,,,Draft,Primary key
@@ -111,22 +111,26 @@ resazurin_runs,antibiotic,8,Antibiotic in working solution,string,,,,no,,,,,yes,
 resazurin_runs,incubation_temp_c,9,Incubation temperature,decimal,°C,,,no,,,,,yes,20,shared,,,,Needs site input,Shared or site-specific? Affects cross-site comparability
 resazurin_runs,container_format,10,Plate or cup format,categorical,,vocab:container_format,container_format,no,,,,,yes,24_well,shared,,,METHODS (96-well to cups),Draft,
 resazurin_runs,volume_ul,11,Solution volume per well/cup,integer,µL,,,no,,,,,yes,1000,shared,,,,Draft,
-resazurin_runs,instrument_id,12,Plate reader,string,,FK registry instrument_id,,no,,,,,yes,VIMS-PR01,shared,,instruments.instrument_id,Plan Sec.3,Draft,Batch variable
-resazurin_runs,excitation_nm,13,Excitation wavelength,integer,nm,expected 530,,no,,,530,,yes,530,shared,,,METHODS,Draft,
-resazurin_runs,emission_nm,14,Emission wavelength,integer,nm,expected 590,,no,,,590,,yes,590,shared,,,METHODS,Draft,
-resazurin_runs,gain,15,Reader gain setting,string,,,,no,,,,,yes,auto,shared,,,,Needs site input,Fixed gain may be needed for cross-site comparison
-resazurin_runs,calibration_standard_id,16,Shared fluorescence standard used for annual check,string,,,,no,,,,,no,CAL-2027-A,shared,,,Charter s6,Draft,
-resazurin_runs,operator_id,17,Person running the assay,string,,FK registry,,no,,,,,yes,VIMS-OP04,shared,,operators.operator_id,Plan Sec.3,Draft,Batch variable
-resazurin_runs,ring_trial_id,18,"Ring trial this run belongs to, if any",string,,FK ring_trials.ring_trial_id,,no,,,,,no,,shared,,ring_trials.ring_trial_id,,Draft,
-resazurin_runs,sop_deviations,19,"Every departure from the SOP, or exactly 'none'",string,,max 500 chars,,no,,,,500,yes,none,shared,,,Data management chat (deviations are required metadata),Proposed,'none' is a positive statement that the SOP was followed
-resazurin_runs,qc_flag,20,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
-resazurin_runs,notes,21,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
+resazurin_runs,instrument_id,12,"Plate reader make and model (free text), from the node's metadata file (metadata/nodes/<NODE>.csv) unless the plate sheet names another",string,,max 100 chars,,no,,,,100,yes,Agilent BioTek Synergy HTX,shared,,,Plan Sec.3,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+resazurin_runs,instrument_serial,13,"Plate reader serial number, from the node's metadata file",string,,max 100 chars,,no,,,,100,no,1234567,shared,,,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+resazurin_runs,excitation_nm,14,Excitation wavelength,integer,nm,expected 530,,no,,,530,,yes,530,shared,,,METHODS,Draft,
+resazurin_runs,emission_nm,15,Emission wavelength,integer,nm,expected 590,,no,,,590,,yes,590,shared,,,METHODS,Draft,
+resazurin_runs,gain,16,Reader gain setting,string,,,,no,,,,,yes,auto,shared,,,,Needs site input,Fixed gain may be needed for cross-site comparison
+resazurin_runs,calibration_standard_id,17,Shared fluorescence standard used for annual check,string,,,,no,,,,,no,CAL-2027-A,shared,,,Charter s6,Draft,
+resazurin_runs,operator_id,18,"Initials of the person running the assay (free text; no registration), from the node's metadata file unless the plate sheet names someone",string,,max 50 chars,,no,,,,50,no,ASH,shared,,,Plan Sec.3,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+resazurin_runs,gear_type,19,"Gear the oysters came from (e.g. bag, tray, upweller), from the node's metadata file",string,,max 100 chars,,no,,,,100,no,bag,shared,,,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+resazurin_runs,site,20,"Site the oysters came from, from the node's metadata file",string,,max 100 chars,,no,,,,100,no,PAC-NET,shared,,,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+resazurin_runs,oyster_source,21,"Where the oysters came from (hatchery, cohort or broodstock line), from the node's metadata file",string,,max 100 chars,,no,,,,100,no,UW hatchery 2025 cohort,shared,,,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+resazurin_runs,ring_trial_id,22,"Ring trial this run belongs to, if any",string,,FK ring_trials.ring_trial_id,,no,,,,,no,,shared,,ring_trials.ring_trial_id,,Draft,
+resazurin_runs,sop_deviations,23,"Every departure from the SOP, or exactly 'none'",string,,max 500 chars,,no,,,,500,yes,none,shared,,,Data management chat (deviations are required metadata),Proposed,'none' is a positive statement that the SOP was followed
+resazurin_runs,qc_flag,24,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
+resazurin_runs,notes,25,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
 resazurin_reads,run_id,1,Run,string,,FK resazurin_runs.run_id,,no,,,,,yes,VIMS-RZ-20271020-01,shared,,resazurin_runs.run_id,,Draft,Raw long format; never edited after upload
 resazurin_reads,plate_id,2,Plate within run,string,,{run_id}-P{n},,no,^(UW|VIMS|TAMU|ARS|NOAA)-RZ-[0-9]{8}-[0-9]{2}-P[0-9]+$,,,,yes,VIMS-RZ-20271020-01-P1,shared,pk,,,Draft,Batch variable
 resazurin_reads,well,3,Well or cup position,string,,A1-H12 or cup number,,no,^([A-H]([1-9]|1[0-2])|[0-9]+)$,,,,yes,B3,shared,pk,,,Draft,
 resazurin_reads,well_type,4,Contents,categorical,,sample | blank | standard,resazurin_reads.well_type,no,,,,,yes,sample,shared,,,,Draft,Every plate needs blanks
 resazurin_reads,animal_id,5,Tagged animal in the well,string,,FK animals.animal_id,,no,,,,,cond,,shared,,animals.animal_id,,Draft,animal_id or unit_id for samples
-resazurin_reads,unit_id,6,Unit the (untagged) animal came from,string,,FK deployment_units.unit_id,,no,,,,,cond,C1-VIMS-ATL-YRK-U045,shared,,deployment_units.unit_id,,Draft,Optional (proposed 2026-12-02): the oyster is identified by its plate and well
+resazurin_reads,unit_id,6,Optional bag or tray label the oyster came from (free text; no registration),string,,max 100 chars,,no,,,,100,no,bag 3,shared,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 resazurin_reads,measurement_id,7,Size measurement of the animal in this well (used for size normalization),string,,FK measurements.measurement_id,,no,,,,,cond,C1-VIMS-ATL-YRK-U045-20271020-07,shared,,measurements.measurement_id,Pipeline (size normalization link),Proposed,Required when a unit has more than one measured animal on the run date; otherwise the pipeline matches by unit
 resazurin_reads,timepoint_h,8,Hours since solution added,decimal,h,"0,1,2,...6",,no,,,,,yes,1,shared,pk,,METHODS (hourly 4-6 h),Draft,
 resazurin_reads,read_datetime,9,Actual read time,datetime,,ISO 8601 with offset,,no,,,,,yes,2027-10-20T10:02:00-04:00,shared,,,,Draft,
@@ -148,7 +152,7 @@ physiology,assay,2,Physiological assay,categorical,,glycogen | antioxidant_capac
 physiology,value,3,Result,decimal,,,,no,,,,,yes,12.7,shared,,,,Draft,
 physiology,unit,4,Unit of value,string,,per assay SOP,,no,,,,,yes,mg/g dry tissue,shared,,,,Needs site input,Fix units once SOPs chosen
 physiology,kit_lot,5,Kit/reagent lot,string,,,,no,,,,,yes,,shared,,,,Draft,
-physiology,instrument_id,6,Instrument,string,,FK registry,,no,,,,,yes,UW-PR02,shared,,instruments.instrument_id,,Draft,
+physiology,instrument_id,6,Instrument make and model (free text),string,,max 100 chars,,no,,,,100,yes,UW-PR02,shared,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 physiology,qc_flag,7,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6 (flag every lab table),Proposed,Physiology was the only lab table without a flag
 physiology,notes,8,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Proposed,
 disease_qpcr,sample_id,1,Tissue sample tested,string,,FK samples.sample_id,,no,,,,,yes,C1-VIMS-S01183,shared,pk,samples.sample_id,,Draft,PK = sample_id + target
@@ -160,7 +164,7 @@ disease_qpcr,log10_copies_per_ul,6,Infection intensity,decimal,log10 copies/µL 
 disease_qpcr,detected,7,Positive call,boolean,,TRUE | FALSE,,no,,,,,yes,TRUE,shared,,,,Draft,Prevalence computed from this
 disease_qpcr,lod_copies_per_ul,8,Limit of detection for the plate,decimal,copies/µL,,,no,,,,,yes,,shared,,,,Needs site input,
 disease_qpcr,qpcr_plate_id,9,qPCR plate,string,,,,no,,,,,yes,VIMS-QP-0042,shared,,,,Draft,
-disease_qpcr,instrument_id,10,Thermocycler,string,,FK registry,,no,,,,,yes,VIMS-QS3,shared,,instruments.instrument_id,,Draft,
+disease_qpcr,instrument_id,10,Thermocycler make and model (free text),string,,max 100 chars,,no,,,,100,yes,VIMS-QS3,shared,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 disease_qpcr,qc_flag,11,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
 disease_qpcr,notes,12,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
 challenge_trials,challenge_id,1,One lab stress challenge,string,,{node}-CH{nnn},,no,^(UW|VIMS|TAMU|ARS|NOAA)-CH[0-9]{3}$,,,,yes,ARS-CH003,shared,pk,,,Draft,Primary key
@@ -179,14 +183,14 @@ challenge_checks,check_datetime,5,Mortality check time,datetime,,ISO 8601 with o
 challenge_checks,n_dead_new,6,New deaths since previous check,integer,count,>=0,,no,,"[0,)",,,yes,4,shared,,,METHODS (valve gaping),Draft,
 challenge_checks,n_at_risk,7,Animals alive at start of interval,integer,count,>=0,,no,,"[0,)",,,yes,96,shared,,,,Draft,
 env_timeseries,site_id,1,Site,string,,FK sites.site_id,,no,,,,,yes,PAC-NET,shared,,sites.site_id,,Draft,PK = sensor_id + datetime_utc + parameter
-env_timeseries,sensor_id,2,Instrument,string,,FK registry instrument_id,,no,,,,,yes,ARS-EXO2-02,shared,pk,instruments.instrument_id,,Draft,
+env_timeseries,sensor_id,2,"Sensor make, model and serial or label (free text)",string,,max 100 chars,,no,,,,100,yes,ARS-EXO2-02,shared,pk,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 env_timeseries,datetime_utc,3,Observation time in UTC,datetime,,YYYY-MM-DDThh:mm:ssZ,,no,,,,,yes,2027-08-15T14:30:00Z,shared,pk,,DMP (ISO 8601),Draft,Sensors always UTC
 env_timeseries,parameter,4,Measured variable,categorical,,vocab:env_parameter,env_parameter,no,,,,,yes,do_mg_l,shared,pk,,DMP data types,Draft,Long format: one row per parameter
 env_timeseries,value,5,Measured value in the parameter's standard unit,decimal,see vocab,,,no,,,,,yes,4.82,shared,,,,Draft,
 env_timeseries,depth_m,6,Sensor depth,decimal,m,,,no,,,,,yes,1.0,shared,,,,Draft,
 env_timeseries,qartod_flag,7,Automated QC flag,integer,,vocab:qartod_flag,qartod_flag,no,,,,,yes,1,shared,,,Plan Sec.3 (QARTOD),Draft,"Flagged points kept, never deleted"
 env_timeseries,qartod_tests_failed,8,Tests failed,string,,range;spike;flat_line;gradient,env_timeseries.qartod_tests_failed,yes,,,,,no,,shared,,,,Draft,
-sensor_calibration,sensor_id,1,Instrument,string,,FK registry,,no,,,,,yes,ARS-EXO2-02,shared,pk,instruments.instrument_id,,Draft,PK = sensor_id + cal_date + parameter + phase
+sensor_calibration,sensor_id,1,"Sensor make, model and serial or label (free text)",string,,max 100 chars,,no,,,,100,yes,ARS-EXO2-02,shared,pk,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 sensor_calibration,cal_date,2,Calibration/check date,date,,YYYY-MM-DD,,no,,,,,yes,2027-08-01,shared,pk,,,Draft,
 sensor_calibration,phase,3,Pre- or post-deployment,categorical,,pre | post | routine,sensor_calibration.phase,no,,,,,yes,pre,shared,pk,,Plan Sec.3,Draft,
 sensor_calibration,parameter,4,Parameter checked,categorical,,vocab:env_parameter,env_parameter,no,,,,,yes,ph_total,shared,pk,,,Draft,
@@ -291,22 +295,6 @@ experiments,assays,5,Semicolon list of tables expected,string,,,,no,,,,,yes,resa
 experiments,start_date,6,Start,date,,YYYY-MM-DD,,no,,,,,yes,2027-10-20,shared,,,,Proposed,
 experiments,end_date,7,End (NA while running),date,,YYYY-MM-DD,,no,,,,,no,,shared,,,,Proposed,
 experiments,status,8,Status,categorical,,planned | in_progress | complete,experiments.status,no,,,,,yes,complete,shared,,,,Proposed,
-experiments,contact_operator_id,9,Point of contact,string,,FK registry operator_id,,no,,,,,yes,VIMS-OP02,shared,,operators.operator_id,,Proposed,
+experiments,contact_operator_id,9,Point of contact: initials (free text; no registration),string,,max 100 chars,,no,,,,100,yes,ASH,shared,,,,Proposed,Was an operator ID until 2026-12-02; operators are no longer registered
 experiments,drive_folder,10,Link to the Drive folder with instrument exports and images,string,,,,no,,,,,no,,shared,,,,Proposed,
 experiments,notes,11,Free text,string,,max 500 chars,,no,,,,500,no,,shared,,,,Proposed,
-units,unit_id,1,Unit,string,,ID_Scheme: unit_id,,no,^(C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-(ATL|GULF|PAC)-[A-Z0-9]{3}-U[0-9]{3}$,,,,yes,C1-VIMS-ATL-YRK-U045,shared,pk,,,Proposed,Primary key
-units,family_id,2,Family (or POOLED),string,,ID_Scheme: family_id,,no,^((C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-F[0-9]{3}|POOLED)$,,,,yes,C1-VIMS-F012,shared,,,,Proposed,Used to aggregate phenotypes to families
-units,site_id,3,Site,string,,ID_Scheme: site_id,,no,^(ATL|GULF|PAC)-[A-Z0-9]{3}$,,,,yes,ATL-YRK,shared,,,,Proposed,
-units,priming_treatment,4,Treatment group,categorical,,vocab:priming_treatment,priming_treatment,no,,,,,yes,CTRL,shared,,,,Proposed,
-units,notes,5,Free text,string,,max 500 chars,,no,,,,500,no,,shared,,,,Proposed,
-operators,operator_id,1,Person,string,,{NODE}-OP{nn},,no,^(UW|VIMS|TAMU|ARS|NOAA|HUB)-OP[0-9]{2}$,,,,yes,VIMS-OP02,shared,pk,,ID_Scheme,Draft,Primary key; never reused
-operators,node,2,Home node,categorical,,UW | VIMS | TAMU | ARS | NOAA | HUB,operators.node,no,,,,,yes,VIMS,shared,,,,Draft,
-operators,role,3,Role,string,,,,no,,,,,yes,technician,shared,,,,Draft,
-operators,active,4,Currently active,boolean,,TRUE | FALSE,,no,,,,,yes,TRUE,shared,,,,Draft,
-instruments,instrument_id,1,Instrument or sensor,string,,{NODE}-{TYPE}{nn},,no,^(UW|VIMS|TAMU|ARS|NOAA)-[A-Z0-9]+(-[0-9]+)?$,,,,yes,VIMS-PR01,shared,pk,,ID_Scheme,Draft,Primary key
-instruments,node,2,Node,categorical,,vocab:node,node,no,,,,,yes,VIMS,shared,,,,Draft,
-instruments,type,3,Instrument type,string,,,,no,,,,,yes,plate_reader,shared,,,,Draft,
-instruments,make,4,Manufacturer,string,,,,no,,,,,yes,Agilent BioTek,shared,,,,Draft,
-instruments,model,5,Model,string,,,,no,,,,,yes,Synergy HTX,shared,,,,Draft,
-instruments,serial,6,Serial number,string,,,,no,,,,,no,,shared,,,,Draft,Used to check plate-reader exports against the run's instrument_id
-instruments,notes,7,Free text,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,

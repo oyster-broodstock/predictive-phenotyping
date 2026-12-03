@@ -1,8 +1,8 @@
 # Analysis outputs: C1-HUB-ring1
 
-Made on 2026-12-02 by `code/experiment_report.Rmd`, commit 0a89534. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
+Made on 2026-12-03 by `pipeline/experiment_report.Rmd`, commit 0266bf5. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
 
-Data report: [`data_report_C1-HUB-ring1_20261202.md`](../../../data_reports/hub/C1-HUB-ring1/data_report_C1-HUB-ring1_20261202.md)
+Data report: [`data_report_C1-HUB-ring1_20261203.md`](../../../data_reports/hub/C1-HUB-ring1/data_report_C1-HUB-ring1_20261203.md)
 
 ## Tables
 

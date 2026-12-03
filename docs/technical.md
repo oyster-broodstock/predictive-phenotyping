@@ -69,16 +69,17 @@ People upload four kinds of files into the experiment's `data/<NODE>/<EXP>/raw/`
 | File | Name | Holds |
 |---|---|---|
 | Plate-reader exports | `<YYYYMMDD>_plate<n>_T<hours>.<txt/csv/xlsx>`, date = the day the plate was started (also on a next-day `T24`) | One plate at one timepoint |
-| Plate metadata sheet(s) | `plate_metadata_<EXP>.csv` or `.xlsx` (several sheets starting `plate_metadata` are combined) | One row per used well: `date` (plate start date), `plate`, `well`, `well_type`, `unit_id`/`animal_id`, `temperature_c`, optional `exclude`/`exclude_reason`, run details (`operator_id`, `instrument_id`, `reagent_lot`, `resazurin_ug_ml`, `antibiotic`, `volume_ul`, `gain`, `protocol_version`, `sop_deviations`, optional `run_qc_flag`/`run_notes`), and any extra columns as treatment groups |
+| Plate metadata sheet(s) | `plate_metadata_<EXP>.csv` or `.xlsx` (several sheets starting `plate_metadata` are combined) | One row per used well: `date` (plate start date), `plate`, `well`, `well_type`, `family_id`, optional `unit_id` (free-text bag label)/`animal_id`, `temperature_c`, optional `exclude`/`exclude_reason`, run details (`reagent_lot`, `resazurin_ug_ml`, `antibiotic`, `volume_ul`, `protocol_version`, `sop_deviations`, optional `run_qc_flag`/`run_notes`), optional overrides of the node file (`operator`, `plate_reader`, `plate_reader_serial`, `gain`, `gear_type`, `site`, `oyster_source`), and any extra columns as treatment groups |
+| Node metadata file (in `metadata/`, not `raw/`) | `metadata/nodes/<NODE>.csv` | One row per period of a node's setup: `node`, `valid_from` (YYYY-MM-DD), `operator` (initials), `plate_reader` (required), `plate_reader_serial`, `gain`, `gear_type`, `site`, `oyster_source`, `notes` |
 | Temperature log(s) | `temperature_<EXP>.csv` or `.xlsx` (several are combined) | One row per reading: `experiment_id`, `date`, `plate`, `timepoint_h`, `well`, `temperature_c` (+ optional `read_time`, `instrument_id`, `operator_id`, `notes`); 3-5 wells per plate per timepoint. Read by `experiment_temperatures()` for the report; not a dictionary table |
 | Size sheet(s) | `sizes_<EXP>.csv` or `.xlsx` (several are combined) | One row per oyster well: `date`, `plate`, `well`, `shell_length_mm` (+ optional width, depth, weight, notes) |
 
 `build.Rmd` (run by `process.Rmd` for every experiment with plate metadata sheets) combines the sheets, then, for each plate start date:
 
 1. **Matches files to plates.** A plate is its start date (the 8 digits at the front of the export name) plus its label, so a label can be reused on another date. The timepoint is the `T<hours>` at the end of the export name; the plate label is the part of the name starting with `plate` (`20250610_21C_plate1_T0.txt` → plate `1`), or else the part between the date and the timepoint (`20260624_round1_T3.txt` → `round1`). Labels in the sheet are matched the same way, so `plate1`, `Plate 1` and `1` are the same plate. Exports with `EXCLUDED` in the name are skipped.
-2. **Makes runs.** Plates started on the same date at the same `temperature_c` are one run (or use a `run` column to split them differently). Run IDs are `{NODE}-RZ-{YYYYMMDD}-{nn}`, numbered in plate order (the run holding the lowest plate is 01); plate IDs are `{run_id}-P{n}` in natural order of their labels. Run details come from the sheet's columns; any that are missing are listed in the run's `notes` and the run is flagged 9 (or `run_qc_flag` when given).
+2. **Makes runs.** Plates started on the same date at the same `temperature_c` are one run (or use a `run` column to split them differently). Run IDs are `{NODE}-RZ-{YYYYMMDD}-{nn}`, numbered in plate order (the run holding the lowest plate is 01); plate IDs are `{run_id}-P{n}` in natural order of their labels. Run details come from the sheet's columns. The plate reader (`instrument_id`, `instrument_serial`), `gain`, `operator_id`, `gear_type`, `site` and `oyster_source` come from the node file row in force on the plate's start date (latest `valid_from` on or before it; `apply_node_setup()` in `build.Rmd`), unless the sheet has a value for that plate. Any required detail still missing is listed in the run's `notes` and the run is flagged 9 (or `run_qc_flag` when given).
 3. **Reads the exports** with the parser below, keeps only wells in the sheet, and flags overflow reads and `exclude` wells 4. Read times come from the export headers (converted with the node's time zone), or the date + nominal hours when an export has no clock time.
-4. **Builds measurements** from the size sheet: one per oyster well, linked to that well's reads. Oysters need no ID: an untagged oyster's `measurement_id` is its plate and well, `{plate_id}-{well}` (e.g. `UW-RZ-20271021-01-P3-B4`), so any number of oysters works; a tagged oyster's is `{animal_id}-{YYYYMMDD}-{nn}`. `unit_id` is optional and, when given, must be in `metadata/units.csv`. In the processed tables an oyster's `animal_key` is its `animal_id`, or `unit|P{n}-well` when it has a unit, or `P{n}-well` (with the `run_id`, unique).
+4. **Builds measurements** from the size sheet: one per oyster well, linked to that well's reads. Oysters need no ID: an untagged oyster's `measurement_id` is its plate and well, `{plate_id}-{well}` (e.g. `UW-RZ-20271021-01-P3-B4`), so any number of oysters works; a tagged oyster's is `{animal_id}-{YYYYMMDD}-{nn}`. `unit_id` is an optional free-text label (nothing is registered). In the processed tables an oyster's `animal_key` is its `animal_id`, or `unit|P{n}-well` when it has a unit, or `P{n}-well` (with the `run_id`, unique).
 
 All dates of an experiment are combined and written to `processed/resazurin_runs_*`, `resazurin_reads_*` and `measurements_*` (dated by the last run). A corrected sheet is uploaded as `..._v2.csv`; the highest version of each sheet is used. The same checks the validator reports on a pull request are in `check_experiment()`.
 
@@ -162,7 +163,7 @@ This re-runs `process.Rmd` and `validate.Rmd` for the experiment, then writes:
 
 The analysis folder is replaced on every run; data reports are kept, one per date, with a `README.md` index (newest first).
 
-**Groups and statistics.** Groups come from the data where they vary (`incubation_temp_c` across runs, `family_id` from the plate metadata sheets, `priming_treatment` in `metadata/units.csv`) and from the extra columns of the plate metadata sheets (e.g. `treatment`, `tumbled`, `line`). An extra column is used when it has 2 or more values and at most half as many values as animals. The response is each animal's AUC (`metabolism` when every animal has a shell size, otherwise `corrected_fc`). The model is a two-way ANOVA with interaction (additive with three or more factors). When there are at least three plates with two or more animals each, plate is an error stratum, giving the split-plot ANOVA: factors that change between plates (temperature) are tested against plate-to-plate variation, factors within plates (tumbling) against animal-to-animal variation. Pairwise comparisons are Holm-adjusted t-tests.
+**Groups and statistics.** Groups come from the data where they vary (`incubation_temp_c` across runs, `family_id` from the plate metadata sheets) and from the extra columns of the plate metadata sheets (e.g. `treatment`, `tumbled`, `line`). An extra column is used when it has 2 or more values and at most half as many values as animals. The response is each animal's AUC (`metabolism` when every animal has a shell size, otherwise `corrected_fc`). The model is a two-way ANOVA with interaction (additive with three or more factors). When there are at least three plates with two or more animals each, plate is an error stratum, giving the split-plot ANOVA: factors that change between plates (temperature) are tested against plate-to-plate variation, factors within plates (tumbling) against animal-to-animal variation. Pairwise comparisons are Holm-adjusted t-tests.
 
 **Automatically on pull requests.** The `Experiment reports` workflow (`.github/workflows/reports.yml`) runs this notebook for each experiment whose raw data a pull request changes, and commits the processed tables, analysis outputs and data report to the pull request. See [repo setup](#3-repo-setup-admins-one-time) for the one-time token it needs.
 
@@ -238,10 +239,8 @@ The build then applies **`dictionary_amendments.csv`**, which holds changes prop
 | `id_scheme.csv`, `conventions.csv`, `open_questions.csv` | Copied from the workbook | Generated |
 | `dictionary_amendments.csv` | Proposed changes not yet in the workbook | Data manager, via PR |
 | `experiments.csv` | Registry of repo experiment IDs | Uploader, in the first PR of an experiment |
-| `units.csv` | Interim registry of deployment units → family, site, treatment. Lookups to `deployment_units.unit_id` also check it. | Data manager / producing node |
-| `operators.csv` | Person IDs (`UW-OP04`). Names stay in the restricted roster on Drive. | Coordinator |
-| `ID_LOG.md` | Readable log of every code in use and the next free codes, built from the registries and the data by `pipeline/id_log.Rmd` | Generated (on every pull request) |
-| `instruments.csv` | Instrument and sensor IDs with make, model and serial. | Coordinator |
+| `nodes/<NODE>.csv` | Each node's setup, one row per period from `valid_from`: usual operator (initials), plate reader make/model and serial, gain, gear type, site, oyster source. Fills those run details for every plate started in that period; checked by the validator's *Node metadata files* section | Each node, via PR (add a row when something changes) |
+| `ID_LOG.md` | Readable log of every code in use, the next free codes and the node setups, built from `metadata/` and the data by `pipeline/id_log.Rmd` | Generated (on every pull request) |
 
 ### 2.2 How the workbook's rules are enforced
 
@@ -253,7 +252,7 @@ The build then applies **`dictionary_amendments.csv`**, which holds changes prop
 | `0-120`, `>0`, `-90 to 90` | `range` column, written in interval notation: `[0,120]`, `(0,)` |
 | `expected 111` | Warning if the value differs from what the SOP expects |
 | `max 500 chars` | Maximum length |
-| `FK table.field` | The value must exist in that table, or in that registry |
+| `FK table.field` | The value must exist in that table, or in `experiments.csv` |
 | required `Y` / `N` / `Cond` | `Y`: never blank. `NA` is allowed only when the record's `qc_flag` is 4 (fail) or 9 (missing). Blanks are never valid. |
 | access `Restricted` | The field must be `NA` in this repo |
 | table that is all Restricted / Confidential | The file is rejected anywhere in `data/` |
@@ -270,7 +269,8 @@ The build then applies **`dictionary_amendments.csv`**, which holds changes prop
 | `physiology.qc_flag`, `notes` | It was the only lab table without a flag |
 | `container_format` code `6_well` | The pipeline reads 96-, 48-, 24-, 12- and 6-well plates |
 | New processed tables `resazurin_metabolism`, `resazurin_curve_features` | Pipeline outputs (sormi 01.00 / 03.5) |
-| Registries `experiments`, `units`, `operators`, `instruments` | `operators` and `instruments` are the "registry" the ID scheme refers to. `experiments` and `units` serve the repo layout. |
+| Registry `experiments` | Serves the repo layout (one folder per experiment) |
+| No `units`, `operators` or `instruments` registries; `operator_id`, `instrument_id`, `sensor_id` and `unit_id` are free text (no FK, no ID pattern); `resazurin_runs` gains `instrument_serial`, `gear_type`, `site`, `oyster_source`; `experiments.contact_operator_id` holds initials | Each node describes its setup once in `metadata/nodes/<NODE>.csv`, which fills these run details, so people, plate readers and gear need no codes (2026-12-02). Field names are kept as in the workbook |
 
 ### 2.4 Differences from the workbook that need an EC decision
 

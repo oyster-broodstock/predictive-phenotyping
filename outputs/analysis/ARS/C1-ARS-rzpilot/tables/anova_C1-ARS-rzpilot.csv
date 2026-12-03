@@ -1,3 +1,4 @@
 metric,stratum,term,df,sum_sq,mean_sq,F,p,model
-metabolism,,treatment,1,9.82226388056446e-06,9.82226388056446e-06,0.181730627837182,0.674944673038742,y ~ treatment * priming_treatment
-metabolism,,Residuals,18,0.000972872607959962,5.40484782199979e-05,NA,NA,y ~ treatment * priming_treatment
+metabolism,,priming_treatment,1,9.82226388056446e-06,9.82226388056446e-06,0.179008613724486,0.681181299622863,y ~ priming_treatment + treatment + family_id
+metabolism,,family_id,8,0.000424169186588185,5.30211483235231e-05,0.966298846669635,0.509760038856248,y ~ priming_treatment + treatment + family_id
+metabolism,,Residuals,10,0.000548703421371778,5.48703421371778e-05,NA,NA,y ~ priming_treatment + treatment + family_id

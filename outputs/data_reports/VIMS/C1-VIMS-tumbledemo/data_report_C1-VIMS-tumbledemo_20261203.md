@@ -1,8 +1,8 @@
 # Data report: C1-VIMS-tumbledemo
 
-2026-12-03 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit 8df4074
+2026-12-03 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit 0266bf5
 
-**C1-VIMS-tumbledemo** (VIMS node) has 50 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261112), 12 plate(s) and 99 animal(s) analysed. Validation: **0 error(s)**, 3 warning(s) for this experiment. ANOVA on AUC (corrected_fc): temp_c (between plates) F = 1.898, p = 0.211; tumbled (between plates) F = 0.2399, p = 0.639; temp_c:tumbled (between plates) F = 0.261, p = 0.625; tumbled (within plates) F = 7.023, p = 0.010; temp_c:tumbled (within plates) F = 0.07288, p = 0.788.
+**C1-VIMS-tumbledemo** (VIMS node) has 50 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261112), 12 plate(s) and 99 animal(s) analysed. Validation: **0 error(s)**, 2 warning(s) for this experiment. ANOVA on AUC (corrected_fc): temp_c (between plates) F = 1.898, p = 0.211; tumbled (between plates) F = 0.2399, p = 0.639; temp_c:tumbled (between plates) F = 0.261, p = 0.625; tumbled (within plates) F = 7.023, p = 0.010; temp_c:tumbled (within plates) F = 0.07288, p = 0.788.
 
 > **Note:** No shell sizes, so results use the blank-corrected fold change (`corrected_fc`), not size-normalized metabolism.
 
@@ -15,8 +15,8 @@
 | cycle | C1 |
 | title | USDA team demo: tumbled vs not tumbled oysters at 36 and ~24 C (12-well plates) |
 | assays | resazurin_runs;resazurin_reads |
-| start_date | 11/12/26 |
-| end_date | 11/12/26 |
+| start_date | 2026-11-12 |
+| end_date | 2026-11-12 |
 | status | complete |
 | contact_operator_id | VIMS-OP01 |
 | drive_folder | NA |
@@ -43,16 +43,15 @@ Experiment README: [README.md](../../../../data/VIMS/C1-VIMS-tumbledemo/README.m
 
 | level | file | row | field | message |
 |---|---|---|---|---|
-| WARNING | data/VIMS/C1-VIMS-tumbledemo/processed/resazurin_runs_C1-VIMS-tumbledemo_20261112_v1.csv | 2,3 | run_date | run_date is outside the experiment's start/end dates in metadata/experiments.csv |
 | WARNING | data/VIMS/C1-VIMS-tumbledemo/raw |  |  | No size sheet (sizes_C1-VIMS-tumbledemo.csv): results will not be normalized by shell size |
 | WARNING | data/VIMS/C1-VIMS-tumbledemo/raw/20261112_plate9_T1.xlsx |  |  | 1 plate(s) have no T0 file, so their first read is used as the baseline (20261112 plate 9: T1). If the first read really was at 0 h, rename it T0 |
 
 ## Resazurin runs
 
-| run_id | run_date | temp_c | format | plates | timepoints_h | sample_wells | blank_wells | reads_flagged | operator | instrument | qc_flag |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| VIMS-RZ-20261112-01 | 2026-11-12 | 36 | 12_well | 6 | 0, 1, 2, 3 | 54 | 18 | 0 | VIMS-OP01 | VIMS-PR02 | 9 |
-| VIMS-RZ-20261112-02 | 2026-11-12 | 24 | 12_well | 6 | 0, 1, 2, 3 | 54 | 18 | 0 | VIMS-OP01 | VIMS-PR02 | 9 |
+| run_id | run_date | temp_c | format | plates | timepoints_h | sample_wells | blank_wells | reads_flagged | operator | plate_reader | gear | site | oyster_source | qc_flag |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| VIMS-RZ-20261112-01 | 2026-11-12 | 36 | 12_well | 6 | 0, 1, 2, 3 | 54 | 18 | 0 | VIMS-OP01 | VIMS-PR02 | NA | NA | NA | 9 |
+| VIMS-RZ-20261112-02 | 2026-11-12 | 24 | 12_well | 6 | 0, 1, 2, 3 | 54 | 18 | 0 | VIMS-OP01 | VIMS-PR02 | NA | NA | NA | 9 |
 
 Required run fields still `NA` (the validator allows these only when the run is flagged 4 or 9):
 

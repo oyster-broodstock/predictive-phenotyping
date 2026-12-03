@@ -1,3 +1,9 @@
 group,monotonic_increase,rise_then_depress
-treatment CTRL · priming_treatment CTRL,10,0
-treatment LOWSAL · priming_treatment LOWSAL,8,1
+priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001,3,0
+priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002,2,0
+priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003,3,0
+priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005,2,0
+priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001,2,0
+priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002,2,1
+priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003,1,0
+priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004,3,0

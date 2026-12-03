@@ -1,45 +1,45 @@
 table,record,qc_flag,notes,file
-measurements,C1-VIMS-ATL-HUN-U013-20271020-01,3,"MOCK DATA; length re-measured, possible transcription error",data/VIMS/C1-VIMS-rzpilot/processed/measurements_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U009|P1-B3 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U010|P1-B4 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U011|P1-B5 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U012|P1-B6 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U013|P1-C1 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3; size measurement C1-VIMS-ATL-HUN-U013-20271020-01 flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U014|P1-C2 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U015|P1-C3 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U016|P1-C4 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U001|P1-A1 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U001|P1-C5 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U002|P1-A2 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U002|P1-C6 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U003|P1-A3 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U003|P1-D1 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U004|P1-A4 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U004|P1-D2 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U005|P1-A5 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U006|P1-A6 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U007|P1-B1 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U008|P1-B2 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U009|P1-B3 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U010|P1-B4 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U011|P1-B5 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U012|P1-B6 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U013|P1-C1 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3; size measurement C1-VIMS-ATL-HUN-U013-20271020-01 flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U014|P1-C2 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U015|P1-C3 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-HUN-U016|P1-C4 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U001|P1-A1 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U001|P1-C5 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U002|P1-A2 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U002|P1-C6 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U003|P1-A3 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U003|P1-D1 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U004|P1-A4 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U004|P1-D2 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U005|P1-A5 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U006|P1-A6 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U007|P1-B1 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_curve_features,C1-VIMS-ATL-YRK-U008|P1-B2 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+measurements,VIMS-RZ-20271020-01-P1-C1,3,"MOCK DATA; length re-measured, possible transcription error",data/VIMS/C1-VIMS-rzpilot/processed/measurements_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A1 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A2 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A3 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A4 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A5 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A6 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B1 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B2 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B3 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B4 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B5 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B6 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C1 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3; size measurement VIMS-RZ-20271020-01-P1-C1 flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C2 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C3 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C4 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C5 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C6 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-D1 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-D2 | VIMS-RZ-20271020-01 | corrected_fc,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A1 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A2 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A3 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A4 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A5 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-A6 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B1 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B2 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B3 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B4 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B5 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-B6 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C1 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3; size measurement VIMS-RZ-20271020-01-P1-C1 flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C2 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C3 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C4 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C5 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-C6 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-D1 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_curve_features,P1-D2 | VIMS-RZ-20271020-01 | metabolism,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_curve_features_C1-VIMS-rzpilot_20271020_v1.csv
 resazurin_metabolism,VIMS-RZ-20271020-01 | VIMS-RZ-20271020-01-P1 | A1 | 0,3,see resazurin_summary for this animal,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_metabolism_C1-VIMS-rzpilot_20271020_v1.csv
 resazurin_metabolism,VIMS-RZ-20271020-01 | VIMS-RZ-20271020-01-P1 | A2 | 0,3,see resazurin_summary for this animal,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_metabolism_C1-VIMS-rzpilot_20271020_v1.csv
 resazurin_metabolism,VIMS-RZ-20271020-01 | VIMS-RZ-20271020-01-P1 | A3 | 0,3,see resazurin_summary for this animal,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_metabolism_C1-VIMS-rzpilot_20271020_v1.csv
@@ -141,23 +141,23 @@ resazurin_metabolism,VIMS-RZ-20271020-01 | VIMS-RZ-20271020-01-P1 | C6 | 4,3,see
 resazurin_metabolism,VIMS-RZ-20271020-01 | VIMS-RZ-20271020-01-P1 | D1 | 4,3,see resazurin_summary for this animal,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_metabolism_C1-VIMS-rzpilot_20271020_v1.csv
 resazurin_metabolism,VIMS-RZ-20271020-01 | VIMS-RZ-20271020-01-P1 | D2 | 4,3,see resazurin_summary for this animal,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_metabolism_C1-VIMS-rzpilot_20271020_v1.csv
 resazurin_runs,VIMS-RZ-20271020-01,3,Incubator drifted to 21.4 C between 3 h and 4 h reads; plates: 1 = P1; built from 5 export(s) started 20271020 (grid),data/VIMS/C1-VIMS-rzpilot/processed/resazurin_runs_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-HUN-U009|P1-B3 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-HUN-U010|P1-B4 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-HUN-U011|P1-B5 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-HUN-U012|P1-B6 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-HUN-U013|P1-C1 | VIMS-RZ-20271020-01,3,run flagged 3; size measurement C1-VIMS-ATL-HUN-U013-20271020-01 flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-HUN-U014|P1-C2 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-HUN-U015|P1-C3 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-HUN-U016|P1-C4 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U001|P1-A1 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U001|P1-C5 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U002|P1-A2 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U002|P1-C6 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U003|P1-A3 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U003|P1-D1 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U004|P1-A4 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U004|P1-D2 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U005|P1-A5 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U006|P1-A6 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U007|P1-B1 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
-resazurin_summary,C1-VIMS-ATL-YRK-U008|P1-B2 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-A1 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-A2 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-A3 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-A4 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-A5 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-A6 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-B1 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-B2 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-B3 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-B4 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-B5 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-B6 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-C1 | VIMS-RZ-20271020-01,3,run flagged 3; size measurement VIMS-RZ-20271020-01-P1-C1 flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-C2 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-C3 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-C4 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-C5 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-C6 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-D1 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv
+resazurin_summary,P1-D2 | VIMS-RZ-20271020-01,3,run flagged 3,data/VIMS/C1-VIMS-rzpilot/processed/resazurin_summary_C1-VIMS-rzpilot_20271020_v1.csv

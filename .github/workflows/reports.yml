@@ -1,6 +1,6 @@
 name: Experiment reports
 
-# When a pull request adds or changes raw data, re-process the experiments it touches, write their
+# When a pull request adds or changes raw data (or a node file in metadata/nodes/), re-process the experiments it touches, write their
 # analysis tables, figures and dated data report (pipeline/experiment_report.Rmd), and commit them to the
 # pull request, so the data manager reads the report while reviewing.
 #
@@ -52,8 +52,12 @@ jobs:
           INPUT: ${{ inputs.experiment }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
-            list=$(git diff --name-only "origin/$BASE...HEAD" -- 'data/*/*/raw/*' | awk -F/ 'NF>=4 {print $3}' | sort -u | paste -sd, -)
-            [ -n "$list" ] || { echo "No raw data changed"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; }
+            # experiments whose raw files changed, plus every experiment of a node whose metadata/nodes/<NODE>.csv changed
+            raw=$(git diff --name-only "origin/$BASE...HEAD" -- 'data/*/*/raw/*' | awk -F/ 'NF>=4 {print $3}')
+            nodes=$(git diff --name-only "origin/$BASE...HEAD" -- 'metadata/nodes/*.csv' | sed -E 's#^metadata/nodes/([A-Za-z]+)\.csv$#\1#')
+            fromnodes=$(for n in $nodes; do d="$n"; [ "$n" = "HUB" ] && d="hub"; for e in data/"$d"/*/raw; do [ -d "$e" ] && echo "$e" | awk -F/ '{print $3}'; done; done)
+            list=$(printf '%s\n%s\n' "$raw" "$fromnodes" | grep -v '^$' | sort -u | paste -sd, -)
+            [ -n "$list" ] || { echo "No raw data or node file changed"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; }
           else
             list="$INPUT"
           fi

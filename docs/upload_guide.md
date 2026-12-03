@@ -51,7 +51,7 @@ The repository ("repo") is a shared folder that remembers every change ever made
 
 1. **Make a GitHub account** at [github.com/signup](https://github.com/signup), with your university email.
 2. **Send your username to the lead data manager** to be added to `oyster-broodstock/predictive-phenotyping`. Accept the email invitation.
-3. **Get your operator ID** (e.g. `UW-OP05`) from the data manager. Data files use it instead of your name. It's listed in the [ID log](../metadata/ID_LOG.md#operators).
+3. **Use your initials** (e.g. `ASH`) wherever a sheet asks who did something. Nothing needs registering: there are no person codes.
 4. **Bookmark the repo:** `https://github.com/oyster-broodstock/predictive-phenotyping`.
 5. 🖥 **Desktop only:** install [GitHub Desktop](https://desktop.github.com) and sign in (**GitHub Desktop → Settings → Accounts**; Windows: **File → Options → Accounts**). Then **File → Clone repository… → GitHub.com** tab → `oyster-broodstock/predictive-phenotyping` → **Clone**. It lands in `Documents/GitHub/predictive-phenotyping`, a normal folder you can open in Finder or File Explorer.
 
@@ -85,8 +85,8 @@ data/<NODE>/<EXPERIMENT_ID>/raw/
 
 - [ ] **Choose the experiment ID:** `C{cycle}-{NODE}-{shortname}`, e.g. `C1-UW-heatpriming`. Shortname: lowercase letters and numbers only. Check it isn't taken in the [ID log](../metadata/ID_LOG.md#experiments).
   - One experiment = one ID = one folder, however many days it runs. A different experiment (different question or different oysters) gets a new ID and its own folder.
-- [ ] **Know your IDs:** your operator ID (e.g. `UW-OP04`) and the plate reader's instrument ID (e.g. `UW-PR01`), from the [ID log](../metadata/ID_LOG.md). Missing? Ask the data manager.
-- [ ] **No ID for each oyster is needed.** Every oyster is identified by its plate and well. Just know which **family** (and treatment) each oyster belongs to. Optional: if you track the bag/tray an oyster came from, its unit ID (e.g. `C1-UW-PAC-NET-U001`) can go in a `unit_id` column, but then the unit must be listed in [`metadata/units.csv`](../metadata/units.csv) (next free number in the [ID log](../metadata/ID_LOG.md#next-free-codes)); a tagged oyster's tag can go in `animal_id`.
+- [ ] **Check your node's metadata file**, [`metadata/nodes/<NODE>.csv`](../metadata/nodes/) (e.g. [`UW.csv`](../metadata/nodes/UW.csv)). It describes your node's setup once, so the plate sheet doesn't have to repeat it on every row: the **plate reader** (make and model, serial, gain), the usual **operator** (initials), and the **gear, site and oyster source**. If something has changed (a new plate reader, oysters from a new source), **add a row** to it in your upload's pull request, as in [section 4, step 3](#step-3-new-experiment-register-it-same-branch).
+- [ ] **No ID for each oyster is needed.** Every oyster is identified by its plate and well. Just know which **family** (and treatment) each oyster belongs to. Optional: a bag or tray label can go in a `unit_id` column (any text, nothing to register), and a tagged oyster's tag in `animal_id`.
 - [ ] **Download the three templates** (open each, then click **Download raw file** ↓): [`plate_metadata_TEMPLATE.csv`](templates/plate_metadata_TEMPLATE.csv), [`sizes_TEMPLATE.csv`](templates/sizes_TEMPLATE.csv) and [`temperature_TEMPLATE.csv`](templates/temperature_TEMPLATE.csv).
 - [ ] **Have a thermometer or probe ready** to measure the temperature in 3-5 wells of every plate at every read.
 - [ ] **Make a folder named `raw`** on your computer. Everything for this experiment goes in it, with no folders inside.
@@ -126,29 +126,28 @@ One sheet for the whole experiment: **one row for every used well**, on every pl
   | `well` | The well | `A1` (or `A01`) |
   | `well_type` | `sample` (an oyster), `blank` or `standard` | `sample` |
   | `family_id` | The oyster's family (any label your node uses); empty for blanks | `C1-UW-F035` or `35` |
-  | `unit_id` | Optional: the bag/tray from `units.csv`, if you track it; empty for blanks | `C1-UW-PAC-NET-U001` |
+  | `unit_id` | Optional: the bag or tray label, any text; empty for blanks | `bag 3` |
   | `animal_id` | Only if the oyster has its own tag | `C1-UW-F012-T0031` |
   | `temperature_c` | Incubation temperature of the plate, °C, number only | `36` |
   | `exclude`, `exclude_reason` | `TRUE` and why, for a bad well (gaping, dead, spilled); otherwise empty | `TRUE`, `gaping before T0` |
   | `notes` | Anything else about the well | |
 
-- [ ] **Add a column for each treatment to compare**, with any name: `treatment`, `line`, `tank`, `tumbled` … The data report compares the groups in these columns, and the families in `family_id` (priming treatment from `units.csv` is added automatically).
+- [ ] **Add a column for each treatment to compare**, with any name: `treatment`, `line`, `tank`, `tumbled` … The data report compares the groups in these columns, and the families in `family_id`.
 - [ ] **Fill in the run details** on every row (copy each value down):
 
   | Column | What to write | Example |
   |---|---|---|
-  | `operator_id` | Who ran the plates | `UW-OP04` |
-  | `instrument_id` | Plate reader | `UW-PR01` |
   | `reagent_lot` | Resazurin lot | `R-27-001A` |
   | `resazurin_ug_ml` | Resazurin concentration (µg/mL) | `111` |
   | `antibiotic` | Antibiotic in the solution, or `none` | `none` |
   | `volume_ul` | Volume per well (µL) | `1000` |
-  | `gain` | Plate-reader gain, if the export doesn't record it | `100` |
   | `protocol_version` | SOP version | `1.0.0` |
   | `sop_deviations` | Every departure from the SOP, or `none` | `incubated 4 h instead of 6 h` |
   | `run_qc_flag`, `run_notes` | Optional: `3` (suspect) or `4` (failed) for the whole run, with the reason | `3`, `incubator drifted to 21.4 C` |
 
   Values may differ between plates (e.g. a new reagent lot on day 2) but must be the same for every well of one plate. Unknown? Leave it empty: the run is flagged `9` (missing information) and the report lists what's missing.
+
+  **Not in this sheet:** the plate reader, gain, operator, gear, site and oyster source. They come from your node's file, [`metadata/nodes/<NODE>.csv`](../metadata/nodes/), using its row in force on each plate's start date. If one plate differs (a borrowed plate reader, someone else ran it), add a column with the node file's name for it (`operator`, `plate_reader`, `plate_reader_serial`, `gain`, `gear_type`, `site` or `oyster_source`) and fill it in for that plate: the sheet's value wins.
 - [ ] **Save it** as `plate_metadata_<EXPERIMENT_ID>.csv` (or `.xlsx`, first sheet only) in `raw`.
 
 Plates started the same day **at the same temperature** become one run (IDs like `UW-RZ-20271021-01`, made by the code). Empty cells are fine in this sheet, and column names are matched loosely (`Temperature` works for `temperature_c`), but copying the template's header is safest.
@@ -188,7 +187,7 @@ One log for the whole experiment: at **every timepoint**, measure the temperatur
   | `timepoint_h` | Hours since T0, as in the file name's `T<hours>` (`T1.5` → `1.5`) | `0`, `1`, `24` |
   | `well` | The well the reading was taken in | `C5` |
   | `temperature_c` | The temperature, °C, number only | `36.2` |
-  | `read_time`, `instrument_id`, `operator_id`, `notes` | Optional: clock time, thermometer, who measured, anything else | `10:01`, , `UW-OP04` |
+  | `read_time`, `instrument_id`, `operator_id`, `notes` | Optional: clock time, thermometer, initials of who measured, anything else | `10:01`, `probe 2`, `ASH` |
 
 - [ ] **Save it** as `temperature_<EXPERIMENT_ID>.csv` (or `.xlsx`) in `raw`.
 
@@ -200,10 +199,11 @@ The check warns you (it doesn't block the upload) when a plate has fewer than 3 
 - [ ] Every plate-reader file name **starts with a date** and **ends with `_T<hours>`**.
 - [ ] Every date + plate in the file names has rows in the metadata sheet, and every date + plate in the sheet has files.
 - [ ] Every plate has a `T0` file.
-- [ ] Every `sample` well has a `family_id` (and, if you use `unit_id`, that unit is in `metadata/units.csv`) and a row in the size sheet.
+- [ ] Every `sample` well has a `family_id` and a row in the size sheet.
+- [ ] Your node's file, `metadata/nodes/<NODE>.csv`, has a row in force on every plate's start date, with the right plate reader, gear, site and oyster source.
 - [ ] Every plate has 3-5 temperature readings at every timepoint in the temperature log.
 - [ ] `sop_deviations` is filled in (`none` if the SOP was followed).
-- [ ] No people's names anywhere: use operator IDs.
+- [ ] No people's full names anywhere: use initials.
 - [ ] Photos, notebook scans and PDFs are **not** in `raw`: they go in the experiment's Drive folder, `Oyster CAP/03_supporting_data/<NODE>/<EXPERIMENT_ID>/`.
 
 Then upload, as in [section 4](#4-uploading-step-by-step).
@@ -234,7 +234,7 @@ Tissue samples, physiology assays, and shell sizes measured without a resazurin 
   | **Dates `YYYY-MM-DD`**; date-times with the UTC offset (sensors: UTC with `Z`) | One format, nodes in different time zones | `2027-10-21`, `2027-10-21T09:00:00-07:00` |
   | **Numbers only** in number columns: `.` for decimals, no units in cells (the unit is in the column name) | So they can be calculated | `shell_length_mm` = `37.1` |
   | **Categorical values copied from [`vocab.csv`](../metadata/vocab.csv)**, capitals included | `CTRL` and `control` would be two groups | `CTRL`, `mantle` |
-  | **People are operator IDs**, never names | Privacy | `UW-OP04` |
+  | **People are initials**, never full names | Privacy | `ASH` |
   | **`qc_flag`**: `1` pass, `2` not checked, `3` suspect, `4` fail, `9` missing. Flags `3` and `4` need the reason in `notes` | Bad data are flagged, never deleted | `shell cracked during handling` |
   | A **required** column may be `NA` only if that row's `qc_flag` is `4` or `9` | Missing information is marked as missing | |
   | **`sop_deviations`**: every departure from the SOP, or exactly `none` | Deviations are data | |
@@ -283,9 +283,9 @@ Tissue samples, physiology assays, and shell sizes measured without a resazurin 
 
 ### Step 3: New experiment? Register it (same branch)
 
-Skip this if the experiment is already in the [ID log](../metadata/ID_LOG.md#experiments). Otherwise add, **on your branch**:
+Skip items 1 and 2 if the experiment is already in the [ID log](../metadata/ID_LOG.md#experiments). Otherwise add, **on your branch**:
 
-1. **A row in [`metadata/experiments.csv`](../metadata/experiments.csv).** 🌐 Switch to your branch, open the file, click the **pencil ✎**, copy the last line onto a new line and change the values, then **Commit changes… → Commit directly to the `upload/…` branch**. 🖥 Edit it in a text editor, then commit and push. Put a value containing a comma in double quotes. **Never open `experiments.csv` or `units.csv` in Excel**: saving turns every date in the file into `10/22/27` and the check fails.
+1. **A row in [`metadata/experiments.csv`](../metadata/experiments.csv).** 🌐 Switch to your branch, open the file, click the **pencil ✎**, copy the last line onto a new line and change the values, then **Commit changes… → Commit directly to the `upload/…` branch**. 🖥 Edit it in a text editor, then commit and push. Put a value containing a comma in double quotes. **Never open `experiments.csv` or a node file in Excel**: saving turns every date in the file into `10/22/27` and the check fails.
 
    | Column | What to write | Example |
    |---|---|---|
@@ -296,12 +296,27 @@ Skip this if the experiment is already in the [ID log](../metadata/ID_LOG.md#exp
    | `assays` | Tables expected, separated by `;` (resazurin: `resazurin_runs;resazurin_reads;measurements`) | `resazurin_runs;resazurin_reads;measurements` |
    | `start_date`, `end_date` | `YYYY-MM-DD`; `end_date` is `NA` while it's running | `2027-10-21`, `NA` |
    | `status` | `planned`, `in_progress` or `complete` | `in_progress` |
-   | `contact_operator_id` | The main contact's operator ID | `UW-OP04` |
+   | `contact_operator_id` | The main contact's initials | `ASH` |
    | `drive_folder` | Link to the Drive folder with photos and scans, or `NA` | `https://drive.google.com/…` |
    | `notes` | Anything else, or `NA` | `NA` |
 
 2. **The experiment README:** copy [`templates/experiment_README.md`](templates/experiment_README.md) to `data/<NODE>/<EXPERIMENT_ID>/README.md` and fill in every section (purpose, oysters, design, deviations, data quality, change log, Drive link). Write for someone reading it in five years. Example: [`C1-VIMS-tumbledemo`](../data/VIMS/C1-VIMS-tumbledemo/README.md).
-3. **New gear units**, only if you use the optional `unit_id` column, in [`metadata/units.csv`](../metadata/units.csv) (`unit_id, family_id, site_id, priming_treatment, notes`; `family_id` may be `POOLED`). New operator or instrument IDs are added by the data manager (`operators.csv`: `operator_id, node, role, active`, names stay on Drive; `instruments.csv`: `instrument_id, node, type, make, model, serial, notes`).
+3. **Your node's setup, if it changed** (do this for any upload, new experiment or not). Open [`metadata/nodes/<NODE>.csv`](../metadata/nodes/) the same way as `experiments.csv` (✎ editor or a text editor, never Excel). If the plate reader, usual operator, gear, site or oyster source is different from the last row, **add a new row** with the date the change started in `valid_from`. Don't edit the old row: it still describes the earlier runs. A node with no file yet copies [`templates/node_TEMPLATE.csv`](templates/node_TEMPLATE.csv) to `metadata/nodes/<NODE>.csv`.
+
+   | Column | What to write | Example |
+   |---|---|---|
+   | `node` | Your node, as in the file name | `UW` |
+   | `valid_from` | First day this setup was used, `YYYY-MM-DD` | `2027-10-01` |
+   | `operator` | Initials of who usually runs the plates, or `NA` | `ASH` |
+   | `plate_reader` | Make and model (**required**) | `Agilent BioTek Synergy HTX` |
+   | `plate_reader_serial` | Serial number, or `NA` | `1234567` |
+   | `gain` | Gain used, if the exports don't record it, or `NA` | `100` |
+   | `gear_type` | What the oysters are held in | `bag`, `upweller`, `tray` |
+   | `site` | Where the oysters are held | `PAC-NET` |
+   | `oyster_source` | Hatchery, cohort or broodstock line | `UW hatchery 2027 cohort` |
+   | `notes` | Anything else, or `NA` | `NA` |
+
+   A run uses the row whose `valid_from` is the latest on or before the plate's start date.
 
 ### Step 4: Open the pull request
 
@@ -366,7 +381,8 @@ Fix each problem as in [Step 6](#step-6-fix-anything-the-reviewer-asks-for). **E
 | WARNING `No temperature log` / `fewer than 3 readings` / `averaged more than 2 °C from their target` | Temperatures are missing, too few, or off target | Add the readings; for a real excursion, explain it in `sop_deviations` or `run_notes` |
 | `Don't upload this table: it is built by code` | A `resazurin_runs`/`resazurin_reads`/`measurements` table built by code is in `raw/` | Remove it |
 | `raw/ has no subfolders` | A file is in a folder inside `raw/` | Move it directly into `raw/` |
-| `Value not found in … - add it to metadata/… first` | A unit, operator or instrument isn't registered | Add it to that registry, or ask the data manager |
+| `Value not found in … - add it to metadata/… first` | A value must match an existing record (e.g. the experiment) | Add it there first |
+| `No node metadata file` / `No row in metadata/nodes/<NODE>.csv is in force for plates started …` | Your node has no setup file, or none of its rows starts on or before that plate's start date | Add the file or a row with an earlier `valid_from` ([Step 3](#step-3-new-experiment-register-it-same-branch), item 3) |
 | `Experiment is not registered` | No row in `experiments.csv` | Do [Step 3](#step-3-new-experiment-register-it-same-branch) |
 | `Experiment folder needs a README.md` / `rename … to README.md` | README missing, or saved under another name (e.g. `experiment_README.md`) | Name it exactly `README.md`, in the experiment folder |
 | `Blank cell - write NA …` | Empty cells in a standard table | Type `NA` in them |
@@ -375,8 +391,8 @@ Fix each problem as in [Step 6](#step-6-fix-anything-the-reviewer-asks-for). **E
 | `File name must be {table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv` | A table's name is wrong | Rename it and upload it again |
 | `Required value is NA` | A required column is `NA` | Fill it in; if truly unknown, set the row's `qc_flag` to `9` and say why in `notes` |
 | `qc_flag 3/4 needs an explanation in notes` | A flagged row has no reason | Write the reason in `notes` (`run_notes` for `run_qc_flag`) |
-| `Date must be YYYY-MM-DD` | Excel changed a date (in `metadata/experiments.csv` Excel rewrites **every** row's dates) | Fix the dates in GitHub's ✎ editor or a text editor; never save registries in Excel ([Excel tips](#3-other-data-tables)) |
-| `… must be the same for every well of a plate` | Run details (`temperature_c`, `operator_id`, `reagent_lot` …) differ between wells of one plate | Make them the same for the whole plate; a plate at another temperature needs its own plate label |
+| `Date must be YYYY-MM-DD` | Excel changed a date (in `metadata/experiments.csv` Excel rewrites **every** row's dates) | Fix the dates in GitHub's ✎ editor or a text editor; never save `experiments.csv` or node files in Excel ([Excel tips](#3-other-data-tables)) |
+| `… must be the same for every well of a plate` | Run details (`temperature_c`, `operator`, `reagent_lot` …) differ between wells of one plate | Make them the same for the whole plate; a plate at another temperature needs its own plate label |
 | WARNING `plate(s) have no T0 file, so their first read is used as the baseline` | The first read isn't named `T0` | Fine if the first read really was later (e.g. `T0.5`); otherwise rename it `T0` |
 | `Committed raw file was modified` | You edited an already-merged file | Undo it and add a `_v2` instead ([section 6](#6-adding-more-later-and-fixing-mistakes)) |
 
@@ -394,16 +410,12 @@ Merged files in `raw/` are **never edited**, so there's always a record of what 
 
 ## 7. Names and IDs
 
-Type IDs exactly: **capital letters** for codes (`UW`, `RZ`, `ATL`) and the **hyphens** shown. **Every code in use, and the next free code for each node, is in the [ID log](../metadata/ID_LOG.md)**; how each is built is in [`metadata/id_scheme.csv`](../metadata/id_scheme.csv). **Never reuse an ID**, even after the original is gone.
+**People, plate readers, gear, bags and sites have no codes**: describe them once in your node's file, `metadata/nodes/<NODE>.csv`, and use initials for people. For the codes that remain, type them exactly: **capital letters** for codes (`UW`, `RZ`, `ATL`) and the **hyphens** shown. **Every code in use, and the next free code for each node, is in the [ID log](../metadata/ID_LOG.md)**; how each is built is in [`metadata/id_scheme.csv`](../metadata/id_scheme.csv). **Never reuse an ID**, even after the original is gone.
 
 | ID | Pattern | Example | Who makes it |
 |---|---|---|---|
 | Experiment | `C{cycle}-{NODE}-{shortname}` (shortname: lowercase letters and numbers, e.g. `heatpriming`, `rzpilot`, `larvae2027`) | `C1-UW-heatpriming` | You (check the ID log) |
-| Operator (person) | `{NODE}-OP{nn}` | `UW-OP04` | Data manager / Coordinator |
-| Instrument | `{NODE}-{TYPE}{nn}` (PR = plate reader) | `UW-PR01` | Data manager / Coordinator |
-| Site | `{REGION}-{SITE3}` | `PAC-NET`, `ATL-YRK` | Coordinator |
-| Family | `{CYCLE}-{NODE}-F{nnn}` | `C1-VIMS-F012` | Producing node |
-| Gear unit (optional for resazurin) | `{CYCLE}-{NODE}-{site_id}-U{nnn}`; must match the physical label | `C1-VIMS-ATL-YRK-U045` | Producing node |
+| Family | `{CYCLE}-{NODE}-F{nnn}` (or your node's own family label) | `C1-VIMS-F012` | Producing node |
 | Tagged animal | `{family_id}-T{nnnn}` | `C1-ARS-F031-T0458` | Producing node |
 | Tissue sample | `{CYCLE}-{NODE}-S{nnnnn}` | `C1-UW-S00412` | Pre-printed labels |
 | Resazurin run / plate | `{NODE}-RZ-{YYYYMMDD}-{nn}` / `{run_id}-P{n}` | `UW-RZ-20271021-01-P3` | The code: one run per start date and temperature |
@@ -447,6 +459,7 @@ Anything else: ask in the project Slack channel, with your pull request link.
 | Resazurin files | `<start date>_plate<n>_T<hours>.txt` · `plate_metadata_<EXP>.csv` · `sizes_<EXP>.csv` · `temperature_<EXP>.csv` |
 | Other tables | `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v1.csv` (date = day collected) |
 | Codes | [ID log](../metadata/ID_LOG.md) |
+| Plate reader, operator, gear, site, oyster source | Once per node in [`metadata/nodes/<NODE>.csv`](../metadata/nodes/); add a row with a new `valid_from` when something changes |
 | Branch / PR title | `upload/<EXPERIMENT_ID>-<YYYYMMDD>` / `<EXPERIMENT_ID> <what> <date>` |
 | Empty cell | `NA` in tables (empty is fine in the resazurin sheets) |
 | Dates | `YYYY-MM-DD` in tables; `YYYYMMDD` in file names and the resazurin sheets |

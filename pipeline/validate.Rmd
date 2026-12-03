@@ -10,7 +10,7 @@ params:
   allow_raw_changes: FALSE
 ---
 
-This notebook checks every data file in the repo against the Oyster CAP data dictionary. All rules come from `metadata/`: `data_dictionary.csv`, `tables.csv`, `vocab.csv` and the registries. Those files are built from the EC-reviewed workbook by `pipeline/tools/build_dictionary.py`. The **[Result](#result)** section at the end lists every problem, with file, row and column.
+This notebook checks every data file in the repo against the Oyster CAP data dictionary. All rules come from `metadata/`: `data_dictionary.csv`, `tables.csv`, `vocab.csv`, the experiment registry and the node metadata files. Those files are built from the EC-reviewed workbook by `pipeline/tools/build_dictionary.py`. The **[Result](#result)** section at the end lists every problem, with file, row and column.
 
 **How to run it**
 
@@ -226,7 +226,7 @@ check_table <- function(path, table) {
 
 # Registries
 
-These are `metadata/experiments.csv`, `units.csv`, `operators.csv` and `instruments.csv`.
+The only registry is `metadata/experiments.csv`. People, plate readers, gear and oyster sources aren't registered: they are described once per node in `metadata/nodes/<NODE>.csv` (next section).
 
 ```{r registries}
 reg <- list()
@@ -240,6 +240,36 @@ if (!is.null(experiments)) {
   done_no_end <- experiments$status == "complete" & is_na(experiments$end_date)
   add_rows("ERROR", "metadata/experiments.csv", "end_date", "Experiment marked complete but has no end_date",
            which(done_no_end) + 1)
+}
+```
+
+
+# Node metadata files
+
+Each node describes its setup once, in `metadata/nodes/<NODE>.csv`: one row per period, starting on `valid_from` (YYYY-MM-DD), with the plate reader (required), its serial number, gain, the usual operator's initials, gear type, site and oyster source. A run uses the row in force on the day its plates were started; a column of the same name in the plate metadata sheet overrides it. Whether an experiment has a node file with a row in force is checked with the experiment's sheets, below.
+
+```{r node-files}
+node_dir <- file.path(root, "metadata", "nodes")
+for (f in list.files(node_dir, full.names = TRUE)) {
+  p <- file.path("metadata", "nodes", basename(f)); nm <- tools::file_path_sans_ext(basename(f))
+  if (!grepl("\\.csv$", f) || !nm %in% c(NODES, "HUB")) {
+    err(p, paste0("Node files are named <NODE>.csv, one of ", paste(c(NODES, "HUB"), collapse = ", ")," (template: docs/templates/node_TEMPLATE.csv)")); next
+  }
+  d <- tryCatch(read_csv_text(f), error = function(e) NULL)
+  if (is.null(d) || !nrow(d)) { err(p, "Could not read this file, or it has no rows"); next }
+  for (k in c("node", "valid_from", "plate_reader")) if (!k %in% names(d)) err(p, paste0("Missing column '", k, "' (see docs/templates/node_TEMPLATE.csv)"))
+  extra <- setdiff(names(d), NODE_COLS)
+  if (length(extra)) warn(p, paste0("Unknown column(s), not used by the pipeline: ", paste(extra, collapse = ", "), ". Columns: ", paste(NODE_COLS, collapse = ", ")))
+  rows <- seq_len(nrow(d)) + 1
+  if ("node" %in% names(d)) add_rows("ERROR", p, "node", paste0("node must be ", nm, " (the file name)"), rows[d$node != nm])
+  if ("valid_from" %in% names(d)) {
+    bad <- is.na(as.Date(d$valid_from, "%Y-%m-%d")) | !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", d$valid_from)
+    add_rows("ERROR", p, "valid_from", paste0("valid_from must be the first day this setup was used, as YYYY-MM-DD",
+                                              " (Excel changes dates when it saves a CSV: fix them in GitHub's \u270e editor or a text editor, not Excel)"), rows[bad])
+    add_rows("ERROR", p, "valid_from", "Two rows start on the same valid_from date", rows[duplicated(d$valid_from)])
+  }
+  if ("plate_reader" %in% names(d)) add_rows("ERROR", p, "plate_reader", "plate_reader is required (make and model, e.g. Agilent BioTek Synergy HTX)", rows[is_na(d$plate_reader) | is_blank(d$plate_reader)])
+  for (k in intersect(names(d), NODE_COLS)) add_rows("ERROR", p, k, "Blank cell - write NA for not known / not applicable", rows[is_blank(d[[k]])])
 }
 ```
 
@@ -432,7 +462,7 @@ for (t in intersect(names(loaded), processed_tables)) {
 
 # Keys and links across the project
 
-Primary keys must be unique across all files. Foreign keys must point at existing records or registry entries. Lookups to `deployment_units` also check the interim `metadata/units.csv`.
+Primary keys must be unique across all files. Foreign keys must point at existing records or registry entries.
 
 ```{r keys}
 for (t in names(loaded)) {
@@ -445,8 +475,8 @@ for (t in names(loaded)) {
     err(paste(unique(df$.file[key == k]), collapse = " & "), paste0("Primary key ", k, " appears in more than one file"), field = paste(pk, collapse = "+"))
 }
 
-# Where to look up a referenced table.field. deployment_units also checks the interim units registry.
-ALIASES <- list(deployment_units = "units")
+# Where to look up a referenced table.field (an alias names a second table to look in)
+ALIASES <- list()
 unverifiable <- character()
 ref_values <- function(ref) {
   rt <- sub("\\..*", "", ref); rf <- sub(".*\\.", "", ref)

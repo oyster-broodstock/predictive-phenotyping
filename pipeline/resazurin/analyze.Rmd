@@ -28,7 +28,7 @@ This notebook does family-level predictive phenotyping from the processed resazu
 **Inputs from the repo**
 
 - Every `resazurin_curve_features` table, written by `process.Rmd`.
-- Families from the `family_id` column of the plate metadata sheets, else from `metadata/units.csv` (unit_id → family_id), else from tagged animal IDs (`{family_id}-T{nnnn}`).
+- Families from the `family_id` column of the plate metadata sheets, else from tagged animal IDs (`{family_id}-T{nnnn}`).
 
 **Parameters**
 
@@ -95,11 +95,9 @@ n0 <- nrow(cf)
 cf <- cf[!cf$qc_flag %in% c(4L, 9L, "4", "9"), ]
 cat(sprintf("%s: %d curve rows from %d experiment(s); %d left out for qc_flag 4/9\n",
             PIPELINE_VERSION, n0, length(unique(cf$experiment_id)), n0 - nrow(cf)))
-units <- read_csv_text(file.path(root, "metadata", "units.csv"))
-unit <- ifelse(grepl("\\|", cf$animal_key), sub("\\|.*$", "", cf$animal_key), NA)
 tagged <- grepl("-T[0-9]{4}$", cf$animal_key)
-cf$family <- ifelse(!is.na(unit), units$family_id[match(unit, units$unit_id)], ifelse(tagged, sub("-T[0-9]{4}$", "", cf$animal_key), NA))
-# the family_id column of the plate metadata sheets wins (oysters identified by plate and well need no unit)
+cf$family <- ifelse(tagged, sub("-T[0-9]{4}$", "", cf$animal_key), NA)
+# the family_id column of the plate metadata sheets wins
 for (e in unique(cf$experiment_id)) {
   w <- tryCatch(experiment_wells(e, root), error = function(err) NULL)
   if (is.null(w) || all(is.na(w$family_id))) next
@@ -108,7 +106,7 @@ for (e in unique(cf$experiment_id)) {
   cf$family[i] <- ifelse(is.na(fam), cf$family[i], fam)
 }
 cf$family[cf$family %in% c("POOLED", "NA")] <- NA
-if (any(is.na(cf$family))) cat(sprintf("  %d curve rows have no family (no family_id in the plate metadata sheet, and no unit in metadata/units.csv) and are skipped\n", sum(is.na(cf$family))))
+if (any(is.na(cf$family))) cat(sprintf("  %d curve rows have no family (no family_id in the plate metadata sheet and no family tag) and are skipped\n", sum(is.na(cf$family))))
 cf <- cf[!is.na(cf$family), ]
 ```
 

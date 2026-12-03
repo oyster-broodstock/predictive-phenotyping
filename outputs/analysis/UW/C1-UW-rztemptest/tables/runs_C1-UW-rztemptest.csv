@@ -1,7 +1,7 @@
-run_id,run_date,temp_c,format,plates,timepoints_h,sample_wells,blank_wells,reads_flagged,operator,instrument,qc_flag
-UW-RZ-20250601-01,2025-06-01,32,96_well,1,"0, 1, 2, 3, 4, 5",24,5,0,UW-OP01,UW-PR01,9
-UW-RZ-20250610-01,2025-06-10,21,96_well,1,"0, 1, 2, 3, 4, 5",24,5,0,UW-OP01,UW-PR01,9
-UW-RZ-20250610-02,2025-06-10,37,96_well,1,"0, 1, 2, 3, 4, 5",24,5,0,UW-OP01,UW-PR01,9
-UW-RZ-20250620-01,2025-06-20,42,96_well,1,"0, 1, 2, 3, 4, 5",24,5,4,UW-OP01,UW-PR01,9
-UW-RZ-20250627-01,2025-06-27,26,96_well,1,"0, 1, 2, 3, 5",24,5,0,UW-OP01,UW-PR01,9
-UW-RZ-20250820-01,2025-08-20,45,96_well,1,"0, 1, 2, 3, 4, 5",24,6,0,UW-OP01,UW-PR01,9
+run_id,run_date,temp_c,format,plates,timepoints_h,sample_wells,blank_wells,reads_flagged,operator,plate_reader,gear,site,oyster_source,qc_flag
+UW-RZ-20250601-01,2025-06-01,32,96_well,1,"0, 1, 2, 3, 4, 5",24,5,0,UW-OP01,UW-PR01,NA,NA,NA,9
+UW-RZ-20250610-01,2025-06-10,21,96_well,1,"0, 1, 2, 3, 4, 5",24,5,0,UW-OP01,UW-PR01,NA,NA,NA,9
+UW-RZ-20250610-02,2025-06-10,37,96_well,1,"0, 1, 2, 3, 4, 5",24,5,0,UW-OP01,UW-PR01,NA,NA,NA,9
+UW-RZ-20250620-01,2025-06-20,42,96_well,1,"0, 1, 2, 3, 4, 5",24,5,4,UW-OP01,UW-PR01,NA,NA,NA,9
+UW-RZ-20250627-01,2025-06-27,26,96_well,1,"0, 1, 2, 3, 5",24,5,0,UW-OP01,UW-PR01,NA,NA,NA,9
+UW-RZ-20250820-01,2025-08-20,45,96_well,1,"0, 1, 2, 3, 4, 5",24,6,0,UW-OP01,UW-PR01,NA,NA,NA,9

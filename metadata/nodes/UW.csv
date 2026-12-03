@@ -1,0 +1,2 @@
+node,valid_from,operator,plate_reader,plate_reader_serial,gain,gear_type,site,oyster_source,notes
+UW,2025-01-01,NA,Agilent BioTek Synergy HTX,NA,NA,NA,NA,NA,"Plate reader from the old instrument registry (UW-PR01); fill in serial, gear, site and oyster source"

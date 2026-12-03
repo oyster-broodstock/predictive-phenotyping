@@ -68,27 +68,22 @@ file.copy(list.files(src, "^20260624_.*_T[0-9]+\\.txt$", full.names = TRUE), day
 file.copy(file.path(tmp, "docs", "templates", "experiment_README.md"), file.path(tmp, "data", "UW", exp_id, "README.md"))
 lay <- read.csv(file.path(src, "layout.csv"), colClasses = "character", na.strings = c("", "NA"))
 blank <- toupper(lay$is_blank) == "TRUE"
-unit <- sprintf("C1-UW-PAC-NET-U%03d", seq_len(nrow(lay)))
 s <- !blank
 meta <- data.frame(date = "20260624", plate = lay$plate_ID, well = lay$plate_well, well_type = ifelse(blank, "blank", "sample"),
-                   unit_id = ifelse(blank, NA, unit), temperature_c = "33", family = ifelse(blank, NA, lay$family_ID.group),
-                   operator_id = "UW-OP04", instrument_id = "UW-PR01", protocol_version = "1.0.0", reagent_lot = "R-26-TEST",
+                   temperature_c = "33", family_id = ifelse(blank, NA, sprintf("C1-UW-F%03d", as.integer(lay$family_ID.group))),
+                   protocol_version = "1.0.0", reagent_lot = "R-26-TEST",   # plate reader and operator come from metadata/nodes/UW.csv
                    resazurin_ug_ml = "111", antibiotic = "none", volume_ul = "200", gain = "100", sop_deviations = "none",
                    exclude = lay$exclude_from_analysis, exclude_reason = lay$exclude_reason)
 write.csv(meta, file.path(day, sprintf("plate_metadata_%s.csv", exp_id)), row.names = FALSE, na = "")
 sizes <- data.frame(date = "20260624", plate = lay$plate_ID[s], well = lay$plate_well[s], shell_length_mm = lay$area_mm2.measurement[s],
                     notes = "TEST: holds sormi area_mm2")
 write.csv(sizes[!is.na(sizes$shell_length_mm), ], file.path(day, sprintf("sizes_%s.csv", exp_id)), row.names = FALSE, na = "")
-units <- read_csv_text(file.path(tmp, "metadata", "units.csv"))
-units <- rbind(units, data.frame(unit_id = unit[s], family_id = sprintf("C1-UW-F%03d", as.integer(lay$family_ID.group[s])),
-                                 site_id = "PAC-NET", priming_treatment = "CTRL", notes = "TEST"))
-write_csv_std(units, file.path(tmp, "metadata", "units.csv"))
 # Only the test's own experiment is registered, so a problem in the repo's real experiments.csv (e.g. dates
 # reformatted by Excel in a pull request) is reported by the validator, not mistaken for a broken test.
 ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))[0, ]
 ex <- rbind(ex, data.frame(experiment_id = exp_id, node = "UW", cycle = "C1", title = "E2E test on sormi 33C exports",
                            assays = "resazurin_runs;resazurin_reads;measurements", start_date = "2026-06-24", end_date = "2026-06-24",
-                           status = "complete", contact_operator_id = "UW-OP04", drive_folder = "NA", notes = "TEST"))
+                           status = "complete", contact_operator_id = "ASH", drive_folder = "NA", notes = "TEST"))
 write_csv_std(ex, file.path(tmp, "metadata", "experiments.csv"))
 
 R <- file.path(R.home("bin"), "Rscript")
@@ -108,10 +103,10 @@ cat("== validate\n"); st3 <- render_rmd("pipeline/validate.Rmd", fail_on_errors 
 summ <- read.csv(list.files(file.path(tmp, "data", "UW", exp_id, "processed"), "^resazurin_summary", full.names = TRUE), colClasses = "character")
 ref <- read.csv(file.path(ref_dir, "auc_all_metrics.csv"))
 ref <- ref[ref$metric == "metabolism_per_area_mm2_measurement", ]
-# sormi trace_id is the sample_ID.group; map it to our animal_key (unit|P{n}-well); plates are numbered in natural order of their labels
+# sormi trace_id is the sample_ID.group; map it to our animal_key (P{n}-well: untagged oysters are identified by plate and well); plates are numbered in natural order of their labels
 pl <- unique(tolower(lay$plate_ID)); num_pl <- suppressWarnings(as.numeric(gsub("[^0-9.]", "", pl)))
 pl <- pl[order(gsub("[0-9.]+", "", pl), ifelse(is.na(num_pl), Inf, num_pl), pl)]
-key <- paste0(unit, "|P", match(tolower(lay$plate_ID), pl), "-", toupper(sub("^([A-Z])0*", "\\1", lay$plate_well)))
+key <- paste0("P", match(tolower(lay$plate_ID), pl), "-", toupper(sub("^([A-Z])0*", "\\1", lay$plate_well)))
 sid <- tolower(lay$sample_ID.group)
 m <- match(ref$trace_id, sid[s])
 mine <- as.numeric(summ$auc[match(key[s][m], summ$animal_key)])

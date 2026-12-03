@@ -18,7 +18,7 @@ A demonstration run for the USDA team showing the resazurin assay on oysters tha
 
 ## Animals
 
-Oysters in 12-well plates, one oyster per well, 9 per plate, 108 in total. The gear units, families and shell sizes were not recorded. `metadata/units.csv` holds two placeholder units so the groups can be analysed: `C1-VIMS-ATL-YRK-U101` (not tumbled) and `C1-VIMS-ATL-YRK-U102` (tumbled). Their site (`ATL-YRK`) and family (`C1-VIMS-F900`, meaning unknown) are placeholders.
+Oysters in 12-well plates, one oyster per well, 9 per plate, 108 in total. The gear units, families and shell sizes were not recorded. The plate metadata sheet's `unit_id` column holds two placeholder labels, `C1-VIMS-ATL-YRK-U101` (not tumbled) and `C1-VIMS-ATL-YRK-U102` (tumbled); the groups are analysed from its `tumbled` column. Gear, site and oyster source belong in `metadata/nodes/VIMS.csv`.
 
 ## Design
 

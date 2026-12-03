@@ -1,3 +1,11 @@
 group,depress_then_recover,monotonic_increase,rise_then_depress
-treatment CTRL · priming_treatment CTRL,0,10,0
-treatment THERM · priming_treatment THERM,1,8,1
+priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001,0,3,0
+priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002,0,1,0
+priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003,0,3,0
+priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004,0,1,0
+priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005,0,2,0
+priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001,0,2,0
+priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002,1,1,1
+priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003,0,1,0
+priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004,0,3,0
+priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005,0,1,0

@@ -1,3 +1,11 @@
 group,monotonic_increase,rise_then_depress
-treatment CTRL · priming_treatment CTRL,8,2
-treatment IMM-PIC-VIB · priming_treatment IMM-PIC-VIB,9,1
+priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,1,1
+priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,1,1
+priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,2,0
+priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,2,0
+priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,2,0
+priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,2,0
+priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,1,1
+priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,2,0
+priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,2,0
+priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,2,0

@@ -1,6 +1,6 @@
 # Data report: C1-UW-rzfamilytest
 
-2026-12-03 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit f706d79 + uncommitted changes
+2026-12-03 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit 0266bf5
 
 **C1-UW-rzfamilytest** (UW node) has 174 raw file(s), with 2 resazurin run(s) started on 2 date(s) (20250903, 20250904), 57 plate(s) and 4788 animal(s) analysed. Validation: **0 error(s)**, 6 warning(s) for this experiment. ANOVA on AUC (corrected_fc): family_id (between plates) F = 0.5476, p = 0.944; family_id (within plates) F = 5.294, p = <0.001.
 
@@ -54,10 +54,10 @@ Experiment README: [README.md](../../../../data/UW/C1-UW-rzfamilytest/README.md)
 
 ## Resazurin runs
 
-| run_id | run_date | temp_c | format | plates | timepoints_h | sample_wells | blank_wells | reads_flagged | operator | instrument | qc_flag |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| UW-RZ-20250903-01 | 2025-09-03 | 36 | 96_well | 38 | 0.5, 1.5, 2.5 | 3192 | 456 | 0 | UW-OP04 | UW-PR01 | 2 |
-| UW-RZ-20250904-01 | 2025-09-04 | 36 | 96_well | 19 | 0.5, 1.5, 2.5 | 1596 | 228 | 0 | UW-OP04 | UW-PR01 | 2 |
+| run_id | run_date | temp_c | format | plates | timepoints_h | sample_wells | blank_wells | reads_flagged | operator | plate_reader | gear | site | oyster_source | qc_flag |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| UW-RZ-20250903-01 | 2025-09-03 | 36 | 96_well | 38 | 0.5, 1.5, 2.5 | 3192 | 456 | 0 | UW-OP04 | UW-PR01 | NA | NA | NA | 2 |
+| UW-RZ-20250904-01 | 2025-09-04 | 36 | 96_well | 19 | 0.5, 1.5, 2.5 | 1596 | 228 | 0 | UW-OP04 | UW-PR01 | NA | NA | NA | 2 |
 
 **SOP deviations**
 
