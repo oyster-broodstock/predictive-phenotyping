@@ -31,7 +31,7 @@ Two 24-well plates started on 2026-12-03, read at 0, 1, 2, 3 and 4 h.
 | `plate1` | 20 C | 20 (A1-D2) | 4 (D3-D6) |
 | `plate2` | 36 C | 20 (A1-D2) | 4 (D3-D6) |
 
-On each plate the four families alternate across the wells, and oysters are either `control` or `heat-hardened` (the `treatment` column), 10 of each per plate.
+On each plate the four families alternate across the wells, and oysters are either `control` or `heat-hardened` (the `treatment` column), 12 control and 8 heat-hardened per plate.
 
 Problems put in on purpose, each handled the way the upload guide says to:
 
