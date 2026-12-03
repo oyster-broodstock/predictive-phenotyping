@@ -1,6 +1,6 @@
 # Data report: C1-UW-rzqctest
 
-2026-12-03 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit b236ba8 + uncommitted changes
+2026-12-03 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v1.0.0 · commit 6ff4725
 
 **C1-UW-rzqctest** (UW node) has 14 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261203), 2 plate(s) and 39 animal(s) analysed. Validation: **1 error(s)**, 1 warning(s) for this experiment. ANOVA on AUC (metabolism): temp_c F = 67.54, p = <0.001; treatment F = 1.307, p = 0.261; family_id F = 2.004, p = 0.133.
 
