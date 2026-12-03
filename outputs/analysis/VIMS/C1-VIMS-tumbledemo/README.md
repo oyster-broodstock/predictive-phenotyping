@@ -1,6 +1,6 @@
 # Analysis outputs: C1-VIMS-tumbledemo
 
-Made on 2026-12-03 by `pipeline/experiment_report.Rmd`, rz-pipeline v1.0.0, commit 8df4074. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
+Made on 2026-12-03 by `pipeline/experiment_report.Rmd`, rz-pipeline v1.0.0, commit 0266bf5. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
 
 Data report: [`data_report_C1-VIMS-tumbledemo_20261203.md`](../../../data_reports/VIMS/C1-VIMS-tumbledemo/data_report_C1-VIMS-tumbledemo_20261203.md)
 

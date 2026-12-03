@@ -1,8 +1,8 @@
 # Analysis outputs: C1-UW-rztemptest
 
-Made on 2026-12-02 by `code/experiment_report.Rmd`, rz-pipeline v1.0.0, commit 0a89534. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
+Made on 2026-12-03 by `pipeline/experiment_report.Rmd`, rz-pipeline v1.0.0, commit 0266bf5. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
 
-Data report: [`data_report_C1-UW-rztemptest_20261202.md`](../../../data_reports/UW/C1-UW-rztemptest/data_report_C1-UW-rztemptest_20261202.md)
+Data report: [`data_report_C1-UW-rztemptest_20261203.md`](../../../data_reports/UW/C1-UW-rztemptest/data_report_C1-UW-rztemptest_20261203.md)
 
 Statistics use the AUC of `metabolism`, grouped by `temp_c`.
 

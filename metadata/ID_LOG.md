@@ -2,9 +2,9 @@
 
 Built by [`pipeline/id_log.Rmd`](../pipeline/id_log.Rmd) from `metadata/` and the data in `data/`, and rebuilt automatically on every pull request. **Don't edit this page**: change the source file named in the *Where it goes* column below.
 
-[<U+2190> Back to the main page](../README.md) <U+00B7> How IDs are built: [upload guide <U+00A7>7](../docs/upload_guide.md#7-names-and-ids) <U+00B7> [`id_scheme.csv`](id_scheme.csv)
+[← Back to the main page](../README.md) · How IDs are built: [upload guide §7](../docs/upload_guide.md#7-names-and-ids) · [`id_scheme.csv`](id_scheme.csv)
 
-**Contents:** [How to get a new code](#how-to-get-a-new-code) <U+00B7> [Next free codes](#next-free-codes) <U+00B7> [Experiments](#experiments) <U+00B7> [Node setups](#node-setups) <U+00B7> [Families](#families) <U+00B7> [Resazurin runs](#resazurin-runs) <U+00B7> [Reagent lots](#reagent-lots) <U+00B7> [Tissue samples](#tissue-samples)
+**Contents:** [How to get a new code](#how-to-get-a-new-code) · [Next free codes](#next-free-codes) · [Experiments](#experiments) · [Node setups](#node-setups) · [Families](#families) · [Resazurin runs](#resazurin-runs) · [Reagent lots](#reagent-lots) · [Tissue samples](#tissue-samples)
 
 ## How to get a new code
 
