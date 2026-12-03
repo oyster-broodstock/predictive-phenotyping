@@ -61,7 +61,7 @@ The shared, permanent home for the Oyster CAP project's data: resazurin metaboli
 | Empty cells | `NA` in tables (empty is fine in the resazurin sheets) | |
 | Dates | `YYYY-MM-DD`; date-times ISO 8601 with offset (`2027-10-21T09:00:00-07:00`; sensors UTC `Z`) | `2027-10-21` |
 | People | Operator IDs, never names | `UW-OP04` |
-| Codes | Registered before use; never reused. See the [ID log](metadata/ID_LOG.md) | |
+| Codes | Registered before use; never reused. See the [ID log](metadata/ID_LOG.md). Oysters in resazurin runs need no ID: each is identified by its plate and well, with its family in `family_id` | |
 | Allowed values | Copied exactly from [`vocab.csv`](metadata/vocab.csv) | `CTRL`, not `control` |
 | QC flags | `1` pass · `2` not checked · `3` suspect · `4` fail · `9` missing. 3 and 4 need a reason; required values may be `NA` only when flagged 4 or 9. Flag, never delete | |
 | SOP deviations | Required for every run; `none` if none | |
@@ -87,7 +87,7 @@ predictive-phenotyping/
 ├── metadata/                ← THE RULES AND THE REGISTRIES
 │   ├── ID_LOG.md               every code in use + next free codes (built automatically)
 │   ├── experiments.csv         registry of experiments   ← you add a row for a new experiment
-│   ├── units.csv               registry of gear units → family, site, treatment   ← you add new units
+│   ├── units.csv               registry of gear units → family, site, treatment (optional for resazurin)
 │   ├── operators.csv           registry of people's codes (names stay on Drive)   ← data manager
 │   ├── instruments.csv         registry of plate readers and sensors              ← data manager
 │   ├── data_dictionary.csv     every column of every table: meaning, unit, format, required?
@@ -112,7 +112,7 @@ predictive-phenotyping/
 |---|---|---|---|
 | `resazurin_runs` | processed (built from the plate metadata sheet) | assay run: protocol, reagent lot, instrument, settings, **sop_deviations** | `experiments`, `operators`, `instruments` |
 | `resazurin_reads` | processed (built from the plate-reader files) | plate × well × timepoint | `resazurin_runs`, `units`, `measurements` |
-| `measurements` | processed (built from the size sheet); raw when measured without a resazurin run | animal (or unit) × date | `units`, `operators` |
+| `measurements` | processed (built from the size sheet; an untagged oyster's ID is its plate and well); raw when measured without a resazurin run | animal (or unit) × date | `units`, `operators` |
 | `samples` | raw | tissue sample | `units` |
 | `physiology` | raw | sample × assay | `samples` |
 | `ring_trials` | raw (hub) | blind-coded animal × node | `resazurin_runs` |

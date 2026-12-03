@@ -51,7 +51,7 @@ for (f in c("plate_reader", "layout", "build")) source_rmd(file.path(root, "code
 
 # A throwaway experiment over two days
 
-Plates are 12-well, column 1 blanks and columns 2-4 one oyster each. On 2027-10-25 plates A, B and C are started at 20 C; plate C is read again the next morning (`T24`). On 2027-10-26 plate A (a new plate, same label) is started at 20 C and plate B at 30 C.
+Plates are 12-well, column 1 blanks and columns 2-4 one oyster each. Day 1 oysters come from registered units; day 2 oysters have no unit (identified by plate and well), only a `family_id`. On 2027-10-25 plates A, B and C are started at 20 C; plate C is read again the next morning (`T24`). On 2027-10-26 plate A (a new plate, same label) is started at 20 C and plate B at 30 C.
 
 ```{r make-repo}
 fails <- 0
@@ -85,7 +85,10 @@ for (i in seq_len(nrow(plates))) {
 meta <- do.call(rbind, lapply(seq_len(nrow(plates)), function(i) {
   m <- expand.grid(col = 1:4, row = LETTERS[1:3], stringsAsFactors = FALSE)
   data.frame(date = plates$date[i], plate = paste0("plate", plates$plate[i]), well = paste0(m$row, m$col),
-             well_type = ifelse(m$col == 1, "blank", "sample"), unit_id = ifelse(m$col == 1, NA, units[pmax(m$col - 1, 1)]),
+             well_type = ifelse(m$col == 1, "blank", "sample"),
+             # day 1 oysters come from registered units; day 2 oysters have no unit at all, only a family
+             unit_id = ifelse(m$col == 1 | plates$date[i] == "20271026", NA, units[pmax(m$col - 1, 1)]),
+             family_id = ifelse(m$col == 1, NA, sprintf("F%02d", match(m$row, LETTERS))),
              temperature_c = plates$temp[i], line = ifelse(m$col == 1, NA, c("a", "b", "b")[pmax(m$col - 1, 1)]),
              operator_id = "ARS-OP04", instrument_id = "ARS-PR01", reagent_lot = "R-27-TEST", resazurin_ug_ml = "111",
              antibiotic = "none", volume_ul = "1000", gain = "50", protocol_version = "1.0.0", sop_deviations = "none",
@@ -150,10 +153,16 @@ check(nrow(reads) == 12 * (4 * 3 + 4), "12 wells x (4 plates x 3 + 1 plate x 4) 
 check(!any(as.numeric(reads$fluorescence_rfu) > 1000, na.rm = TRUE), "the EXCLUDED export is skipped")
 check(nrow(meas) == 5 * 9 && all(!is.na(meas$shell_length_mm)), "a size for every oyster, from both size sheets")
 check(all(reads$measurement_id[reads$well_type == "sample"] != "NA"), "every sample read links to its size measurement")
+d2 <- meas[grepl("-20271026-", meas$measurement_id), ]
+check(nrow(d2) == 2 * 9 && all(grepl("^ARS-RZ-20271026-0[12]-P[0-9]+-[A-C][2-4]$", d2$measurement_id)) && all(d2$unit_id == "NA"),
+      "oysters without a unit get measurement IDs from their plate and well ({plate_id}-{well})")
 x <- reads[reads$plate_id == "ARS-RZ-20271025-01-P1" & reads$well == "A2", ]
 check(nrow(x) == 3 && all(x$qc_flag == "4"), "the well marked exclude in the _v2 sheet is flagged 4")
 summ <- read_csv_text(list.files(proc, "^resazurin_summary", full.names = TRUE))
 check(setequal(unique(summ$run_id), runs$run_id), "process analyses the runs of both days")
+k2 <- summ$animal_key[summ$run_id %in% c("ARS-RZ-20271026-01", "ARS-RZ-20271026-02")]
+check(length(k2) == 18 && all(grepl("^P[0-9]+-[A-C][2-4]$", k2)) && all(summ$auc[summ$run_id %in% c("ARS-RZ-20271026-01", "ARS-RZ-20271026-02")] != "NA"),
+      "oysters without a unit are analysed, keyed by plate and well (P{n}-well)")
 ```
 
 # Validation
@@ -217,10 +226,15 @@ rep <- file.path(r_dir, sprintf("data_report_%s_20271027.md", exp_id))
 check(file.exists(rep) && file.exists(file.path(r_dir, "README.md")), "dated data report and its index written")
 md <- if (file.exists(rep)) readLines(rep, encoding = "UTF-8") else ""
 check(any(grepl("## Results", md)) && any(grepl("Model: `y ~", md)) && any(grepl("line", md)), "report has results, the ANOVA and the `line` group from the metadata")
+adf <- file.path(a_dir, "tables", sprintf("analysis_data_%s.csv", exp_id))
+ad <- if (file.exists(adf)) read.csv(adf, colClasses = "character") else data.frame()
+check("family_id" %in% names(ad) && all(ad$family_id[grepl("^ARS-RZ-20271026", ad$run_id)] %in% c("F01", "F02", "F03")),
+      "families come from the family_id column of the plate metadata sheet")
 check(any(grepl("started on 2 date", md)), "report lists the run start dates")
 check(file.exists(file.path(a_dir, "figures", sprintf("temperature_by_run_%s.png", exp_id))) &&
       file.exists(file.path(a_dir, "tables", sprintf("temperature_summary_%s.csv", exp_id))), "temperature figure and summary table written")
-ts <- read.csv(file.path(a_dir, "tables", sprintf("temperature_summary_%s.csv", exp_id)), colClasses = "character")
+tsf <- file.path(a_dir, "tables", sprintf("temperature_summary_%s.csv", exp_id))
+ts <- if (file.exists(tsf)) read.csv(tsf, colClasses = "character") else data.frame(check = character())
 check(nrow(ts) == 4 * 3 + 4 && sum(grepl("^off", ts$check)) == 1, "temperature summary: one row per plate and timepoint, the drifted one marked")
 check(any(grepl("## Incubation temperatures", md)) && any(grepl("Plate/timepoints to check", md)), "report has the incubation temperature section, listing the drifted plate")
 imgs <- sub("^!\\[[^]]*\\]\\(([^)]+)\\)$", "\\1", grep("^!\\[", md, value = TRUE))

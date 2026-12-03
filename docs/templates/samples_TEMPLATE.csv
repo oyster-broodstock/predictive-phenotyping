@@ -1,1 +1,2 @@
 sample_id,source_type,source_id,tissue,collection_date,preservation,storage_location,intended_assays
+C1-UW-S00412,broodstock,C1-UW-B0003,eggs,2027-05-10,snap_frozen_-80,NA,rnaseq;mirna

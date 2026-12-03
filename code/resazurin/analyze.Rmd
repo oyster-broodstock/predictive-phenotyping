@@ -28,7 +28,7 @@ This notebook does family-level predictive phenotyping from the processed resazu
 **Inputs from the repo**
 
 - Every `resazurin_curve_features` table, written by `process.Rmd`.
-- Families from `metadata/units.csv` (unit_id → family_id), or from tagged animal IDs (`{family_id}-T{nnnn}`).
+- Families from the `family_id` column of the plate metadata sheets, else from `metadata/units.csv` (unit_id → family_id), else from tagged animal IDs (`{family_id}-T{nnnn}`).
 
 **Parameters**
 
@@ -74,6 +74,9 @@ source_rmd(file.path(root, "code", "oystercap.Rmd"))
 source_rmd(file.path(root, "code", "resazurin", "normalize.Rmd"))
 source_rmd(file.path(root, "code", "resazurin", "features.Rmd"))
 source_rmd(file.path(root, "code", "resazurin", "predict.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "plate_reader.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "layout.Rmd"))
+source_rmd(file.path(root, "code", "resazurin", "build.Rmd"))
 ```
 
 ```{r options}
@@ -94,9 +97,18 @@ cat(sprintf("%s: %d curve rows from %d experiment(s); %d left out for qc_flag 4/
             PIPELINE_VERSION, n0, length(unique(cf$experiment_id)), n0 - nrow(cf)))
 units <- read_csv_text(file.path(root, "metadata", "units.csv"))
 unit <- ifelse(grepl("\\|", cf$animal_key), sub("\\|.*$", "", cf$animal_key), NA)
-cf$family <- ifelse(is.na(unit), sub("-T[0-9]{4}$", "", cf$animal_key), units$family_id[match(unit, units$unit_id)])
+tagged <- grepl("-T[0-9]{4}$", cf$animal_key)
+cf$family <- ifelse(!is.na(unit), units$family_id[match(unit, units$unit_id)], ifelse(tagged, sub("-T[0-9]{4}$", "", cf$animal_key), NA))
+# the family_id column of the plate metadata sheets wins (oysters identified by plate and well need no unit)
+for (e in unique(cf$experiment_id)) {
+  w <- tryCatch(experiment_wells(e, root), error = function(err) NULL)
+  if (is.null(w) || all(is.na(w$family_id))) next
+  i <- cf$experiment_id == e
+  fam <- w$family_id[match(paste(cf$run_id[i], cf$animal_key[i]), paste(w$run_id, w$animal_key))]
+  cf$family[i] <- ifelse(is.na(fam), cf$family[i], fam)
+}
 cf$family[cf$family %in% c("POOLED", "NA")] <- NA
-if (any(is.na(cf$family))) cat(sprintf("  %d curve rows have no family (unit not in metadata/units.csv) and are skipped\n", sum(is.na(cf$family))))
+if (any(is.na(cf$family))) cat(sprintf("  %d curve rows have no family (no family_id in the plate metadata sheet, and no unit in metadata/units.csv) and are skipped\n", sum(is.na(cf$family))))
 cf <- cf[!is.na(cf$family), ]
 ```
 

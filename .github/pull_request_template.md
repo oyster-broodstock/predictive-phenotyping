@@ -7,7 +7,7 @@
 - **Experiment ID:** <!-- e.g. C1-UW-rzpilot (must be in metadata/experiments.csv) -->
 - **Node:** <!-- ARS / NOAA / TAMU / UW / VIMS / HUB -->
 - **Files added to raw/:** <!-- e.g. 3 plates x 5 timepoints started 2027-10-21, plate metadata sheet, size sheet and temperature log -->
-- **Number of animals / units / plates:**
+- **Number of oysters / families / plates:**
 - **New version of an existing file?** <!-- No / Yes: which file, and why (the old version stays) -->
 
 ## Deviations from the SOP
@@ -22,7 +22,7 @@
 
 - [ ] Files are directly in `data/<NODE>/<EXPERIMENT_ID>/raw/` (no subfolders; a new experiment has its own folder)
 - [ ] Plate-reader exports are named `<start date>_plate<n>_T<hours>` (e.g. `20271021_plate1_T0.txt`; keep the start date on a next-day `T24`), and a bad export is renamed with `EXCLUDED` rather than deleted
-- [ ] Plate metadata sheet (`plate_metadata_<EXPERIMENT_ID>.csv`): a row for every used well, with the plate's start date, unit_id for each oyster and the run details
+- [ ] Plate metadata sheet (`plate_metadata_<EXPERIMENT_ID>.csv`): a row for every used well, with the plate's start date, family_id for each oyster and the run details
 - [ ] Size sheet (`sizes_<EXPERIMENT_ID>.csv`): a size for every oyster well
 - [ ] Temperature log (`temperature_<EXPERIMENT_ID>.csv`): 3-5 well temperatures per plate per timepoint
 - [ ] Column names were copied from the templates in `docs/templates/`, not typed
