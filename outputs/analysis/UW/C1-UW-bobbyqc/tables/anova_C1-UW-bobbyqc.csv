@@ -1,5 +1,5 @@
 metric,stratum,term,df,sum_sq,mean_sq,F,p,model
-corrected_fc,,treatment,1,0.320343775482381,0.320343775482381,0.971455117017343,0.362379546442793,y ~ treatment * family_id
-corrected_fc,,family_id,3,3.63269301991049,1.2108976733035,3.67209488975937,0.0821599345791745,y ~ treatment * family_id
-corrected_fc,,treatment:family_id,3,0.976798652712361,0.32559955090412,0.987393463000978,0.459472079746661,y ~ treatment * family_id
-corrected_fc,,Residuals,6,1.97853984113604,0.32975664018934,NA,NA,y ~ treatment * family_id
+metabolism,,temp_c,1,0.597188173311197,0.597188173311197,54.3919115363365,1.50424993686032e-08,y ~ temp_c + treatment + family_id
+metabolism,,treatment,1,0.0306488548993239,0.0306488548993239,2.79149835659142,0.103947193750277,y ~ temp_c + treatment + family_id
+metabolism,,family_id,3,0.164424133952452,0.0548080446508174,4.99191787338589,0.00562949813023145,y ~ temp_c + treatment + family_id
+metabolism,,Residuals,34,0.373298112146994,0.0109793562396175,NA,NA,y ~ temp_c + treatment + family_id

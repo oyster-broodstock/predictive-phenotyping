@@ -1,14 +1,26 @@
 # Data report: C1-UW-bobbyqc
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit a56621d + uncommitted changes
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 782eac3 + uncommitted changes
 
-**C1-UW-bobbyqc** (UW node) has 13 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261202), 3 plate(s) and 14 animal(s) analysed. Validation: **12 error(s)**, 8 warning(s) for this experiment. ANOVA on AUC (corrected_fc): treatment F = 0.9715, p = 0.362; family_id F = 3.672, p = 0.082; treatment:family_id F = 0.9874, p = 0.459.
+**C1-UW-bobbyqc** (UW node) has 16 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261202), 2 plate(s) and 40 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): temp_c F = 54.39, p = <0.001; treatment F = 2.791, p = 0.104; family_id F = 4.992, p = 0.006.
 
-> **Note:** Only 13 of 14 animals have a shell size, so results use the blank-corrected fold change (`corrected_fc`) for everyone. Set `metric = "metabolism"` to analyse only the measured animals.
+> **Note:** Each `temp_c` group was on its own plate, so group and plate effects can't be separated. The tests treat animals as replicates; a difference could come from the plate rather than the treatment.
 
 ## Experiment
 
-_None._
+| field | value |
+|---|---|
+| experiment_id | C1-UW-bobbyqc |
+| node | UW |
+| cycle | C1 |
+| title | MOCK: Bobby's first resazurin run, control vs heat-hardened seed at 20 and 36 C |
+| assays | resazurin_runs;resazurin_reads;measurements |
+| start_date | 2026-12-02 |
+| end_date | 2026-12-02 |
+| status | complete |
+| contact_operator_id | BT |
+| drive_folder | NA |
+| notes | MOCK DATA: QC test upload with deliberate mistakes, corrected 2026-12-04 (v2 sheets, renamed exports) |
 
 Experiment README: [README.md](../../../../data/UW/C1-UW-bobbyqc/README.md)
 
@@ -16,49 +28,28 @@ Experiment README: [README.md](../../../../data/UW/C1-UW-bobbyqc/README.md)
 
 | folder | tables | upload_sheets | plate_reader_files |
 |---|---|---|---|
-| raw/ |  | plate_metadata_C1-UW-bobbyqc.csv, sizes_C1-UW-bobbyqc.csv, temperature_C1-UW-bobbyqc.csv | 10 |
+| raw/ |  | plate_metadata_C1-UW-bobbyqc_v2.csv, plate_metadata_C1-UW-bobbyqc.csv, sizes_C1-UW-bobbyqc_v2.csv, sizes_C1-UW-bobbyqc.csv, temperature_C1-UW-bobbyqc_v2.csv, temperature_C1-UW-bobbyqc.csv | 10 |
 | processed/ | measurements, resazurin_curve_features, resazurin_metabolism, resazurin_reads, resazurin_runs, resazurin_summary |  | 0 |
 
 | table | stage | rows | qc_flags |
 |---|---|---|---|
-| measurements | processed | 39 | 1: 39 |
-| resazurin_curve_features | processed | 61 | 1: 27, 4: 34 |
-| resazurin_metabolism | processed | 160 | 1: 65, 4: 60, 9: 35 |
-| resazurin_reads | processed | 192 | 1: 192 |
+| measurements | processed | 40 | 1: 40 |
+| resazurin_curve_features | processed | 80 | 1: 80 |
+| resazurin_metabolism | processed | 200 | 1: 200 |
+| resazurin_reads | processed | 240 | 1: 240 |
 | resazurin_runs | processed | 2 | 9: 2 |
-| resazurin_summary | processed | 40 | 1: 13, 4: 20, 9: 7 |
+| resazurin_summary | processed | 40 | 1: 40 |
 
 ## Validation
 
-| level | file | row | field | message |
-|---|---|---|---|---|
-| ERROR | data/UW/C1-UW-bobbyqc |  |  | Experiment folder needs a file named exactly README.md: rename experiment_README.md to README.md |
-| ERROR | data/UW/C1-UW-bobbyqc |  |  | Experiment is not registered in metadata/experiments.csv |
-| ERROR | data/UW/C1-UW-bobbyqc/experiment_README.md |  |  | Name the experiment README exactly README.md |
-| ERROR | data/UW/C1-UW-bobbyqc/processed/measurements_C1-UW-bobbyqc_20261202_v1.csv | 21,22,23,24,25,26 | shell_length_mm | Not a number (use . as decimal separator, no units in cells) |
-| ERROR | data/UW/C1-UW-bobbyqc/processed/resazurin_runs_C1-UW-bobbyqc_20261202_v1.csv | 2,3 | experiment_id | Value not found in experiments.experiment_id - add it to metadata/experiments.csv first |
-| ERROR | data/UW/C1-UW-bobbyqc/raw/20261202_plate2_4hr.txt |  |  | Plate-reader file without a timepoint at the end of its name. Name exports like 20261111_VIMS_juv_36C_P03_T1.5.xlsx or 20271021_plate1_T0.txt (or move a stray file to Drive) |
-| ERROR | data/UW/C1-UW-bobbyqc/raw/plate_metadata_C1-UW-bobbyqc.csv |  |  | temperature_c must be the same for every well of a plate (plates: 20261202 1) |
-| ERROR | data/UW/C1-UW-bobbyqc/raw/plate2_T3.txt |  |  | Plate-reader file name must start with the date the plate was started (its T0), as YYYYMMDD, e.g. 20261111_VIMS_juv_36C_P03_T0.xlsx |
-| ERROR | data/UW/C1-UW-bobbyqc/raw/sizes_C1-UW-bobbyqc.csv | 13 |  | No sample well with this date, plate and well on the Wells tab |
-| ERROR | data/UW/C1-UW-bobbyqc/raw/sizes_C1-UW-bobbyqc.csv | 22,23,24,25,26,27 |  | shell_length_mm must be a positive number, with no units in the cell |
-| ERROR | data/UW/C1-UW-bobbyqc/raw/temperature_C1-UW-bobbyqc.csv | 6,7,8,9,10,11,12,13 |  | temperature_c must be a number in °C (between -5 and 60), with no units in the cell |
-| ERROR | data/UW/C1-UW-bobbyqc/raw/temperature_C1-UW-bobbyqc.csv | 22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41 |  | No plate with this date and plate label on the Wells tab |
-| WARNING | data/UW/C1-UW-bobbyqc/processed/resazurin_reads_C1-UW-bobbyqc_20261202_v1.csv |  |  | Plate UW-RZ-20261202-02-P1 has no blank wells at timepoint 0 (the SOP requires blanks on every plate) |
-| WARNING | data/UW/C1-UW-bobbyqc/processed/resazurin_reads_C1-UW-bobbyqc_20261202_v1.csv |  |  | Plate UW-RZ-20261202-02-P1 has no blank wells at timepoint 1 (the SOP requires blanks on every plate) |
-| WARNING | data/UW/C1-UW-bobbyqc/processed/resazurin_reads_C1-UW-bobbyqc_20261202_v1.csv |  |  | Plate UW-RZ-20261202-02-P1 has no blank wells at timepoint 2 (the SOP requires blanks on every plate) |
-| WARNING | data/UW/C1-UW-bobbyqc/processed/resazurin_reads_C1-UW-bobbyqc_20261202_v1.csv |  |  | Plate UW-RZ-20261202-02-P1 has no blank wells at timepoint 3 (the SOP requires blanks on every plate) |
-| WARNING | data/UW/C1-UW-bobbyqc/processed/resazurin_reads_C1-UW-bobbyqc_20261202_v1.csv |  |  | Plate UW-RZ-20261202-02-P1 has no blank wells at timepoint 4 (the SOP requires blanks on every plate) |
-| WARNING | data/UW/C1-UW-bobbyqc/raw/sizes_C1-UW-bobbyqc.csv |  |  | 1 sample well(s) have no size: 20261202 1 B6 |
-| WARNING | data/UW/C1-UW-bobbyqc/raw/temperature_C1-UW-bobbyqc.csv |  |  | 1 plate(s) have no temperature readings: 20261202 2 |
-| WARNING | data/UW/C1-UW-bobbyqc/raw/temperature_C1-UW-bobbyqc.csv |  |  | 2 plate read(s) have no temperature reading: 20261202 1 T1; 20261202 1 T2 |
+All checks passed for this experiment.
 
 ## Resazurin runs
 
 | run_id | run_date | temp_c | format | plates | timepoints_h | sample_wells | blank_wells | reads_flagged | operator | plate_reader | gear | site | oyster_source | qc_flag |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| UW-RZ-20261202-01 | 2026-12-02 | 20 | 24_well | 1 | 0, 1, 2, 3, 4 | 14 | 4 | 0 | NA | Agilent BioTek Synergy HTX | NA | NA | NA | 9 |
-| UW-RZ-20261202-02 | 2026-12-02 | 36 | 24_well | 2 | 0, 1, 2, 3, 4 | 26 | 4 | 0 | NA | Agilent BioTek Synergy HTX | NA | NA | NA | 9 |
+| UW-RZ-20261202-01 | 2026-12-02 | 20 | 24_well | 1 | 0, 1, 2, 3, 4 | 20 | 4 | 0 | NA | Agilent BioTek Synergy HTX | NA | NA | NA | 9 |
+| UW-RZ-20261202-02 | 2026-12-02 | 36 | 24_well | 1 | 0, 1, 2, 3, 4 | 20 | 4 | 0 | NA | Agilent BioTek Synergy HTX | NA | NA | NA | 9 |
 
 Required run fields still `NA` (the validator allows these only when the run is flagged 4 or 9):
 
@@ -80,14 +71,14 @@ Required run fields still `NA` (the validator allows these only when the run is 
 
 ## Incubation temperatures
 
-From the temperature log: 32 readings. Points are single readings, the line is each plate's mean, the dashed line is the target from the plate metadata sheet, and the band is ±2 °C.
+From the temperature log: 40 readings. Points are single readings, the line is each plate's mean, the dashed line is the target from the plate metadata sheet, and the band is ±2 °C.
 
 ![temperature_by_run_C1-UW-bobbyqc.png](data_report_C1-UW-bobbyqc_20261204_files/temperature_by_run_C1-UW-bobbyqc.png)
 
 | run | plates | timepoints | readings | target_c | mean_c | range_c | max_deviation_c | check |
 |---|---|---|---|---|---|---|---|---|
-| 12/2/2026 (no run) | 1 | 5 | 20 |  | 35.97 | 35.6 to 36.3 |  | ok |
-| UW-RZ-20261202-01 | 1 | 3 | 12 | 20 | 19.99 | 19.7 to 20.4 | -0.1 | ok |
+| UW-RZ-20261202-01 | 1 | 5 | 20 | 20 | 20.02 | 19.7 to 20.5 | 0.15 | ok |
+| UW-RZ-20261202-02 | 1 | 5 | 20 | 36 | 35.97 | 35.6 to 36.3 | -0.1 | ok |
 
 Every plate stayed within the tolerance of its target at every timepoint.
 
@@ -95,24 +86,16 @@ Every plate and timepoint: [temperature_summary_C1-UW-bobbyqc.csv](../../../../o
 
 ## Quality control
 
-158 record(s) are flagged 3, 4 or 9. The full list is in [qc_flagged_C1-UW-bobbyqc.csv](../../../../outputs/analysis/UW/C1-UW-bobbyqc/tables/qc_flagged_C1-UW-bobbyqc.csv).
+2 record(s) are flagged 3, 4 or 9. The full list is in [qc_flagged_C1-UW-bobbyqc.csv](../../../../outputs/analysis/UW/C1-UW-bobbyqc/tables/qc_flagged_C1-UW-bobbyqc.csv).
 
 | table | qc_flag | reason (notes) | records |
 |---|---|---|---|
-| resazurin_summary | 9 | AUC could not be computed | 6 |
-| resazurin_curve_features | 4 | no shell_length_mm for this animal; plate consistency check failed | 6 |
-| resazurin_summary | 4 | no shell_length_mm for this animal; plate consistency check failed | 6 |
-| resazurin_curve_features | 4 | plate consistency check failed | 28 |
-| resazurin_summary | 4 | plate consistency check failed | 14 |
-| resazurin_runs | 9 | plates: 1 = P1; 2 = P2; built from 8 export(s) started 20261202 (grid); no clock time i... | 1 |
 | resazurin_runs | 9 | plates: 1 = P1; built from 5 export(s) started 20261202 (grid); no clock time in the ex... | 1 |
-| resazurin_metabolism | 4 | see resazurin_summary for this animal | 60 |
-| resazurin_metabolism | 9 | see resazurin_summary for this animal | 35 |
-| resazurin_summary | 9 | several measurements match this unit; add measurement_id to the reads | 1 |
+| resazurin_runs | 9 | plates: 2 = P1; built from 5 export(s) started 20261202 (grid); no clock time in the ex... | 1 |
 
 ## Results
 
-Each animal's AUC of `corrected_fc`. 14 animal(s) analysed; 26 left out because they are flagged 4 or 9 or have no AUC. Groups: `temp_c`, `treatment`, `family_id`.
+Each animal's AUC of `metabolism`. 40 animal(s) analysed; 0 left out because they are flagged 4 or 9 or have no AUC. Groups: `temp_c`, `treatment`, `family_id`.
 
 ![curves_mean_by_group_C1-UW-bobbyqc.png](data_report_C1-UW-bobbyqc_20261204_files/curves_mean_by_group_C1-UW-bobbyqc.png)
 
@@ -122,48 +105,92 @@ Each animal's AUC of `corrected_fc`. 14 animal(s) analysed; 26 left out because 
 
 | group_by | group | n | mean_auc | sd | se | median | min | max |
 |---|---|---|---|---|---|---|---|---|
-| group | temp_c 20 · treatment control · family_id C1-UW-F001 | 2 | 0.2558 | 0.4537 | 0.3208 | 0.2558 | -0.06506 | 0.5766 |
-| group | temp_c 20 · treatment control · family_id C1-UW-F002 | 2 | 1.526 | 1.113 | 0.7869 | 1.526 | 0.7389 | 2.313 |
-| group | temp_c 20 · treatment control · family_id C1-UW-F003 | 3 | 1.825 | 0.4475 | 0.2583 | 2.035 | 1.311 | 2.129 |
-| group | temp_c 20 · treatment control · family_id C1-UW-F004 | 3 | 1.073 | 0.2586 | 0.1493 | 0.9692 | 0.8827 | 1.368 |
-| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F001 | 1 | 1.202 |  |  | 1.202 | 1.202 | 1.202 |
-| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F002 | 1 | 0.8985 |  |  | 0.8985 | 0.8985 | 0.8985 |
-| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F003 | 1 | 2.466 |  |  | 2.466 | 2.466 | 2.466 |
-| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F004 | 1 | 1.677 |  |  | 1.677 | 1.677 | 1.677 |
-| temp_c | 20 | 14 | 1.322 | 0.729 | 0.1948 | 1.256 | -0.06506 | 2.466 |
-| treatment | control | 10 | 1.226 | 0.7593 | 0.2401 | 1.14 | -0.06506 | 2.313 |
-| treatment | heat-hardened | 4 | 1.561 | 0.6831 | 0.3415 | 1.439 | 0.8985 | 2.466 |
-| family_id | C1-UW-F001 | 3 | 0.5711 | 0.6334 | 0.3657 | 0.5766 | -0.06506 | 1.202 |
-| family_id | C1-UW-F002 | 3 | 1.317 | 0.8663 | 0.5002 | 0.8985 | 0.7389 | 2.313 |
-| family_id | C1-UW-F003 | 4 | 1.985 | 0.4858 | 0.2429 | 2.082 | 1.311 | 2.466 |
-| family_id | C1-UW-F004 | 4 | 1.224 | 0.3684 | 0.1842 | 1.168 | 0.8827 | 1.677 |
+| group | temp_c 20 · treatment control · family_id C1-UW-F001 | 3 | 0.1009 | 0.1304 | 0.07529 | 0.062 | -0.005561 | 0.2464 |
+| group | temp_c 20 · treatment control · family_id C1-UW-F002 | 3 | 0.1761 | 0.0619 | 0.03574 | 0.1945 | 0.1071 | 0.2267 |
+| group | temp_c 20 · treatment control · family_id C1-UW-F003 | 3 | 0.2054 | 0.06181 | 0.03569 | 0.2077 | 0.1425 | 0.2661 |
+| group | temp_c 20 · treatment control · family_id C1-UW-F004 | 3 | 0.131 | 0.02972 | 0.01716 | 0.1193 | 0.1089 | 0.1648 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F001 | 2 | 0.1433 | 0.002711 | 0.001917 | 0.1433 | 0.1414 | 0.1452 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F002 | 2 | 0.1323 | 0.04103 | 0.02901 | 0.1323 | 0.1033 | 0.1613 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F003 | 2 | 0.1793 | 0.07533 | 0.05327 | 0.1793 | 0.1261 | 0.2326 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F004 | 2 | 0.2093 | 0.04635 | 0.03277 | 0.2093 | 0.1765 | 0.2421 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F001 | 3 | 0.3297 | 0.05022 | 0.02899 | 0.3356 | 0.2769 | 0.3768 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F002 | 3 | 0.3166 | 0.01125 | 0.006496 | 0.3114 | 0.3089 | 0.3295 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F003 | 3 | 0.6332 | 0.152 | 0.08778 | 0.6975 | 0.4596 | 0.7425 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F004 | 3 | 0.5328 | 0.1664 | 0.0961 | 0.4785 | 0.4003 | 0.7196 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F001 | 2 | 0.2721 | 0.002958 | 0.002091 | 0.2721 | 0.27 | 0.2742 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F002 | 2 | 0.3419 | 0.04674 | 0.03305 | 0.3419 | 0.3088 | 0.3749 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F003 | 2 | 0.4734 | 0.0128 | 0.009047 | 0.4734 | 0.4643 | 0.4824 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F004 | 2 | 0.2223 | 0.07654 | 0.05412 | 0.2223 | 0.1682 | 0.2764 |
+| temp_c | 20 | 20 | 0.1584 | 0.06814 | 0.01524 | 0.1533 | -0.005561 | 0.2661 |
+| temp_c | 36 | 20 | 0.4028 | 0.159 | 0.03555 | 0.3553 | 0.1682 | 0.7425 |
+| treatment | control | 24 | 0.3032 | 0.2016 | 0.04114 | 0.2715 | -0.005561 | 0.7425 |
+| treatment | heat-hardened | 16 | 0.2467 | 0.1156 | 0.02891 | 0.2373 | 0.1033 | 0.4824 |
+| family_id | C1-UW-F001 | 10 | 0.2123 | 0.1222 | 0.03863 | 0.2582 | -0.005561 | 0.3768 |
+| family_id | C1-UW-F002 | 10 | 0.2426 | 0.09748 | 0.03083 | 0.2678 | 0.1033 | 0.3749 |
+| family_id | C1-UW-F003 | 10 | 0.3821 | 0.2215 | 0.07003 | 0.3628 | 0.1261 | 0.7425 |
+| family_id | C1-UW-F004 | 10 | 0.2855 | 0.1943 | 0.06146 | 0.2093 | 0.1089 | 0.7196 |
 
 ### ANOVA
 
-Model: `y ~ treatment * family_id`
+Model: `y ~ temp_c + treatment + family_id`
 
 | stratum | term | df | sum_sq | mean_sq | F | p |
 |---|---|---|---|---|---|---|
-|  | treatment | 1 | 0.3203 | 0.3203 | 0.9715 | 0.362 |
-|  | family_id | 3 | 3.633 | 1.211 | 3.672 | 0.082 |
-|  | treatment:family_id | 3 | 0.9768 | 0.3256 | 0.9874 | 0.459 |
-|  | Residuals | 6 | 1.979 | 0.3298 |  |  |
+|  | temp_c | 1 | 0.5972 | 0.5972 | 54.39 | <0.001 |
+|  | treatment | 1 | 0.03065 | 0.03065 | 2.791 | 0.104 |
+|  | family_id | 3 | 0.1644 | 0.05481 | 4.992 | 0.006 |
+|  | Residuals | 34 | 0.3733 | 0.01098 |  |  |
 
 ### Pairwise comparisons (t-tests, Holm-adjusted)
 
 | factor | level_a | level_b | mean_diff | p_holm |
 |---|---|---|---|---|
-| treatment | heat-hardened | control | 0.3348 | 0.460 |
-| family_id | C1-UW-F002 | C1-UW-F001 | 0.7457 | 0.597 |
-| family_id | C1-UW-F003 | C1-UW-F001 | 1.414 | 0.060 |
-| family_id | C1-UW-F004 | C1-UW-F001 | 0.6531 | 0.597 |
-| family_id | C1-UW-F003 | C1-UW-F002 | 0.6685 | 0.597 |
-| family_id | C1-UW-F004 | C1-UW-F002 | -0.09261 | 0.840 |
-| family_id | C1-UW-F004 | C1-UW-F003 | -0.7612 | 0.477 |
+| temp_c | 36 | 20 | 0.2444 | <0.001 |
+| treatment | heat-hardened | control | -0.0565 | 0.317 |
+| family_id | C1-UW-F002 | C1-UW-F001 | 0.03037 | 1.000 |
+| family_id | C1-UW-F003 | C1-UW-F001 | 0.1699 | 0.173 |
+| family_id | C1-UW-F004 | C1-UW-F001 | 0.07318 | 0.999 |
+| family_id | C1-UW-F003 | C1-UW-F002 | 0.1395 | 0.348 |
+| family_id | C1-UW-F004 | C1-UW-F002 | 0.04282 | 1.000 |
+| family_id | C1-UW-F004 | C1-UW-F003 | -0.09668 | 0.812 |
+| group | temp_c 20 · treatment control · family_id C1-UW-F002 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.07516 | 1.000 |
+| group | temp_c 20 · treatment control · family_id C1-UW-F003 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.1045 | 1.000 |
+| group | temp_c 20 · treatment control · family_id C1-UW-F004 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.03005 | 1.000 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F001 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.04235 | 1.000 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F002 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.03135 | 1.000 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F003 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.07839 | 1.000 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F004 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.1084 | 1.000 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F001 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.2288 | 0.288 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F002 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.2157 | 0.444 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F003 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.5323 | <0.001 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F004 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.4319 | <0.001 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F001 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.1711 | 1.000 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F002 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.2409 | 0.444 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F003 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.3725 | 0.008 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F004 | temp_c 20 · treatment control · family_id C1-UW-F001 | 0.1214 | 1.000 |
+| group | temp_c 20 · treatment control · family_id C1-UW-F003 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.02935 | 1.000 |
+| group | temp_c 20 · treatment control · family_id C1-UW-F004 | temp_c 20 · treatment control · family_id C1-UW-F002 | -0.04511 | 1.000 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F001 | temp_c 20 · treatment control · family_id C1-UW-F002 | -0.03281 | 1.000 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F002 | temp_c 20 · treatment control · family_id C1-UW-F002 | -0.04381 | 1.000 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F003 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.003232 | 1.000 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F004 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.0332 | 1.000 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F001 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.1536 | 1.000 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F002 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.1405 | 1.000 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F003 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.4571 | <0.001 |
+| group | temp_c 36 · treatment control · family_id C1-UW-F004 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.3567 | 0.003 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F001 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.09596 | 1.000 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F002 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.1658 | 1.000 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F003 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.2973 | 0.082 |
+| group | temp_c 36 · treatment heat-hardened · family_id C1-UW-F004 | temp_c 20 · treatment control · family_id C1-UW-F002 | 0.04619 | 1.000 |
+| group | temp_c 20 · treatment control · family_id C1-UW-F004 | temp_c 20 · treatment control · family_id C1-UW-F003 | -0.07446 | 1.000 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F001 | temp_c 20 · treatment control · family_id C1-UW-F003 | -0.06216 | 1.000 |
+| group | temp_c 20 · treatment heat-hardened · family_id C1-UW-F002 | temp_c 20 · treatment control · family_id C1-UW-F003 | -0.07316 | 1.000 |
+
+_... and 88 more rows (see the CSV)._
 
 ### Resazurin SOP checks
 
-- **Group size (SOP 9.1, n = 20 per group where possible):** 2 of 2 group(s) have fewer than 20 animals: temp_c 20 · treatment control (10); temp_c 20 · treatment heat-hardened (4).
+- **Group size (SOP 9.1, n = 20 per group where possible):** 4 of 4 group(s) have fewer than 20 animals: temp_c 20 · treatment control (12); temp_c 20 · treatment heat-hardened (8); temp_c 36 · treatment control (12); temp_c 36 · treatment heat-hardened (8).
 - **Linear phase (SOP 13.6):** no plate levelled off before its final read.
 - **Survival (SOP 10):** no survival checks uploaded (Survival tab of the datasheet).
 

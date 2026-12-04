@@ -1,10 +1,10 @@
 # Analysis outputs: C1-UW-bobbyqc
 
-Made on 2026-12-04 by `pipeline/experiment_report.Rmd`, rz-pipeline v2.0.0, commit a56621d + uncommitted changes. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
+Made on 2026-12-04 by `pipeline/experiment_report.Rmd`, rz-pipeline v2.0.0, commit 782eac3 + uncommitted changes. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
 
 Data report: [`data_report_C1-UW-bobbyqc_20261204.md`](../../../data_reports/UW/C1-UW-bobbyqc/data_report_C1-UW-bobbyqc_20261204.md)
 
-Statistics use the AUC of `corrected_fc`, grouped by `temp_c` and `treatment` and `family_id`.
+Statistics use the AUC of `metabolism`, grouped by `temp_c` and `treatment` and `family_id`.
 
 ## Tables
 

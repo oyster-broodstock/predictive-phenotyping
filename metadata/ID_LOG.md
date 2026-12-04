@@ -44,7 +44,7 @@ The next number for each node, after the highest already used. Family numbers 90
 | C1-HUB-ring1 | HUB | Cycle 1 resazurin ring trial RT-C1-1 (MOCK) | complete | 2028-02-15 | 2028-02-15 | HUB-OP01 |
 | C1-NOAA-rzpilot | NOAA | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-23 | 2027-10-23 | NOAA-OP04 |
 | C1-TAMU-rzpilot | TAMU | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-19 | 2027-10-19 | TAMU-OP04 |
-| C1-UW-bobbyqc | UW | MOCK: test of the upload instructions and QC (resazurin at 20 and 36 C) | complete | 2026-12-03 | 2026-12-03 | SR |
+| C1-UW-bobbyqc | UW | MOCK: Bobby's first resazurin run, control vs heat-hardened seed at 20 and 36 C | complete | 2026-12-02 | 2026-12-02 | BT |
 | C1-UW-rzfamilytest | UW | TEST: resazurin across families | complete | 2025-09-03 | 2025-09-04 | UW-OP01 |
 | C1-UW-rzpilot | UW | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-21 | 2027-10-21 | UW-OP04 |
 | C1-UW-rzqctest | UW | MOCK: test of the upload instructions and QC (resazurin at 20 and 36 C) | complete | 2026-12-03 | 2026-12-03 | SR |
