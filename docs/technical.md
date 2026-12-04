@@ -325,6 +325,8 @@ Go to **Issues → Labels → New label** and create `raw-change-approved`. When
 
 Go to **Settings → Actions → General** and allow GitHub Actions (the default). Under **Workflow permissions**, choose *Read and write permissions*: the `Experiment reports` workflow commits each experiment's processed tables, analysis outputs and data report to the pull request, and the `Validate data` workflow posts its result as a comment on the pull request (it asks for `pull-requests: write` in `validate.yml`). If your organization restricts workflow permissions, allow at least that.
 
+**Known warnings.** `metadata/known_warnings.csv` (`file`, `message`, `reason`, `approved_by`, `date`) lists warnings the data manager has accepted for files that won't change. `validate.Rmd` (chunk *acknowledged*) drops a warning when its file matches `file` (exactly, or anything under it when `file` ends in `/`) and its text contains `message` (case-insensitive). Those warnings leave `issues` and `n_warn`, so they are missing from the log, summary, PR comment and data reports; they are listed in the HTML report, and rows that no longer match anything are listed there too so they can be removed. Errors are never dropped.
+
 **The validation comment.** `validate.Rmd` writes `outputs/html/validation_comment.md` (problems in the files the pull request changes first; errors elsewhere in the repo in their own section; warnings about untouched files folded away; at most 40 rows per table). The workflow's *Post the result on the pull request* step creates one comment marked `<!-- oystercap-validation -->` and updates that same comment on every new commit, so the conversation doesn't fill up. Pull requests from forks get no comment (their token can't write); their results stay on the check's Summary page.
 
 ### 3.6 Token for the report commits
@@ -386,6 +388,7 @@ predictive-phenotyping/
 ├── metadata/                ← THE RULES AND THE REGISTRIES
 │   ├── ID_LOG.md               every code in use + next free codes (built automatically)
 │   ├── experiments.csv         registry of experiments   ← you add a row for a new experiment
+│   ├── known_warnings.csv      warnings the data manager has accepted (not shown any more)
 │   ├── nodes/<NODE>.csv        each node's setup: plate reader, operator, gear, site, oyster source   ← each node
 │   ├── data_dictionary.csv     every column of every table: meaning, unit, format, required?
 │   ├── vocab.csv               allowed values for categorical columns

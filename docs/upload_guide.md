@@ -246,6 +246,7 @@ Errors: must be fixed
 
 - **Errors** (❌) stop the merge. Fix the file on your computer and upload it again to the same branch with the **same name** ([section 5e](#5e-fixing-files-on-your-branch)). The check reruns and the comment updates by itself.
 - **Warnings** (⚠️) don't stop the merge, but read them: fix what you can, and explain anything expected in the pull request description or in `sop_deviations`.
+- **A warning you know about and won't fix** (e.g. a gap in an older experiment): the data manager adds a row to [`metadata/known_warnings.csv`](../metadata/known_warnings.csv) with the file, a piece of the warning's text, the reason, their initials and the date (YYYYMMDD). From then on that warning isn't shown or counted; the comment just notes how many known warnings were left out. Errors can't be accepted this way: they must be fixed. When the problem is fixed later, the validator's report lists the row as no longer needed.
 - **"Errors elsewhere in the repo"** and the folded **"older warnings"** are about files your pull request doesn't touch. Nothing for you to do; post the link in Slack if errors there block your merge.
 - The same list is also on the check's page (**Details** next to *Validate data* → **Summary**), and the **Files changed** tab marks problems next to CSV and text files.
 

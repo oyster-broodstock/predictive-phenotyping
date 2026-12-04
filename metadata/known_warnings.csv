@@ -1,0 +1,10 @@
+file,message,reason,approved_by,date
+data/TAMU/C1-TAMU-rzpilot/raw/temperature_C1-TAMU-rzpilot.csv,from their target temperature,"MOCK data: the temperature excursion is part of the test set",AH,20261204
+data/UW/C1-UW-rzfamilytest/processed/resazurin_runs_C1-UW-rzfamilytest_20250904_v1.csv,Differs from the expected value 530,"2025 UW test run, before the SOP: read at the reader's excitation setting",AH,20261204
+data/UW/C1-UW-rzfamilytest/raw/,have no T0 file,"2025 UW test run, before the SOP: first read at 0.5 h",AH,20261204
+data/UW/C1-UW-rzfamilytest/raw/sizes_C1-UW-rzfamilytest_20250903.csv,have no size,"2025 UW test run: plates started 20250904 were not sized",AH,20261204
+data/UW/C1-UW-rzfamilytest/raw/temperature_C1-UW-rzfamilytest_20250903.csv,have no temperature reading,"2025 UW test run: temperatures were logged for some plates and reads only",AH,20261204
+data/UW/C1-UW-rzfamilytest/raw/temperature_C1-UW-rzfamilytest_20250903.csv,from their target temperature,"2025 UW test run: plates 12-19 were near room temperature at the first read; known",AH,20261204
+data/UW/C1-UW-rzqctest/raw/temperature_C1-UW-rzqctest.csv,from their target temperature,"MOCK data: deliberate excursion to test the temperature check (explained in run_notes)",AH,20261204
+data/VIMS/C1-VIMS-tumbledemo/raw,No size sheet,"VIMS demo (20261112): no sizes were measured; results use corrected fold change",AH,20261204
+data/VIMS/C1-VIMS-tumbledemo/raw/,have no T0 file,"VIMS demo: plate 9's T0 export was a copy of plate 8's and is excluded",AH,20261204

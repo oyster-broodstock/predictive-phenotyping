@@ -173,5 +173,19 @@ check(file.exists(file.path(tmp, "outputs", "analysis", "VIMS", exp_id, "tables"
 
 ```{r validate}
 check(is.null(render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)), "validate.Rmd passes on the SOP upload")
+# a known warning accepted in metadata/known_warnings.csv is no longer counted; errors can't be accepted
+counts <- function() {
+  expr <- sprintf("e <- new.env(); rmarkdown::render(%s, output_dir = %s, quiet = TRUE, envir = e); cat('COUNTS', e$n_err, e$n_warn, nrow(e$acknowledged))",
+                  deparse1(file.path(tmp, "pipeline", "validate.Rmd")), deparse1(file.path(tmp, "outputs", "reports")))
+  out <- suppressWarnings(system2(R, c("-e", shQuote(expr)), stdout = TRUE, stderr = TRUE))
+  as.integer(strsplit(sub("^.*COUNTS ", "", grep("COUNTS", out, value = TRUE)[1]), " ")[[1]])
+}
+before <- counts()
+writeLines(c("file,message,reason,approved_by,date",
+             sprintf("data/VIMS/%s/raw/datasheet_%s.xlsx::Temperatures,have no temperature reading,TEST: known gap,AH,20261204", exp_id, exp_id)),
+           file.path(tmp, "metadata", "known_warnings.csv"))
+after <- counts()
+check(length(before) == 3 && length(after) == 3 && after[2] == before[2] - 1 && after[3] == 1 && after[1] == 0,
+      sprintf("known_warnings.csv: the accepted warning is no longer counted (warnings %s -> %s)", before[2], after[2]))
 cat(if (fails) sprintf("\n%d check(s) FAILED\n", fails) else "\nAll checks passed\n")
 ```
