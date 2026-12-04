@@ -8,7 +8,7 @@ The shared home for the Oyster CAP project's resazurin metabolic assays and rela
 
 ## Running a resazurin assay: four steps
 
-Follow the **[Resazurin SOP](docs/sop/resazurin_SOP.md)** (v0.1 draft, 29 Oct 2026). The SOP now lives here and is revised on GitHub ([how to propose a change](docs/sop/README.md)). This repo also gives you a checklist, a sheet to print, a datasheet to fill in, and the upload steps.
+Follow the **[Resazurin SOP](docs/sop/resazurin_SOP.md)** (v0.1.1 draft, revised 4 Dec 2026). The SOP now lives here and is revised on GitHub ([how to propose a change](docs/sop/README.md)). This repo also gives you a checklist, a sheet to print, a datasheet to fill in, and the upload steps.
 
 | | Step | Use |
 |---|---|---|

@@ -8,7 +8,7 @@
 
 **Oyster CAP (USDA NIFA AFRI SAS) R&D Workgroup**
 
-**Version:** 0.1 DRAFT for workgroup revision, prepared 29 October 2026
+**Version:** 0.1.1 DRAFT for workgroup revision, prepared 29 October 2026, revised 4 December 2026
 
 **Pilot:** Hands-on pilot and training at VIMS, 11 November 2026
 
@@ -243,7 +243,9 @@ Record pretest conditions and outcomes on the run worksheet and share with the w
 
 - Export each read as .xlsx or .csv named YYYYMMDD_Site_Stage_Temp_Plate##\_T##.xlsx (for example, 20261111_VIMS_juv_TEMP_P03_T1.5.xlsx).
 
-- Back up immediately to a flash drive and upload the same day to the project data repository. **\[DECISION NEEDED\]** Shared repository location (GitHub or project drive).
+- Back up immediately to a flash drive and upload the same day to the project data repository.
+
+- **Data repository.** All resazurin data are submitted to the Oyster CAP GitHub repository, [oyster-broodstock/predictive-phenotyping](https://github.com/oyster-broodstock/predictive-phenotyping/blob/main/README.md). It is the permanent, version-controlled record for every site and the home of this SOP and the shared analysis code (Section 13). For each experiment, upload the plate-reader exports and the completed run datasheet (Appendix A) to `data/<NODE>/<EXPERIMENT_ID>/raw/` through a pull request; the repository checks each upload automatically and the data manager reviews it before it is merged. Step-by-step instructions, templates and the printable field sheet are linked from the repository's [front page](https://github.com/oyster-broodstock/predictive-phenotyping/blob/main/README.md). Images, ImageJ outlines, notebook scans and other files that are not data tables are kept in the experiment's folder on the project Google Drive and linked from the experiment's README in the repository.
 
 ## 10. Survival assessment
 
@@ -404,3 +406,4 @@ To be added after the 11 November pilot.
 | Version | Date        | Changes                                                                                       |
 |---------|-------------|-----------------------------------------------------------------------------------------------|
 | 0.1     | 29 Oct 2026 | Initial draft from Roberts Lab protocol, considerations document and 29 Oct workgroup meeting |
+| 0.1.1   | 4 Dec 2026  | 9.7: data repository decided: the Oyster CAP GitHub repository (oyster-broodstock/predictive-phenotyping), with a link to its front page |
