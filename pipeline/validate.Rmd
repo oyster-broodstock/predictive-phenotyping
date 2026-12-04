@@ -537,7 +537,9 @@ if (!is.null(base_ref)) {
       st <- substr(line, 1, 1); p <- sub("^[A-Z][0-9]*\t", "", line)
       if (st %in% c("M", "D") && grepl("^data/[^/]+/[^/]+/raw/", p)) {
         msg <- paste0("Committed raw file was ", if (st == "M") "modified" else "deleted or renamed",
-                      ". Raw files are write-once: add a new _v{n+1} file instead")
+                      ". Raw files are write-once: for a correction, add a new _v{n+1} file instead. If this change is intended",
+                      " (e.g. renaming a misnamed export), a maintainer adds the 'raw-change-approved' label to the pull request",
+                      " and this becomes a warning")
         if (allow) warn(p, paste(msg, "(allowed by the 'raw-change-approved' label)")) else err(p, msg)
       }
     }

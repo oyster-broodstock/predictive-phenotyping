@@ -270,7 +270,7 @@ Errors: must be fixed
 | `Experiment folder needs a README.md` | Add `README.md` next to `raw/` |
 | `raw/ has no subfolders` / `Only … belong in raw/` | Move the file directly into `raw/`; photos and PDFs go on Drive, or a few size photos in `size_photos/` next to `raw/` |
 | `Date must be YYYYMMDD` (in `experiments.csv` or a node file) | Write the date as 8 digits, e.g. `20261111`. If Excel turned it into `11/11/26`, retype it as `20261111` |
-| `Committed raw file was modified` | You changed an already-merged file: undo it and add a `_v2` ([section 7](#7-adding-more-later-and-fixing-mistakes)) |
+| `Committed raw file was modified` / `deleted or renamed` | You changed a file that's already on `main`. A correction: undo it and add a `_v2` ([section 7](#7-adding-more-later-and-fixing-mistakes)). A deliberate change (e.g. renaming a misnamed export): ask a maintainer to add the `raw-change-approved` label to the pull request; the check reruns and the error becomes a warning |
 | `Missing column` / `Unexpected column` in another table | Paste the template's header row back in ([Appendix A](#appendix-a-other-data-tables)) |
 
 If the comment says **the pipeline tests failed**, the problem is in the code, not your data: post the link in Slack for the data manager.
