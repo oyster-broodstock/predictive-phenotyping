@@ -1,6 +1,6 @@
 # Data report: C1-UW-rztemptest
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 39d8700 + uncommitted changes
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 7614136
 
 **C1-UW-rztemptest** (UW node) has 38 raw file(s), with 6 resazurin run(s) started on 5 date(s) (20250601, 20250610, 20250620, 20250627, 20250820), 6 plate(s) and 144 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): temp_c F = 13.42, p = <0.001.
 

@@ -1,5 +1,5 @@
 metric,stratum,term,df,sum_sq,mean_sq,F,p,model
-corrected_fc,between plates,family_id,34,33614.7260828689,988.668414202026,0.532841245052631,0.951887999495526,y ~ family_id + Error(plate_id)
-corrected_fc,between plates,Residuals,22,40820.2355099147,1855.46525045067,NA,NA,y ~ family_id + Error(plate_id)
-corrected_fc,within plates,family_id,35,2538.46210912025,72.527488832007,5.29404382847319,7.78402123410402e-22,y ~ family_id + Error(plate_id)
-corrected_fc,within plates,Residuals,4696,64334.3913632335,13.6998278030736,NA,NA,y ~ family_id + Error(plate_id)
+corrected_fc,between plates,family_id,34,33614.7260828688,988.668414202024,0.532841245052688,0.951887999495497,y ~ family_id + Error(plate_id)
+corrected_fc,between plates,Residuals,22,40820.2355099102,1855.46525045046,NA,NA,y ~ family_id + Error(plate_id)
+corrected_fc,within plates,family_id,35,2538.46210912017,72.5274888320049,5.29404382847303,7.78402123412134e-22,y ~ family_id + Error(plate_id)
+corrected_fc,within plates,Residuals,4696,64334.3913632336,13.6998278030736,NA,NA,y ~ family_id + Error(plate_id)

@@ -1,6 +1,6 @@
 # Data report: C1-UW-bobbyqc
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 782eac3 + uncommitted changes
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 7614136
 
 **C1-UW-bobbyqc** (UW node) has 16 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261202), 2 plate(s) and 40 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): temp_c F = 54.39, p = <0.001; treatment F = 2.791, p = 0.104; family_id F = 4.992, p = 0.006.
 

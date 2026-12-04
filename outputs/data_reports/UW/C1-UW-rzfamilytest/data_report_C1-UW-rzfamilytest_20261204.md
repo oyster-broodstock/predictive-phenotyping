@@ -1,6 +1,6 @@
 # Data report: C1-UW-rzfamilytest
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 39d8700 + uncommitted changes
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 7614136
 
 **C1-UW-rzfamilytest** (UW node) has 174 raw file(s), with 2 resazurin run(s) started on 2 date(s) (20250903, 20250904), 57 plate(s) and 4788 animal(s) analysed. Validation: **0 error(s)**, 6 warning(s) for this experiment. ANOVA on AUC (corrected_fc): family_id (between plates) F = 0.5328, p = 0.952; family_id (within plates) F = 5.294, p = <0.001.
 

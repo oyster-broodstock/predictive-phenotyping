@@ -1,6 +1,6 @@
 # Data report: C1-ARS-rzpilot
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 39d8700 + uncommitted changes
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 7614136
 
 **C1-ARS-rzpilot** (ARS node) has 9 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271022), 1 plate(s) and 20 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): priming_treatment F = 0.1795, p = 0.681; family_id F = 0.9664, p = 0.510.
 

@@ -1,6 +1,6 @@
 # Data report: C1-VIMS-rzpilot
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 39d8700 + uncommitted changes
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 7614136
 
 **C1-VIMS-rzpilot** (VIMS node) has 9 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271020), 1 plate(s) and 20 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): priming_treatment F = 0.709, p = 0.414; family_id F = 0.8605, p = 0.511.
 
@@ -144,6 +144,36 @@ Model: `y ~ priming_treatment + treatment + family_id`
 | family_id | C1-VIMS-F004 | C1-VIMS-F003 | 0.001863 | 1.000 |
 | family_id | C1-VIMS-F005 | C1-VIMS-F003 | 0.001777 | 1.000 |
 | family_id | C1-VIMS-F005 | C1-VIMS-F004 | -0.00008603 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001 | 0.00115 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001 | -0.005129 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001 | -0.00167 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001 | -0.002546 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001 | 0.002199 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001 | -0.008609 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001 | -0.005439 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001 | -0.003901 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001 | -0.005196 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002 | -0.006279 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002 | -0.00282 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002 | -0.003696 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002 | 0.001049 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002 | -0.009759 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002 | -0.006588 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002 | -0.005051 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002 | -0.006346 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003 | 0.003459 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003 | 0.002583 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003 | 0.007328 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003 | -0.00348 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003 | -0.0003096 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003 | 0.001228 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003 | -0.00006677 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004 | -0.0008759 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004 | 0.003869 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004 | -0.006939 | 1.000 |
+| group | priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004 | -0.003769 | 1.000 |
+
+_... and 17 more rows (see the CSV)._
 
 ### Resazurin SOP checks
 
