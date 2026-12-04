@@ -62,7 +62,7 @@ Each node's plate reader, usual operator (initials), gear, site and oyster sourc
 | HUB | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  | MOCK: placeholder setup for ring trials |
 | NOAA | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  | MOCK: placeholder setup; NOAA to fill in |
 | TAMU | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  | MOCK: placeholder setup; TAMU to fill in |
-| UW | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  | Plate reader from the old instrument registry (UW-PR01); fill in serial, gear, site and oyster source |
+| UW | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  |  |
 | VIMS | 2025-01-01 |  | Thermo Scientific (model to confirm; writes SkanIt exports) |  |  |  |  |  | From the old instrument registry (VIMS-PR02); confirm model and serial, fill in gear, site and oyster source |
 
 ## Families
