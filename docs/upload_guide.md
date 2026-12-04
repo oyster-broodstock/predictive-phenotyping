@@ -327,7 +327,7 @@ Tissue samples, physiology and sizes measured without a resazurin run are upload
 
 - Start from the table's template in [`docs/templates/`](templates/) (e.g. [`samples_TEMPLATE.csv`](templates/samples_TEMPLATE.csv)); keep its columns exactly.
 - Name it `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v1.csv` (date = day collected), e.g. `samples_C1-UW-heatpriming_20271021_v1.csv`.
-- `NA` for anything not measured (no blank cells); dates `YYYY-MM-DD`; numbers without units; values from [`vocab.csv`](../metadata/vocab.csv) copied exactly (`CTRL`, not `control`); `qc_flag` 3 or 4 with a reason in `notes`.
+- Leave a cell empty, or write `NA`, for anything not measured (both mean the same); dates `YYYY-MM-DD`; numbers without units; values from [`vocab.csv`](../metadata/vocab.csv) copied exactly (`CTRL`, not `control`); `qc_flag` 3 or 4 with a reason in `notes`.
 - Save as **CSV UTF-8** (Excel: **File → Save As → CSV UTF-8**). Format date and ID columns as **Text** before typing. Check it in a text editor: one header line, one line per record.
 
 ## Appendix B. The older upload format

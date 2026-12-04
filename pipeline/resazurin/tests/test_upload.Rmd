@@ -199,6 +199,11 @@ check(!is.null(st) && grepl("No sample well with this date, plate and well", err
 writeLines(keep, m2f)
 
 nf <- file.path(tmp, "metadata", "nodes", "ARS.csv"); keep_nf <- readLines(nf)
+# empty cells mean the same as NA: a node file row with empty optional cells passes
+writeLines(c(keep_nf[1], sub(",NA,bag,", ",,bag,", sub(",TEST$", ",", keep_nf[2:3]))), nf)
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(is.null(st), "empty cells in a node file are read as NA (no error)")
+writeLines(keep_nf, nf)
 writeLines(sub("20270101", "20271026", keep_nf[1:2]), nf)
 st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
 check(!is.null(st) && grepl("is in force for plates started 20271025", errors_of(st)), "error: no node file row in force on a plate's start date")

@@ -163,12 +163,11 @@ check_table <- function(path, table) {
     s <- spec[k, ]; f <- s$field; x <- df[[f]]
     blank <- is_blank(x); na <- is_na(x)
     restricted <- s$access %in% c("restricted", "confidential")
-    add_rows("ERROR", path, f, "Blank cell - write NA for not measured / not applicable", rown[blank])
     if (restricted) {
       add_rows("ERROR", path, f, paste0(toupper(s$access), " field must be NA in this repo (keep the real value in the restricted log on Drive)"), rown[!na & !blank])
       next
     }
-    if (s$required == "yes") add_rows("ERROR", path, f, "Required value is NA (allowed only when qc_flag is 4 or 9)", rown[na & !flagged_missing])
+    if (s$required == "yes") add_rows("ERROR", path, f, "Required value is empty or NA (allowed only when qc_flag is 4 or 9)", rown[na & !flagged_missing])
     v <- !(blank | na)
     vals <- if (s$multivalue == "yes") strsplit(x, ";", fixed = TRUE) else as.list(x)
     each <- function(test) vapply(vals, function(z) all(test(trimws(z))), logical(1))
@@ -272,7 +271,6 @@ for (f in list.files(node_dir, full.names = TRUE)) {
     add_rows("ERROR", p, "valid_from", "Two rows start on the same valid_from date", rows[duplicated(vf)])
   }
   if ("plate_reader" %in% names(d)) add_rows("ERROR", p, "plate_reader", "plate_reader is required (make and model, e.g. Agilent BioTek Synergy HTX)", rows[is_na(d$plate_reader) | is_blank(d$plate_reader)])
-  for (k in intersect(names(d), NODE_COLS)) add_rows("ERROR", p, k, "Blank cell - write NA for not known / not applicable", rows[is_blank(d[[k]])])
 }
 ```
 

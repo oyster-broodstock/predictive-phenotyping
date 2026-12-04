@@ -264,7 +264,7 @@ The build then applies **`dictionary_amendments.csv`**, which holds changes prop
 | `expected 111` | Warning if the value differs from what the SOP expects |
 | `max 500 chars` | Maximum length |
 | `FK table.field` | The value must exist in that table, or in `experiments.csv` |
-| required `Y` / `N` / `Cond` | `Y`: never blank. `NA` is allowed only when the record's `qc_flag` is 4 (fail) or 9 (missing). Blanks are never valid. |
+| required `Y` / `N` / `Cond` | `Y`: must have a value. An empty cell or `NA` (the two mean the same) is allowed only when the record's `qc_flag` is 4 (fail) or 9 (missing). Optional columns may be left empty. |
 | access `Restricted` | The field must be `NA` in this repo |
 | table that is all Restricted / Confidential | The file is rejected anywhere in `data/` |
 
@@ -357,7 +357,7 @@ The rules the validator checks, the full folder map and the tables, moved here f
 | Resazurin files | Plate-reader files `<YYYYMMDD>_<Site>_<Stage>_<Temp>_P<##>_T<hours>.<xlsx/csv/txt>` (SOP 9.7; date = day the plate was started; `<YYYYMMDD>_plate<n>_T<hours>` also works) and `datasheet_<EXPERIMENT_ID>.xlsx` (tabs Runs, Wells, Sizes, Temperatures, Survival). Older uploads: separate `plate_metadata_`, `sizes_`, `temperature_`, `run_sheet_`, `survival_<EXPERIMENT_ID>.csv` | `20261111_VIMS_juv_36C_P03_T1.5.xlsx` |
 | Other tables | `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv` (date = day collected), in dictionary column order | `samples_C1-UW-heatpriming_20271021_v1.csv` |
 | File types | CSV (UTF-8) for tables; plate-reader files, the datasheet and the resazurin sheets may be `.xlsx`. Max 10 MB | |
-| Empty cells | `NA` in tables (empty is fine in the datasheet and resazurin sheets) | |
+| Empty cells | Leave a cell empty or write `NA`: both mean not measured / not applicable / not known, in every file | |
 | Dates | `YYYY-MM-DD` in data tables; date-times ISO 8601 with offset (`2027-10-21T09:00:00-07:00`; sensors UTC `Z`). Every date people type (`metadata/experiments.csv`, the node files, the datasheet and file names) is `YYYYMMDD` only, which Excel doesn't rewrite; dashes are an error there (`valid_yyyymmdd()` in `oystercap.Rmd`). The code converts them to `YYYY-MM-DD` for the built tables (`as_iso_date()`) | `20271021`; `2027-10-21` in built tables |
 | People | Initials, never full names | `ASH` |
 | Node setup | Plate reader, usual operator, gear, site and oyster source: once per node in [`metadata/nodes/<NODE>.csv`](../metadata/nodes/), one row per period from `valid_from`. A change = a new row, never an edit | `UW.csv` |
