@@ -728,8 +728,9 @@ err_other <- which(issues$level == "ERROR" & !mine)
 err_ix <- which(issues$level == "ERROR" & mine); warn_mine <- which(issues$level == "WARNING" & mine); warn_other <- which(issues$level == "WARNING" & !mine)
 head_line <- if (length(err_ix) || length(err_other)) { sprintf("## \u274c Data check: %d problem%s to fix before this can be merged", length(err_ix) + length(err_other), if (length(err_ix) + length(err_other) > 1) "s" else "") } else if (length(warn_mine)) {
                sprintf("## \u26a0\ufe0f Data check passed, with %d warning%s to read", length(warn_mine), if (length(warn_mine) > 1) "s" else "") } else "## \u2705 Data check passed"
-md <- c("<!-- oystercap-validation -->", head_line, "")
-if (length(err_ix)) md <- c(md, "**What to do:** fix each problem below in your file, then upload the corrected file to this same branch with the **same name** (or edit it here on GitHub). The check runs again by itself and this comment updates. Stuck? Ask in Slack with the link to this pull request.", "",
+md <- c("<!-- oystercap-validation -->", head_line, "",
+        if (nzchar(sha)) c(sprintf("<sub>Result for the latest push, commit `%s`. Results for earlier pushes are collapsed above.</sub>", substr(sha, 1, 7)), "") else character())
+if (length(err_ix)) md <- c(md, "**What to do:** fix each problem below in your file, then upload the corrected file to this same branch with the **same name** (or edit it here on GitHub). The check runs again by itself and posts a new comment. Stuck? Ask in Slack with the link to this pull request.", "",
                             "### Errors: must be fixed", "", tab_md(err_ix), "")
 if (length(err_other)) md <- c(md, "### Errors elsewhere in the repo", "",
                                "These are not in the files this pull request changes, but they also stop merging. Post the link to this pull request in Slack so the data manager can fix them.", "",

@@ -1,7 +1,7 @@
 name: Validate data
 
 # Checks every data file against the data dictionary and the upload rules, and posts the result as a comment on
-# the pull request (updated on every new commit), so uploaders see each problem in the pull request's conversation.
+# the pull request (a new comment for every push, with the older ones collapsed), so uploaders see each problem in the conversation.
 
 on:
   pull_request:
@@ -13,7 +13,13 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write   # to post and update the result comment
+  pull-requests: write   # to post the result comment and collapse the older ones
+
+# A new push to the branch cancels a check still running for an older push, so the newest result is always the last
+# comment in the pull request
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -73,12 +79,23 @@ jobs:
               body = body.replace(marker, `${marker}\n> **Note for the data manager:** the pipeline tests failed on this run ` +
                                   `(a problem in the code, not in your data). See [this run](${process.env.RUN_URL}).\n`);
             }
+            // Every run posts a NEW comment at the bottom of the conversation (so a push always shows its result where
+            // people look, and GitHub notifies them), then collapses the earlier result comments as "outdated".
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
             const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
-            const old = comments.find(c => c.user.type === 'Bot' && c.body.includes(marker));
-            if (old) await github.rest.issues.updateComment({ owner, repo, comment_id: old.id, body });
-            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            const older = comments.filter(c => c.user.type === 'Bot' && c.body.includes(marker));
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            for (const c of older) {
+              try {
+                await github.graphql(`mutation($id: ID!) { minimizeComment(input: {subjectId: $id, classifier: OUTDATED}) { minimizedComment { isMinimized } } }`,
+                                     { id: c.node_id });
+              } catch (e) {
+                // if collapsing isn't allowed, mark the old comment as superseded instead
+                const note = `> **Outdated:** a newer data check is further down this conversation.\n\n`;
+                if (!c.body.includes('**Outdated:**')) await github.rest.issues.updateComment({ owner, repo, comment_id: c.id, body: note + c.body });
+              }
+            }
 
       - name: Upload the reports
         if: always()

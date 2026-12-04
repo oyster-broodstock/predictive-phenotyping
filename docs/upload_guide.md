@@ -217,7 +217,7 @@ Then open the pull request: follow the link `git push` prints, or run `gh pr cre
 ### 5d. After the pull request is open
 
 1. **Title:** `<EXPERIMENT_ID> <what> <date>`, e.g. `C1-VIMS-heatpriming resazurin run 20261111`. **Description:** answer the few questions already there. **Create pull request**, and post its link in the project Slack channel.
-2. **Read the robot's comment.** Within a few minutes the **Validate data** check posts a comment in the pull request's **Conversation** tab: ✅ all good, ⚠️ passed with warnings to read, or ❌ problems to fix ([section 6](#6-if-the-check-finds-a-problem)). It updates itself after every new commit to the branch.
+2. **Read the robot's comment.** Within a few minutes the **Validate data** check posts a comment in the pull request's **Conversation** tab: ✅ all good, ⚠️ passed with warnings to read, or ❌ problems to fix ([section 6](#6-if-the-check-finds-a-problem)). Every new push to the branch gets a new comment at the bottom of the conversation; the earlier ones are collapsed as *outdated* (click to expand them).
 3. **Look at your data report.** The **Experiment reports** check adds your data report to the branch. Open the **Files changed** tab, find `data_report_<EXPERIMENT_ID>_<date>.md`, and click **⋯ → View file**. Check the numbers of plates and oysters, the raw-fluorescence figure (blanks flat, oysters rising), the temperatures, and the **Resazurin SOP checks** (group size, linear phase, survival).
 4. **The data manager reviews and merges.** You'll get an email if anything needs changing. Once merged, your data are part of the official dataset.
 
@@ -229,7 +229,7 @@ Until the pull request is merged you can replace **your own new files**: fix the
 - 🖥 Desktop: **Fetch origin → Pull origin**, replace the file in the repo folder, commit, **Push origin**.
 - ⌨️ Terminal: `git pull`, replace the file, `git add`, `git commit -m "Fix sizes"`, `git push`.
 
-The check reruns by itself and its comment updates.
+The check reruns by itself and posts a new comment with the result; the older one is collapsed.
 
 ## 6. If the check finds a problem
 
@@ -244,7 +244,7 @@ Errors: must be fixed
 | 2 | 20261111_VIMS_juv_36C_P04_T1.xlsx                 | Plate '4' started 20261111 has plate-reader files but no rows on the Wells tab … |
 ```
 
-- **Errors** (❌) stop the merge. Fix the file on your computer and upload it again to the same branch with the **same name** ([section 5e](#5e-fixing-files-on-your-branch)). The check reruns and the comment updates by itself.
+- **Errors** (❌) stop the merge. Fix the file on your computer and upload it again to the same branch with the **same name** ([section 5e](#5e-fixing-files-on-your-branch)). The check reruns by itself and posts a new comment at the bottom of the conversation.
 - **Warnings** (⚠️) don't stop the merge, but read them: fix what you can, and explain anything expected in the pull request description or in `sop_deviations`.
 - **A warning you know about and won't fix** (e.g. a gap in an older experiment): the data manager adds a row to [`metadata/known_warnings.csv`](../metadata/known_warnings.csv) with the file, a piece of the warning's text, the reason, their initials and the date (YYYYMMDD). From then on that warning isn't shown or counted; the comment just notes how many known warnings were left out. Errors can't be accepted this way: they must be fixed. When the problem is fixed later, the validator's report lists the row as no longer needed.
 - **"Errors elsewhere in the repo"** and the folded **"older warnings"** are about files your pull request doesn't touch. Nothing for you to do; post the link in Slack if errors there block your merge.
