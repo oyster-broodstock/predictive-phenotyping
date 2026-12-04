@@ -264,7 +264,7 @@ The build then applies **`dictionary_amendments.csv`**, which holds changes prop
 | `expected 111` | Warning if the value differs from what the SOP expects |
 | `max 500 chars` | Maximum length |
 | `FK table.field` | The value must exist in that table, or in `experiments.csv` |
-| required `Y` / `N` / `Cond` | `Y`: never blank. `NA` is allowed only when the record's `qc_flag` is 4 (fail) or 9 (missing). Blanks are never valid. |
+| required `Y` / `N` / `Cond` | `Y`: must have a value. An empty cell or `NA` (the two mean the same) is allowed only when the record's `qc_flag` is 4 (fail) or 9 (missing). Optional columns may be left empty. |
 | access `Restricted` | The field must be `NA` in this repo |
 | table that is all Restricted / Confidential | The file is rejected anywhere in `data/` |
 
@@ -327,7 +327,7 @@ Go to **Settings → Actions → General** and allow GitHub Actions (the default
 
 **Known warnings.** `metadata/known_warnings.csv` (`file`, `message`, `reason`, `approved_by`, `date`) lists warnings the data manager has accepted for files that won't change. `validate.Rmd` (chunk *acknowledged*) drops a warning when its file matches `file` (exactly, or anything under it when `file` ends in `/`) and its text contains `message` (case-insensitive). Those warnings leave `issues` and `n_warn`, so they are missing from the log, summary, PR comment and data reports; they are listed in the HTML report, and rows that no longer match anything are listed there too so they can be removed. Errors are never dropped.
 
-**The validation comment.** `validate.Rmd` writes `outputs/html/validation_comment.md` (problems in the files the pull request changes first; errors elsewhere in the repo in their own section; warnings about untouched files folded away; at most 40 rows per table). The workflow's *Post the result on the pull request* step creates one comment marked `<!-- oystercap-validation -->` and updates that same comment on every new commit, so the conversation doesn't fill up. Pull requests from forks get no comment (their token can't write); their results stay on the check's Summary page.
+**The validation comment.** `validate.Rmd` writes `outputs/html/validation_comment.md` (problems in the files the pull request changes first; errors elsewhere in the repo in their own section; warnings about untouched files folded away; at most 40 rows per table). The workflow's *Post the result on the pull request* step posts a new comment marked `<!-- oystercap-validation -->` for every run, at the bottom of the conversation where people look (and GitHub notifies them), and collapses the earlier ones as *outdated* (GraphQL `minimizeComment`; if that isn't allowed it prefixes them with an "Outdated" note). A `concurrency` group cancels a run still going for an older push, so the newest result is always the last comment. Pull requests from forks get no comment (their token can't write); their results stay on the check's Summary page.
 
 ### 3.6 Token for the report commits
 
@@ -357,7 +357,7 @@ The rules the validator checks, the full folder map and the tables, moved here f
 | Resazurin files | Plate-reader files `<YYYYMMDD>_<Site>_<Stage>_<Temp>_P<##>_T<hours>.<xlsx/csv/txt>` (SOP 9.7; date = day the plate was started; `<YYYYMMDD>_plate<n>_T<hours>` also works) and `datasheet_<EXPERIMENT_ID>.xlsx` (tabs Runs, Wells, Sizes, Temperatures, Survival). Older uploads: separate `plate_metadata_`, `sizes_`, `temperature_`, `run_sheet_`, `survival_<EXPERIMENT_ID>.csv` | `20261111_VIMS_juv_36C_P03_T1.5.xlsx` |
 | Other tables | `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv` (date = day collected), in dictionary column order | `samples_C1-UW-heatpriming_20271021_v1.csv` |
 | File types | CSV (UTF-8) for tables; plate-reader files, the datasheet and the resazurin sheets may be `.xlsx`. Max 10 MB | |
-| Empty cells | `NA` in tables (empty is fine in the datasheet and resazurin sheets) | |
+| Empty cells | Leave a cell empty or write `NA`: both mean not measured / not applicable / not known, in every file | |
 | Dates | `YYYY-MM-DD` in data tables; date-times ISO 8601 with offset (`2027-10-21T09:00:00-07:00`; sensors UTC `Z`). Every date people type (`metadata/experiments.csv`, the node files, the datasheet and file names) is `YYYYMMDD` only, which Excel doesn't rewrite; dashes are an error there (`valid_yyyymmdd()` in `oystercap.Rmd`). The code converts them to `YYYY-MM-DD` for the built tables (`as_iso_date()`) | `20271021`; `2027-10-21` in built tables |
 | People | Initials, never full names | `ASH` |
 | Node setup | Plate reader, usual operator, gear, site and oyster source: once per node in [`metadata/nodes/<NODE>.csv`](../metadata/nodes/), one row per period from `valid_from`. A change = a new row, never an edit | `UW.csv` |
