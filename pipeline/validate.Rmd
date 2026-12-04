@@ -175,13 +175,13 @@ check_table <- function(path, table) {
     bad <- switch(s$type,
       decimal  = v & is.na(suppressWarnings(as.numeric(x))),
       integer  = v & !grepl("^-?[0-9]+$", x),
-      date     = v & !valid_date(x),
+      date     = v & !(if (startsWith(path, "metadata/")) valid_yyyymmdd(x) else valid_date(x)),
       datetime = v & !valid_datetime(x),
       boolean  = v & !x %in% c("TRUE", "FALSE"),
       rep(FALSE, length(x)))
     msg <- switch(s$type,
       decimal = "Not a number (use . as decimal separator, no units in cells)", integer = "Not a whole number",
-      date = paste0("Date must be YYYY-MM-DD", if (startsWith(path, "metadata/")) " (Excel changes dates when it saves a CSV: fix them in GitHub's \u270e editor or a text editor, not Excel)" else ""), datetime = "Datetime must be ISO 8601 with offset, e.g. 2027-10-21T09:00:00-07:00",
+      date = if (startsWith(path, "metadata/")) "Date must be YYYYMMDD: 8 digits, no dashes or slashes, e.g. 20261111 (if Excel turned it into 11/11/26, retype it)" else "Date must be YYYY-MM-DD", datetime = "Datetime must be ISO 8601 with offset, e.g. 2027-10-21T09:00:00-07:00",
       boolean = "Must be TRUE or FALSE", "")
     add_rows("ERROR", path, f, msg, rown[bad])
     if (nzchar(s$vocab)) {
@@ -237,6 +237,8 @@ for (t in registry_tables) {
 }
 experiments <- reg$experiments
 if (!is.null(experiments)) {
+  # start_date / end_date are YYYYMMDD; compare them as YYYY-MM-DD
+  for (k in intersect(c("start_date", "end_date"), names(experiments))) experiments[[k]] <- as_iso_date(experiments[[k]])
   done_no_end <- experiments$status == "complete" & is_na(experiments$end_date)
   add_rows("ERROR", "metadata/experiments.csv", "end_date", "Experiment marked complete but has no end_date",
            which(done_no_end) + 1)
@@ -246,7 +248,7 @@ if (!is.null(experiments)) {
 
 # Node metadata files
 
-Each node describes its setup once, in `metadata/nodes/<NODE>.csv`: one row per period, starting on `valid_from` (YYYY-MM-DD), with the plate reader (required), its serial number, gain, the usual operator's initials, gear type, site and oyster source. A run uses the row in force on the day its plates were started; a column of the same name in the plate metadata sheet overrides it. Whether an experiment has a node file with a row in force is checked with the experiment's sheets, below.
+Each node describes its setup once, in `metadata/nodes/<NODE>.csv`: one row per period, starting on `valid_from` (YYYYMMDD), with the plate reader (required), its serial number, gain, the usual operator's initials, gear type, site and oyster source. A run uses the row in force on the day its plates were started; a column of the same name in the plate metadata sheet overrides it. Whether an experiment has a node file with a row in force is checked with the experiment's sheets, below.
 
 ```{r node-files}
 node_dir <- file.path(root, "metadata", "nodes")
@@ -263,10 +265,11 @@ for (f in list.files(node_dir, full.names = TRUE)) {
   rows <- seq_len(nrow(d)) + 1
   if ("node" %in% names(d)) add_rows("ERROR", p, "node", paste0("node must be ", nm, " (the file name)"), rows[d$node != nm])
   if ("valid_from" %in% names(d)) {
-    bad <- is.na(as.Date(d$valid_from, "%Y-%m-%d")) | !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", d$valid_from)
-    add_rows("ERROR", p, "valid_from", paste0("valid_from must be the first day this setup was used, as YYYY-MM-DD",
-                                              " (Excel changes dates when it saves a CSV: fix them in GitHub's \u270e editor or a text editor, not Excel)"), rows[bad])
-    add_rows("ERROR", p, "valid_from", "Two rows start on the same valid_from date", rows[duplicated(d$valid_from)])
+    vf <- as_iso_date(d$valid_from)
+    bad <- !valid_yyyymmdd(d$valid_from)
+    add_rows("ERROR", p, "valid_from", paste0("valid_from must be the first day this setup was used, as YYYYMMDD: 8 digits, no dashes or slashes, e.g. 20261101",
+                                              " (if Excel turned it into 11/1/26, retype it)"), rows[bad])
+    add_rows("ERROR", p, "valid_from", "Two rows start on the same valid_from date", rows[duplicated(vf)])
   }
   if ("plate_reader" %in% names(d)) add_rows("ERROR", p, "plate_reader", "plate_reader is required (make and model, e.g. Agilent BioTek Synergy HTX)", rows[is_na(d$plate_reader) | is_blank(d$plate_reader)])
   for (k in intersect(names(d), NODE_COLS)) add_rows("ERROR", p, k, "Blank cell - write NA for not known / not applicable", rows[is_blank(d[[k]])])
@@ -534,7 +537,9 @@ if (!is.null(base_ref)) {
       st <- substr(line, 1, 1); p <- sub("^[A-Z][0-9]*\t", "", line)
       if (st %in% c("M", "D") && grepl("^data/[^/]+/[^/]+/raw/", p)) {
         msg <- paste0("Committed raw file was ", if (st == "M") "modified" else "deleted or renamed",
-                      ". Raw files are write-once: add a new _v{n+1} file instead")
+                      ". Raw files are write-once: for a correction, add a new _v{n+1} file instead. If this change is intended",
+                      " (e.g. renaming a misnamed export), a maintainer adds the 'raw-change-approved' label to the pull request",
+                      " and this becomes a warning")
         if (allow) warn(p, paste(msg, "(allowed by the 'raw-change-approved' label)")) else err(p, msg)
       }
     }
@@ -542,6 +547,57 @@ if (!is.null(base_ref)) {
 }
 ```
 
+
+# Acknowledged warnings
+
+Warnings the data manager has reviewed and accepted, for files that won't be changed (e.g. a known gap in an older experiment), are listed in `metadata/known_warnings.csv`, one row per warning:
+
+| column | what |
+|---|---|
+| `file` | The file the warning is about, exactly as the check shows it (e.g. `data/UW/C1-UW-rzfamilytest/raw/sizes_C1-UW-rzfamilytest_20250903.csv`). A path ending in `/` matches every file under that folder |
+| `message` | A piece of the warning's text that identifies it (e.g. `have no size`). Upper/lower case doesn't matter |
+| `reason` | Why it is accepted |
+| `approved_by`, `date` | Initials of who accepted it, and when (YYYYMMDD) |
+
+A matching warning is left out of the counts, the log, the summary and the pull-request comment, and is listed here instead. **Errors can't be acknowledged**: they must be fixed. A row that no longer matches any warning (the problem was fixed) is listed below so it can be removed.
+
+```{r acknowledged}
+ack_file <- file.path(root, "metadata", "known_warnings.csv")
+acknowledged <- issues[0, ]; ack_unused <- NULL
+if (file.exists(ack_file)) {
+  ack <- tryCatch(read_csv_text(ack_file), error = function(e) { err("metadata/known_warnings.csv", paste("Could not read:", conditionMessage(e))); NULL })
+  need <- c("file", "message", "reason", "approved_by", "date")
+  if (!is.null(ack) && !all(need %in% names(ack))) {
+    err("metadata/known_warnings.csv", paste0("Columns must be: ", paste(need, collapse = ", "))); ack <- NULL
+  }
+  if (!is.null(ack) && nrow(ack)) {
+    rows <- seq_len(nrow(ack)) + 1
+    add_rows("ERROR", "metadata/known_warnings.csv", "reason", "Say why the warning is accepted", rows[is_na(ack$reason) | is_blank(ack$reason)])
+    add_rows("ERROR", "metadata/known_warnings.csv", "message", "Give a piece of the warning's text", rows[is_na(ack$message) | is_blank(ack$message)])
+    add_rows("ERROR", "metadata/known_warnings.csv", "date", "Date must be YYYYMMDD, e.g. 20261204", rows[!valid_yyyymmdd(ack$date)])
+    ok <- !(is_na(ack$message) | is_blank(ack$message))
+    used <- rep(FALSE, nrow(ack))
+    hit <- rep(FALSE, nrow(issues))
+    for (i in which(ok)) {
+      f <- ack$file[i]
+      in_file <- if (grepl("/$", f)) startsWith(issues$file, f) else (issues$file == f | sub("::[^/]*$", "", issues$file) == f)
+      m <- issues$level == "WARNING" & in_file & grepl(tolower(ack$message[i]), tolower(issues$message), fixed = TRUE)
+      used[i] <- any(m); hit <- hit | m
+    }
+    acknowledged <- issues[hit, ]
+    issues <- issues[!hit, ]
+    ack_unused <- ack[ok & !used, c("file", "message", "reason")]
+  }
+}
+if (nrow(acknowledged)) {
+  cat(sprintf("%d acknowledged warning(s), not counted:\n", nrow(acknowledged)))
+  knitr::kable(acknowledged[, c("file", "message")], row.names = FALSE)
+} else cat("No acknowledged warnings.\n")
+if (!is.null(ack_unused) && nrow(ack_unused)) {
+  cat(sprintf("\n%d row(s) of metadata/known_warnings.csv no longer match any warning (the problem may have been fixed; the row can be removed):\n", nrow(ack_unused)))
+  print(knitr::kable(ack_unused, row.names = FALSE))
+}
+```
 
 # Result
 
@@ -591,7 +647,8 @@ if (nrow(rf)) {
 on_github <- nzchar(Sys.getenv("GITHUB_ACTIONS", ""))
 say <- function(...) cat(..., "\n", sep = "", file = stderr())
 say(strrep("=", 70))
-say(sprintf("DATA VALIDATION %s: %d error(s), %d warning(s)", if (n_err) "FAILED" else "PASSED", n_err, n_warn))
+say(sprintf("DATA VALIDATION %s: %d error(s), %d warning(s)%s", if (n_err) "FAILED" else "PASSED", n_err, n_warn,
+            if (nrow(acknowledged)) sprintf(" (+ %d known warning(s) accepted in metadata/known_warnings.csv)", nrow(acknowledged)) else ""))
 say(strrep("=", 70))
 for (i in seq_len(nrow(issues))) {
   where <- issues$file[i]
@@ -684,6 +741,8 @@ if (length(warn_mine)) md <- c(md, "### Warnings: don't block merging, but pleas
 if (!length(err_ix) && !length(err_other) && !length(warn_mine)) md <- c(md, "Every file in this pull request follows the rules. The data manager will review it next.", "")
 if (length(warn_other)) md <- c(md, sprintf("<details><summary>%d older warning%s about files this pull request doesn't change (nothing to do)</summary>", length(warn_other), if (length(warn_other) > 1) "s" else ""), "",
                                 tab_md(warn_other), "", "</details>", "")
+if (nrow(acknowledged)) md <- c(md, sprintf("<sub>%d known warning%s accepted in `metadata/known_warnings.csv` %s not shown.</sub>", nrow(acknowledged),
+                                             if (nrow(acknowledged) > 1) "s" else "", if (nrow(acknowledged) > 1) "are" else "is"), "")
 md <- c(md, sprintf("<sub>Checked %d data file(s) with dictionary %s%s. What each message means and how to fix it: [upload guide, section 6](%s).%s</sub>",
                     n_files, dictionary_version(root), if (nzchar(sha)) paste0(" at commit ", substr(sha, 1, 7)) else "", guide,
                     if (nzchar(run_url)) sprintf(" Full report: [this run](%s) \u2192 Summary \u2192 Artifacts \u2192 validation-report.", run_url) else ""))

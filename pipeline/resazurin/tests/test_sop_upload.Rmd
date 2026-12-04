@@ -7,7 +7,7 @@ output:
     code_folding: show
 ---
 
-This test checks the SOP v0.1 upload: plate-reader exports named as in SOP 9.7 (`20261111_VIMS_juv_36C_P01_T0.5.csv`) and one datasheet workbook, `datasheet_<EXPERIMENT_ID>.xlsx`, with the tabs Runs, Wells, Sizes, Temperatures and Survival (made from `docs/templates/datasheet_TEMPLATE.xlsx` by `tests/fixtures/sop_upload/make_fixture.py`).
+This test checks the SOP v0.1 upload (with the experiment and node file dates written YYYYMMDD, as Excel leaves them): plate-reader exports named as in SOP 9.7 (`20261111_VIMS_juv_36C_P01_T0.5.csv`) and one datasheet workbook, `datasheet_<EXPERIMENT_ID>.xlsx`, with the tabs Runs, Wells, Sizes, Temperatures and Survival (made from `docs/templates/datasheet_TEMPLATE.xlsx` by `tests/fixtures/sop_upload/make_fixture.py`).
 
 Three 12-well plates are started on 2026-11-11 and read every 30 minutes for 4 hours (9 reads): P01 and P02 at 36 °C, P03 at 24 °C. Column 1 holds 3 blanks and columns 2-4 one oyster each. The Runs tab has one row for the whole day and one row for P03 that overrides its temperature. P02's signal levels off after 1.5 hours. One oyster on P01 is scored dead at 4 h, one on P02 was damaged by handling, and one well on P03 is excluded. P03 has no temperature at its last read.
 
@@ -56,11 +56,11 @@ for (d in c("pipeline", "metadata", "docs")) file.copy(file.path(root, d), tmp, 
 exp_id <- "C1-VIMS-soptest"
 ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))[0, ]
 ex <- rbind(ex, data.frame(experiment_id = exp_id, node = "VIMS", cycle = "C1", title = "SOP upload test",
-                           assays = "resazurin_runs;resazurin_reads;measurements", start_date = "2026-11-11", end_date = "2026-11-11",
+                           assays = "resazurin_runs;resazurin_reads;measurements", start_date = "20261111", end_date = "20261111",
                            status = "complete", contact_operator_id = "ASH", drive_folder = "NA", notes = "TEST"))
 write_csv_std(ex, file.path(tmp, "metadata", "experiments.csv"))
 writeLines(c("node,valid_from,operator,plate_reader,plate_reader_serial,gain,gear_type,site,oyster_source,notes",
-             "VIMS,2026-01-01,ASH,Thermo Fisher Varioskan,SN-9,NA,bag,ATL-YRK,VIMS hatchery,TEST"),
+             "VIMS,20260101,ASH,Thermo Fisher Varioskan,SN-9,NA,bag,ATL-YRK,VIMS hatchery,TEST"),
            file.path(tmp, "metadata", "nodes", "VIMS.csv"))
 raw <- file.path(tmp, "data", "VIMS", exp_id, "raw"); dir.create(raw, recursive = TRUE)
 file.copy(file.path(tmp, "docs", "templates", "experiment_README.md"), file.path(dirname(raw), "README.md"))
@@ -102,7 +102,7 @@ writeBin(as.raw(1:200), file.path(dirname(raw), "size_photos", "P01_A2.jpg"))
 check(!any(grepl("size_photos", list_data_files(tmp)$path)), "size_photos/ is skipped by the inventory (so never checked)")
 # a node file row with empty fields gets a warning asking the node to bring it up to date
 nfp <- file.path(tmp, "metadata", "nodes", "VIMS.csv"); keep_nf <- readLines(nfp)
-writeLines(c(keep_nf[1], "VIMS,2026-01-01,ASH,Thermo Fisher Varioskan,NA,NA,bag,NA,VIMS hatchery,TEST"), nfp)
+writeLines(c(keep_nf[1], "VIMS,20260101,ASH,Thermo Fisher Varioskan,NA,NA,bag,NA,VIMS hatchery,TEST"), nfp)
 p2 <- check_experiment(raw, exp_id, tmp)
 check(any(grepl("node file's row for these plates \\(valid_from 2026-01-01\\) has no plate_reader_serial, site", p2$message)), "warning: incomplete node file row")
 writeLines(keep_nf, nfp)
@@ -173,5 +173,19 @@ check(file.exists(file.path(tmp, "outputs", "analysis", "VIMS", exp_id, "tables"
 
 ```{r validate}
 check(is.null(render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)), "validate.Rmd passes on the SOP upload")
+# a known warning accepted in metadata/known_warnings.csv is no longer counted; errors can't be accepted
+counts <- function() {
+  expr <- sprintf("e <- new.env(); rmarkdown::render(%s, output_dir = %s, quiet = TRUE, envir = e); cat('COUNTS', e$n_err, e$n_warn, nrow(e$acknowledged))",
+                  deparse1(file.path(tmp, "pipeline", "validate.Rmd")), deparse1(file.path(tmp, "outputs", "reports")))
+  out <- suppressWarnings(system2(R, c("-e", shQuote(expr)), stdout = TRUE, stderr = TRUE))
+  as.integer(strsplit(sub("^.*COUNTS ", "", grep("COUNTS", out, value = TRUE)[1]), " ")[[1]])
+}
+before <- counts()
+writeLines(c("file,message,reason,approved_by,date",
+             sprintf("data/VIMS/%s/raw/datasheet_%s.xlsx::Temperatures,have no temperature reading,TEST: known gap,AH,20261204", exp_id, exp_id)),
+           file.path(tmp, "metadata", "known_warnings.csv"))
+after <- counts()
+check(length(before) == 3 && length(after) == 3 && after[2] == before[2] - 1 && after[3] == 1 && after[1] == 0,
+      sprintf("known_warnings.csv: the accepted warning is no longer counted (warnings %s -> %s)", before[2], after[2]))
 cat(if (fails) sprintf("\n%d check(s) FAILED\n", fails) else "\nAll checks passed\n")
 ```

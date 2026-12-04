@@ -184,6 +184,7 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
   }
   dd <- read_dictionary(root)
   experiments <- read_csv_text(file.path(root, "metadata", "experiments.csv"))
+  for (k in intersect(c("start_date", "end_date"), names(experiments))) experiments[[k]] <- as_iso_date(experiments[[k]])
   ex_row <- experiments[experiments$experiment_id == exp, ]
 
   # ---- inventory -------------------------------------------------------------------------------

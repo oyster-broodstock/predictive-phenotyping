@@ -75,7 +75,7 @@ People upload two things into the experiment's `data/<NODE>/<EXP>/raw/` folder, 
 | ↳ **Sizes** (or `sizes_<EXP>.csv`) | | One row per oyster: `date`, `plate`, `well`, `shell_area_mm2` (SOP 11), `image_file`, optional `feret_mm`, `qc_flag`, `notes`; older uploads `shell_length_mm` |
 | ↳ **Temperatures** (or `temperature_<EXP>.csv`) | | One row per plate × read (SOP 9.5): `date`, `plate`, `timepoint_h`, `time_out`, `read_time`, `time_in`, `well`, `temperature_c`. Read by `experiment_temperatures()` for the report; not a dictionary table |
 | ↳ **Survival** (or `survival_<EXP>.csv`) | | One row per oyster × check (SOP 10): `date`, `plate`, `well`, `timepoint_h`, `check_time`, `dead` (1/0), `damaged` (Y). Read by `experiment_survival()`; not a dictionary table |
-| Node metadata file (in `metadata/`, not `raw/`) | `metadata/nodes/<NODE>.csv` | One row per period of a node's setup: `node`, `valid_from` (YYYY-MM-DD), `operator` (initials), `plate_reader` (required), `plate_reader_serial`, `gain`, `gear_type`, `site`, `oyster_source`, `notes` |
+| Node metadata file (in `metadata/`, not `raw/`) | `metadata/nodes/<NODE>.csv` | One row per period of a node's setup: `node`, `valid_from` (YYYYMMDD), `operator` (initials), `plate_reader` (required), `plate_reader_serial`, `gain`, `gear_type`, `site`, `oyster_source`, `notes` |
 
 Column names are matched loosely (`build.Rmd`: `META_ALIASES`, `RUN_FIELDS`, `SIZE_ALIASES`, `TEMP_ALIASES`, `SURV_ALIASES`), so the older names keep working.
 
@@ -257,7 +257,7 @@ The build then applies **`dictionary_amendments.csv`**, which holds changes prop
 
 | Workbook column | Validator rule |
 |---|---|
-| `data_type` | `decimal`, `integer`, `date` (YYYY-MM-DD), `datetime` (ISO 8601 with offset), `boolean` (TRUE/FALSE), `categorical` |
+| `data_type` | `decimal`, `integer`, `date` (YYYY-MM-DD in data tables; YYYYMMDD only in `metadata/experiments.csv`), `datetime` (ISO 8601 with offset), `boolean` (TRUE/FALSE), `categorical` |
 | `vocab:<name>` or `a \| b \| c` | Value must be in `vocab.csv`. Semicolon lists are checked item by item. |
 | `ID_Scheme: …`, `{run_id}-P{n}`, `P01-P99`, … | Regular expression in the `pattern` column |
 | `0-120`, `>0`, `-90 to 90` | `range` column, written in interval notation: `[0,120]`, `(0,)` |
@@ -325,6 +325,8 @@ Go to **Issues → Labels → New label** and create `raw-change-approved`. When
 
 Go to **Settings → Actions → General** and allow GitHub Actions (the default). Under **Workflow permissions**, choose *Read and write permissions*: the `Experiment reports` workflow commits each experiment's processed tables, analysis outputs and data report to the pull request, and the `Validate data` workflow posts its result as a comment on the pull request (it asks for `pull-requests: write` in `validate.yml`). If your organization restricts workflow permissions, allow at least that.
 
+**Known warnings.** `metadata/known_warnings.csv` (`file`, `message`, `reason`, `approved_by`, `date`) lists warnings the data manager has accepted for files that won't change. `validate.Rmd` (chunk *acknowledged*) drops a warning when its file matches `file` (exactly, or anything under it when `file` ends in `/`) and its text contains `message` (case-insensitive). Those warnings leave `issues` and `n_warn`, so they are missing from the log, summary, PR comment and data reports; they are listed in the HTML report, and rows that no longer match anything are listed there too so they can be removed. Errors are never dropped.
+
 **The validation comment.** `validate.Rmd` writes `outputs/html/validation_comment.md` (problems in the files the pull request changes first; errors elsewhere in the repo in their own section; warnings about untouched files folded away; at most 40 rows per table). The workflow's *Post the result on the pull request* step creates one comment marked `<!-- oystercap-validation -->` and updates that same comment on every new commit, so the conversation doesn't fill up. Pull requests from forks get no comment (their token can't write); their results stay on the check's Summary page.
 
 ### 3.6 Token for the report commits
@@ -356,7 +358,7 @@ The rules the validator checks, the full folder map and the tables, moved here f
 | Other tables | `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv` (date = day collected), in dictionary column order | `samples_C1-UW-heatpriming_20271021_v1.csv` |
 | File types | CSV (UTF-8) for tables; plate-reader files, the datasheet and the resazurin sheets may be `.xlsx`. Max 10 MB | |
 | Empty cells | `NA` in tables (empty is fine in the datasheet and resazurin sheets) | |
-| Dates | `YYYY-MM-DD`; date-times ISO 8601 with offset (`2027-10-21T09:00:00-07:00`; sensors UTC `Z`) | `2027-10-21` |
+| Dates | `YYYY-MM-DD` in data tables; date-times ISO 8601 with offset (`2027-10-21T09:00:00-07:00`; sensors UTC `Z`). Every date people type (`metadata/experiments.csv`, the node files, the datasheet and file names) is `YYYYMMDD` only, which Excel doesn't rewrite; dashes are an error there (`valid_yyyymmdd()` in `oystercap.Rmd`). The code converts them to `YYYY-MM-DD` for the built tables (`as_iso_date()`) | `20271021`; `2027-10-21` in built tables |
 | People | Initials, never full names | `ASH` |
 | Node setup | Plate reader, usual operator, gear, site and oyster source: once per node in [`metadata/nodes/<NODE>.csv`](../metadata/nodes/), one row per period from `valid_from`. A change = a new row, never an edit | `UW.csv` |
 | Codes | Only experiments, families, tags and samples have codes; never reused. See the [ID log](../metadata/ID_LOG.md). People, plate readers, gear and bags have none. Oysters in resazurin runs need no ID: each is identified by its plate and well, with its family in `family_id` | |
@@ -386,6 +388,7 @@ predictive-phenotyping/
 ├── metadata/                ← THE RULES AND THE REGISTRIES
 │   ├── ID_LOG.md               every code in use + next free codes (built automatically)
 │   ├── experiments.csv         registry of experiments   ← you add a row for a new experiment
+│   ├── known_warnings.csv      warnings the data manager has accepted (not shown any more)
 │   ├── nodes/<NODE>.csv        each node's setup: plate reader, operator, gear, site, oyster source   ← each node
 │   ├── data_dictionary.csv     every column of every table: meaning, unit, format, required?
 │   ├── vocab.csv               allowed values for categorical columns

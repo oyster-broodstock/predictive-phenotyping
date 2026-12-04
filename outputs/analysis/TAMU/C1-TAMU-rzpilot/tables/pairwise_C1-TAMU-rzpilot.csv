@@ -11,3 +11,31 @@ metabolism,family_id,C1-TAMU-F005,C1-TAMU-F002,0.004449051429,0.95669083114994
 metabolism,family_id,C1-TAMU-F004,C1-TAMU-F003,-0.00296594924416667,1
 metabolism,family_id,C1-TAMU-F005,C1-TAMU-F003,-0.0086113461525,0.261981306495471
 metabolism,family_id,C1-TAMU-F005,C1-TAMU-F004,-0.00564539690833333,0.873571939383796
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001,-0.00300478798,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001,0.00709664375333333,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001,-0.001607888975,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001,0.002884443175,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001,-0.00809170868666666,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001,0.00672389745,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001,0.00403750793333333,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002,0.0101014317333333,0.746908550749566
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002,0.001396899005,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002,0.005889231155,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002,-0.00508692070666666,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002,0.00972868543,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002,0.00704229591333333,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003,-0.00870453272833333,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003,-0.00421220057833333,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003,-0.01518835244,0.0450909408920923
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003,-0.000372746303333331,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003,-0.00305913582,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005,0.00449233215,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005,-0.00648381971166666,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005,0.008331786425,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004,priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005,0.00564539690833333,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001,-0.0109761518616667,0.531497291599385
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001,0.003839454275,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001,0.00115306475833333,1
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002,0.0148156061366667,0.400550166144056
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002,0.01212921662,0.185787897722904
+metabolism,group,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004,priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003,-0.00268638951666667,1

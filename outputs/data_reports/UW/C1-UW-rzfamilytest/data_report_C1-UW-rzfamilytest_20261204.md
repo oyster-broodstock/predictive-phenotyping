@@ -1,8 +1,8 @@
 # Data report: C1-UW-rzfamilytest
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 39d8700 + uncommitted changes
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 2964e07
 
-**C1-UW-rzfamilytest** (UW node) has 174 raw file(s), with 2 resazurin run(s) started on 2 date(s) (20250903, 20250904), 57 plate(s) and 4788 animal(s) analysed. Validation: **0 error(s)**, 6 warning(s) for this experiment. ANOVA on AUC (corrected_fc): family_id (between plates) F = 0.5328, p = 0.952; family_id (within plates) F = 5.294, p = <0.001.
+**C1-UW-rzfamilytest** (UW node) has 174 raw file(s), with 2 resazurin run(s) started on 2 date(s) (20250903, 20250904), 57 plate(s) and 4788 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (corrected_fc): family_id (between plates) F = 0.5328, p = 0.952; family_id (within plates) F = 5.294, p = <0.001.
 
 > **Note:** Only 3145 of 4788 animals have a shell size, so results use the blank-corrected fold change (`corrected_fc`) for everyone. Set `metric = "metabolism"` to analyse only the measured animals.
 > **Note:** 18 plate/timepoint(s) averaged more than 2 °C from their target incubation temperature (see Incubation temperatures).
@@ -43,14 +43,7 @@ Experiment README: [README.md](../../../../data/UW/C1-UW-rzfamilytest/README.md)
 
 ## Validation
 
-| level | file | row | field | message |
-|---|---|---|---|---|
-| WARNING | data/UW/C1-UW-rzfamilytest/processed/resazurin_runs_C1-UW-rzfamilytest_20250904_v1.csv | 2,3 | excitation_nm | Differs from the expected value 530 in the SOP |
-| WARNING | data/UW/C1-UW-rzfamilytest/raw/20250903_plate1_T0.5.txt |  |  | 57 plate(s) have no T0 file, so their first read is used as the baseline (20250903 plate 1: T0.5; 20250903 plate 10: T0.5; 20250903 plate 11: T0.5; 20250903 plate 12: T0.5; ...). If the first read really was at 0 h, rename it T0 |
-| WARNING | data/UW/C1-UW-rzfamilytest/raw/sizes_C1-UW-rzfamilytest_20250903.csv |  |  | 1596 sample well(s) have no size: 20250904 1 A1; 20250904 1 A2; 20250904 1 A3; 20250904 1 A4; 20250904 1 A5; 20250904 1 A6 |
-| WARNING | data/UW/C1-UW-rzfamilytest/raw/temperature_C1-UW-rzfamilytest_20250903.csv |  |  | 39 plate(s) have no temperature readings: 20250903 14; 20250903 20; 20250903 21; 20250903 22; 20250903 23; 20250903 24 |
-| WARNING | data/UW/C1-UW-rzfamilytest/raw/temperature_C1-UW-rzfamilytest_20250903.csv |  |  | 20 plate read(s) have no temperature reading: 20250903 1 T0.5; 20250903 10 T0.5; 20250903 11 T0.5; 20250903 12 T1.5; 20250903 12 T2.5; 20250903 17 T1.5; ... |
-| WARNING | data/UW/C1-UW-rzfamilytest/raw/temperature_C1-UW-rzfamilytest_20250903.csv |  |  | 18 plate/timepoint(s) averaged more than 2 °C from their target temperature: 20250903 12 T0.5 21.5 °C (target 36); 20250903 13 T0.5 21.4 °C (target 36); 20250903 15 T0.5 22.1 °C (target 36); 20250903 16 T0.5 22.2 °C (target 36); 20250903 17 T0.5 21.9 °C (target 36); 20250903 19 T0.5 21.2 °C (target 36) |
+All checks passed for this experiment.
 
 ## Resazurin runs
 

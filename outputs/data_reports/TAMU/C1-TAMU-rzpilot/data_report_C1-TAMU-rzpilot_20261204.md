@@ -1,8 +1,8 @@
 # Data report: C1-TAMU-rzpilot
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 39d8700 + uncommitted changes
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 2964e07
 
-**C1-TAMU-rzpilot** (TAMU node) has 9 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271019), 1 plate(s) and 19 animal(s) analysed. Validation: **0 error(s)**, 1 warning(s) for this experiment. ANOVA on AUC (metabolism): priming_treatment F = 0.3251, p = 0.578; family_id F = 5.373, p = 0.009.
+**C1-TAMU-rzpilot** (TAMU node) has 9 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271019), 1 plate(s) and 19 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): priming_treatment F = 0.3251, p = 0.578; family_id F = 5.373, p = 0.009.
 
 > **Note:** 1 plate/timepoint(s) averaged more than 2 °C from their target incubation temperature (see Incubation temperatures).
 
@@ -42,9 +42,7 @@ Experiment README: [README.md](../../../../data/TAMU/C1-TAMU-rzpilot/README.md)
 
 ## Validation
 
-| level | file | row | field | message |
-|---|---|---|---|---|
-| WARNING | data/TAMU/C1-TAMU-rzpilot/raw/temperature_C1-TAMU-rzpilot.csv |  |  | 1 plate/timepoint(s) averaged more than 2 °C from their target temperature: 20271019 1 T3 22.5 °C (target 20) |
+All checks passed for this experiment.
 
 ## Resazurin runs
 
@@ -147,6 +145,34 @@ Model: `y ~ priming_treatment + treatment + family_id`
 | family_id | C1-TAMU-F004 | C1-TAMU-F003 | -0.002966 | 1.000 |
 | family_id | C1-TAMU-F005 | C1-TAMU-F003 | -0.008611 | 0.262 |
 | family_id | C1-TAMU-F005 | C1-TAMU-F004 | -0.005645 | 0.874 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001 | -0.003005 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001 | 0.007097 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001 | -0.001608 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001 | 0.002884 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001 | -0.008092 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001 | 0.006724 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F001 | 0.004038 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002 | 0.0101 | 0.747 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002 | 0.001397 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002 | 0.005889 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002 | -0.005087 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002 | 0.009729 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F002 | 0.007042 | 1.000 |
+| group | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003 | -0.008705 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003 | -0.004212 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003 | -0.01519 | 0.045 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003 | -0.0003727 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F003 | -0.003059 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005 | 0.004492 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005 | -0.006484 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005 | 0.008332 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004 | priming_treatment CTRL · treatment CTRL · family_id C1-TAMU-F005 | 0.005645 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002 | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001 | -0.01098 | 0.531 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003 | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001 | 0.003839 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004 | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F001 | 0.001153 | 1.000 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003 | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002 | 0.01482 | 0.401 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004 | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F002 | 0.01213 | 0.186 |
+| group | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F004 | priming_treatment LOWSAL · treatment LOWSAL · family_id C1-TAMU-F003 | -0.002686 | 1.000 |
 
 ### Resazurin SOP checks
 

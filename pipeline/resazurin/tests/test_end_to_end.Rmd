@@ -82,7 +82,7 @@ write.csv(sizes[!is.na(sizes$shell_length_mm), ], file.path(day, sprintf("sizes_
 # reformatted by Excel in a pull request) is reported by the validator, not mistaken for a broken test.
 ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))[0, ]
 ex <- rbind(ex, data.frame(experiment_id = exp_id, node = "UW", cycle = "C1", title = "E2E test on sormi 33C exports",
-                           assays = "resazurin_runs;resazurin_reads;measurements", start_date = "2026-06-24", end_date = "2026-06-24",
+                           assays = "resazurin_runs;resazurin_reads;measurements", start_date = "20260624", end_date = "20260624",
                            status = "complete", contact_operator_id = "ASH", drive_folder = "NA", notes = "TEST"))
 write_csv_std(ex, file.path(tmp, "metadata", "experiments.csv"))
 

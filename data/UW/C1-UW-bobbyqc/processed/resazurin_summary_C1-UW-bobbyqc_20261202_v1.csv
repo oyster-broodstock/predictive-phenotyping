@@ -1,41 +1,41 @@
 animal_key,run_id,size_mm,size_metric,auc,max_fold_change,pipeline_version,alive_post_assay,qc_flag,notes
-P1-A1,UW-RZ-20261202-01,9.3,length,0.06202361837,0.3024487123,rz-pipeline v1.0.0,NA,1,NA
-P1-A2,UW-RZ-20261202-01,6.9,length,0.1071288828,0.3547442494,rz-pipeline v1.0.0,NA,1,NA
-P1-A3,UW-RZ-20261202-01,9.2,length,0.1425624712,0.6059906115,rz-pipeline v1.0.0,NA,1,NA
-P1-A4,UW-RZ-20261202-01,8.9,length,0.1089269561,0.4897442494,rz-pipeline v1.0.0,NA,1,NA
-P1-A5,UW-RZ-20261202-01,8.5,length,0.1414007948,0.5829549927,rz-pipeline v1.0.0,NA,1,NA
-P1-A6,UW-RZ-20261202-01,8.7,length,0.103301843,0.4047965567,rz-pipeline v1.0.0,NA,1,NA
-P1-B1,UW-RZ-20261202-01,10.6,length,0.2326230133,1.174785732,rz-pipeline v1.0.0,NA,1,NA
-P1-B2,UW-RZ-20261202-01,9.5,length,0.1765522687,0.7904975671,rz-pipeline v1.0.0,NA,1,NA
-P1-B3,UW-RZ-20261202-01,11.7,length,-0.005540122619,0,rz-pipeline v1.0.0,NA,1,NA
-P1-B4,UW-RZ-20261202-01,10.2,length,0.2267680946,1.079611974,rz-pipeline v1.0.0,NA,1,NA
-P1-B5,UW-RZ-20261202-01,9.8,length,0.2077269522,0.9817383909,rz-pipeline v1.0.0,NA,1,NA
-P1-B6,UW-RZ-20261202-01,NA,length,NA,0.4449078567,rz-pipeline v1.0.0,NA,9,several measurements match this unit; add measurement_id to the reads
-P1-D1,UW-RZ-20261202-01,8,length,0.2661261971,1.003395999,rz-pipeline v1.0.0,NA,1,NA
-P1-D2,UW-RZ-20261202-01,8.3,length,0.1647989181,0.6315520936,rz-pipeline v1.0.0,NA,1,NA
-P1-C1,UW-RZ-20261202-02,8.2,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
-P1-C2,UW-RZ-20261202-02,8.7,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
-P1-C3,UW-RZ-20261202-02,7.4,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
-P1-C4,UW-RZ-20261202-02,9.4,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
-P1-C5,UW-RZ-20261202-02,9,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
-P1-C6,UW-RZ-20261202-02,8.6,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
-P2-A1,UW-RZ-20261202-02,NA,length,NA,0.6372977489,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
-P2-A2,UW-RZ-20261202-02,NA,length,NA,0.6548680301,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
-P2-A3,UW-RZ-20261202-02,NA,length,NA,2.162348581,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
-P2-A4,UW-RZ-20261202-02,NA,length,NA,0.7713338935,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
-P2-A5,UW-RZ-20261202-02,NA,length,NA,0.5274399026,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
-P2-A6,UW-RZ-20261202-02,NA,length,NA,0.8439705942,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
-P2-B1,UW-RZ-20261202-02,8.4,length,0.1252253409,1.035371175,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-B2,UW-RZ-20261202-02,8,length,0.04418214618,0.3470920649,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-B3,UW-RZ-20261202-02,8.5,length,0.1018218244,0.8147485947,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-B4,UW-RZ-20261202-02,8.8,length,0.08407908093,0.7271872321,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-B5,UW-RZ-20261202-02,10.5,length,0.1219881202,1.238393228,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-B6,UW-RZ-20261202-02,7.9,length,0.1883573183,1.47193781,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-C1,UW-RZ-20261202-02,9.7,length,0.07141575384,0.670371906,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-C2,UW-RZ-20261202-02,10.4,length,0.0821273095,0.824079226,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-C3,UW-RZ-20261202-02,10,length,0.1273573678,1.251195933,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-C4,UW-RZ-20261202-02,9.3,length,0.07438175054,0.6783919068,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-C5,UW-RZ-20261202-02,9,length,0.07167301791,0.6503635256,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-C6,UW-RZ-20261202-02,6.6,length,0.08313169646,0.5386313869,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-D1,UW-RZ-20261202-02,11.2,length,0.1838521771,2.020150245,rz-pipeline v1.0.0,NA,4,plate consistency check failed
-P2-D2,UW-RZ-20261202-02,10.1,length,0.1257154204,1.245061119,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P1-A1,UW-RZ-20261202-01,9.3,length,0.06199737476,0.3024357694,rz-pipeline v2.0.0,NA,1,NA
+P1-A2,UW-RZ-20261202-01,6.9,length,0.107093511,0.3547313064,rz-pipeline v2.0.0,NA,1,NA
+P1-A3,UW-RZ-20261202-01,9.2,length,0.1425359424,0.6059776686,rz-pipeline v2.0.0,NA,1,NA
+P1-A4,UW-RZ-20261202-01,8.9,length,0.108899533,0.4897313064,rz-pipeline v2.0.0,NA,1,NA
+P1-A5,UW-RZ-20261202-01,8.5,length,0.1413720812,0.5829420497,rz-pipeline v2.0.0,NA,1,NA
+P1-A6,UW-RZ-20261202-01,8.7,length,0.1032737895,0.4047836138,rz-pipeline v2.0.0,NA,1,NA
+P1-B1,UW-RZ-20261202-01,10.6,length,0.2325999882,1.174772789,rz-pipeline v2.0.0,NA,1,NA
+P1-B2,UW-RZ-20261202-01,9.5,length,0.1765265776,0.7904846242,rz-pipeline v2.0.0,NA,1,NA
+P1-B3,UW-RZ-20261202-01,11.7,length,-0.005560982925,0,rz-pipeline v2.0.0,NA,1,NA
+P1-B4,UW-RZ-20261202-01,10.2,length,0.2267441666,1.079599031,rz-pipeline v2.0.0,NA,1,NA
+P1-B5,UW-RZ-20261202-01,9.8,length,0.2077020476,0.9817254479,rz-pipeline v2.0.0,NA,1,NA
+P1-B6,UW-RZ-20261202-01,7.4,length,0.119285598,0.4448949138,rz-pipeline v2.0.0,NA,1,NA
+P1-C1,UW-RZ-20261202-01,8.2,length,0.145205735,0.5716909499,rz-pipeline v2.0.0,NA,1,NA
+P1-C2,UW-RZ-20261202-01,8.7,length,0.1613001879,0.6712758216,rz-pipeline v2.0.0,NA,1,NA
+P1-C3,UW-RZ-20261202-01,7.4,length,0.1260636291,0.445487609,rz-pipeline v2.0.0,NA,1,NA
+P1-C4,UW-RZ-20261202-01,9.4,length,0.242071683,1.058806091,rz-pipeline v2.0.0,NA,1,NA
+P1-C5,UW-RZ-20261202-01,9,length,0.2463800144,1.078464025,rz-pipeline v2.0.0,NA,1,NA
+P1-C6,UW-RZ-20261202-01,8.6,length,0.1944602792,0.808920019,rz-pipeline v2.0.0,NA,1,NA
+P1-D1,UW-RZ-20261202-01,8,length,0.2660956889,1.003383056,rz-pipeline v2.0.0,NA,1,NA
+P1-D2,UW-RZ-20261202-01,8.3,length,0.1647695126,0.6315391506,rz-pipeline v2.0.0,NA,1,NA
+P1-A1,UW-RZ-20261202-02,7.4,length,0.3355960003,1.145692794,rz-pipeline v2.0.0,NA,1,NA
+P1-A2,UW-RZ-20261202-02,7.7,length,0.3295276716,1.18490404,rz-pipeline v2.0.0,NA,1,NA
+P1-A3,UW-RZ-20261202-02,11.3,length,0.7425398246,3.950232767,rz-pipeline v2.0.0,NA,1,NA
+P1-A4,UW-RZ-20261202-02,7.6,length,0.4003450328,1.442931749,rz-pipeline v2.0.0,NA,1,NA
+P1-A5,UW-RZ-20261202-02,7.5,length,0.2741512765,0.9817040882,rz-pipeline v2.0.0,NA,1,NA
+P1-A6,UW-RZ-20261202-02,8.6,length,0.374906071,1.533270577,rz-pipeline v2.0.0,NA,1,NA
+P1-B1,UW-RZ-20261202-02,8.4,length,0.4643456568,1.81760299,rz-pipeline v2.0.0,NA,1,NA
+P1-B2,UW-RZ-20261202-02,8,length,0.1681675989,0.6508164694,rz-pipeline v2.0.0,NA,1,NA
+P1-B3,UW-RZ-20261202-02,8.5,length,0.3767772721,1.499066386,rz-pipeline v2.0.0,NA,1,NA
+P1-B4,UW-RZ-20261202-02,8.8,length,0.308923166,1.253904318,rz-pipeline v2.0.0,NA,1,NA
+P1-B5,UW-RZ-20261202-02,10.5,length,0.4595659871,2.290923563,rz-pipeline v2.0.0,NA,1,NA
+P1-B6,UW-RZ-20261202-02,7.9,length,0.7196458537,2.682687101,rz-pipeline v2.0.0,NA,1,NA
+P1-C1,UW-RZ-20261202-02,9.7,length,0.2699684514,1.232079036,rz-pipeline v2.0.0,NA,1,NA
+P1-C2,UW-RZ-20261202-02,10.4,length,0.3088115679,1.495349052,rz-pipeline v2.0.0,NA,1,NA
+P1-C3,UW-RZ-20261202-02,10,length,0.4824405395,2.296668496,rz-pipeline v2.0.0,NA,1,NA
+P1-C4,UW-RZ-20261202-02,9.3,length,0.2764141567,1.18868569,rz-pipeline v2.0.0,NA,1,NA
+P1-C5,UW-RZ-20261202-02,9,length,0.2768505141,1.182942348,rz-pipeline v2.0.0,NA,1,NA
+P1-C6,UW-RZ-20261202-02,6.6,length,0.3113928695,0.966100892,rz-pipeline v2.0.0,NA,1,NA
+P1-D1,UW-RZ-20261202-02,11.2,length,0.6974741449,3.681536648,rz-pipeline v2.0.0,NA,1,NA
+P1-D2,UW-RZ-20261202-02,10.1,length,0.4784594722,2.258277278,rz-pipeline v2.0.0,NA,1,NA

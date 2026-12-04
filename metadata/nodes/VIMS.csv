@@ -1,2 +1,2 @@
 node,valid_from,operator,plate_reader,plate_reader_serial,gain,gear_type,site,oyster_source,notes
-VIMS,2025-01-01,NA,Thermo Scientific (model to confirm; writes SkanIt exports),NA,NA,NA,NA,NA,"From the old instrument registry (VIMS-PR02); confirm model and serial, fill in gear, site and oyster source"
+VIMS,20250101,NA,Thermo Scientific (model to confirm; writes SkanIt exports),NA,NA,NA,NA,NA,"From the old instrument registry (VIMS-PR02); confirm model and serial, fill in gear, site and oyster source"

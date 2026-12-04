@@ -1,36 +1,129 @@
 metric,factor,level_a,level_b,mean_diff,p_holm
-corrected_fc,treatment,heat-hardened,control,0.334843727125,0.459699488651243
-corrected_fc,family_id,C1-UW-F002,C1-UW-F001,0.745680972683333,0.597396519394404
-corrected_fc,family_id,C1-UW-F003,C1-UW-F001,1.41422577195,0.0602341374358606
-corrected_fc,family_id,C1-UW-F004,C1-UW-F001,0.653068919,0.597396519394404
-corrected_fc,family_id,C1-UW-F003,C1-UW-F002,0.668544799266666,0.597396519394404
-corrected_fc,family_id,C1-UW-F004,C1-UW-F002,-0.0926120536833335,0.839865383039068
-corrected_fc,family_id,C1-UW-F004,C1-UW-F003,-0.76115685295,0.477143537804562
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F001,1.270111820125,1
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F001,1.56943603959167,0.653345167320735
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F001,0.817412698658333,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F001,0.945906647925,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F001,0.642725925725,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F001,2.209803832925,0.560449122284697
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F001,1.421246443925,1
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F002,0.299324219466667,1
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F002,-0.452699121466667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F002,-0.3242051722,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F002,-0.6273858944,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F002,0.9396920128,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F002,0.1511346238,1
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F003,-0.752023340933333,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F003,-0.623529391666667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F003,-0.926710113866667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F003,0.640367793333333,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F003,-0.148189595666667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F004,0.128493949266667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F004,-0.174686772933333,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F004,1.39239113426667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F004,0.603833745266667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,-0.3031807222,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,1.263897185,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.475339796,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,1.5670779072,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.7785205182,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,-0.788557389,1
+metabolism,temp_c,36,20,0.24437433852825,2.08185440141749e-07
+metabolism,treatment,heat-hardened,control,-0.056503000380625,0.317457521122225
+metabolism,family_id,C1-UW-F002,C1-UW-F001,0.0303695543365,1
+metabolism,family_id,C1-UW-F003,C1-UW-F001,0.1698625712265,0.172725869211356
+metabolism,family_id,C1-UW-F004,C1-UW-F001,0.0731847281665,0.998953650932563
+metabolism,family_id,C1-UW-F003,C1-UW-F002,0.13949301689,0.347855928253508
+metabolism,family_id,C1-UW-F004,C1-UW-F002,0.04281517383,1
+metabolism,family_id,C1-UW-F004,C1-UW-F003,-0.09667784306,0.812437463466205
+metabolism,group,temp_c 20 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F001,0.075160516855,1
+metabolism,group,temp_c 20 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F001,0.104505757555,1
+metabolism,group,temp_c 20 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F001,0.0300460791216667,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F001,0.0423501060216667,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F001,0.0313481866216667,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F001,0.0783930065716666,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F001,0.108360328221667,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F001,0.228802460088333,0.288376263590113
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F001,0.215675766955,0.44398979929166
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F001,0.532254516788333,8.9118274838919e-06
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F001,0.431877984155,0.000251488047915622
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F001,0.171121061871667,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F001,0.240920017371667,0.44398979929166
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F001,0.372454296071667,0.00794428273820038
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F001,0.121352075721667,1
+metabolism,group,temp_c 20 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F002,0.0293452407,1
+metabolism,group,temp_c 20 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F002,-0.0451144377333333,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F002,-0.0328104108333333,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F002,-0.0438123302333333,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F002,0.00323248971666665,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F002,0.0331998113666667,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F002,0.153641943233333,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F002,0.1405152501,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F002,0.457093999933333,0.000107744759837642
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F002,0.3567174673,0.00343849860606397
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F002,0.0959605450166666,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F002,0.165759500516667,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F002,0.297293779216667,0.081674153519671
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F002,0.0461915588666667,1
+metabolism,group,temp_c 20 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F003,-0.0744596784333333,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F003,-0.0621556515333333,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F003,-0.0731575709333333,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F003,-0.0261127509833333,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F003,0.0038545706666667,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F003,0.124296702533333,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F003,0.1111700094,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F003,0.427748759233333,0.000288026625541011
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F003,0.3273722266,0.00970476793867413
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F003,0.0666153043166667,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F003,0.136414259816667,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F003,0.267948538516667,0.201457696485841
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F003,0.0168463181666667,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F004,0.0123040269,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F004,0.00130210749999998,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F004,0.04834692745,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F004,0.0783142491,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F004,0.198756380966667,0.742818126165847
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F004,0.185629687833333,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F004,0.502208437666667,2.36744300448252e-05
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F004,0.401831905033333,0.000706062336930157
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F004,0.14107498275,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F004,0.21087393825,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F004,0.34240821695,0.0201354131059407
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F004,0.0913059966,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,-0.0110019194,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.03604290055,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.0660102222,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F001,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.186452354066667,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.173325660933333,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.489904410766667,0.000203624213659452
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.389527878133333,0.00460433467220132
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.12877095585,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.19856991135,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.33010419005,0.0724538163642193
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.0790019697,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.04704481995,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.0770121416,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F001,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.197454273466667,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.184327580333333,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.500906330166667,0.000146012868111583
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.400529797533333,0.00328372369756933
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.13977287525,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.20957183075,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.34110610945,0.0534881623827673
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.0900038891,1
+metabolism,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,0.02996732165,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F001,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,0.150409453516667,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,0.137282760383333,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,0.453861510216667,0.000615575743678271
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,0.353484977583333,0.0141771748191757
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,0.0927280553,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,0.1625270108,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,0.2940612895,0.200515782703347
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,0.04295906915,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F001,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,0.120442131866667,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,0.107315438733333,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,0.423894188566667,0.00157410004834008
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,0.323517655933333,0.0364738488149528
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,0.06276073365,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,0.13255968915,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,0.26409396785,0.44398979929166
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,0.0129917475,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F002,temp_c 36 · treatment control · family_id C1-UW-F001,-0.0131266931333333,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F003,temp_c 36 · treatment control · family_id C1-UW-F001,0.3034520567,0.0220801496952399
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 36 · treatment control · family_id C1-UW-F001,0.203075524066667,0.650373868169579
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 36 · treatment control · family_id C1-UW-F001,-0.0576813982166667,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 36 · treatment control · family_id C1-UW-F001,0.0121175572833333,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 36 · treatment control · family_id C1-UW-F001,0.143651835983333,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 36 · treatment control · family_id C1-UW-F001,-0.107450384366667,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F003,temp_c 36 · treatment control · family_id C1-UW-F002,0.316578749833333,0.0141028970927133
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 36 · treatment control · family_id C1-UW-F002,0.2162022172,0.4409971694105
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 36 · treatment control · family_id C1-UW-F002,-0.0445547050833334,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 36 · treatment control · family_id C1-UW-F002,0.0252442504166666,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 36 · treatment control · family_id C1-UW-F002,0.156778529116667,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 36 · treatment control · family_id C1-UW-F002,-0.0943236912333333,1
+metabolism,group,temp_c 36 · treatment control · family_id C1-UW-F004,temp_c 36 · treatment control · family_id C1-UW-F003,-0.100376532633333,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 36 · treatment control · family_id C1-UW-F003,-0.361133454916667,0.0112677596746799
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 36 · treatment control · family_id C1-UW-F003,-0.291334499416667,0.0978468039394566
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 36 · treatment control · family_id C1-UW-F003,-0.159800220716667,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 36 · treatment control · family_id C1-UW-F003,-0.410902441066667,0.00237005374049378
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,temp_c 36 · treatment control · family_id C1-UW-F004,-0.260756922283333,0.249803129355689
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 36 · treatment control · family_id C1-UW-F004,-0.190957966783333,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 36 · treatment control · family_id C1-UW-F004,-0.0594236880833333,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 36 · treatment control · family_id C1-UW-F004,-0.310525908433333,0.0544348511150225
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,0.0697989555,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,0.2013332342,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 36 · treatment heat-hardened · family_id C1-UW-F001,-0.04976898615,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,0.1315342787,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 36 · treatment heat-hardened · family_id C1-UW-F002,-0.11956794165,1
+metabolism,group,temp_c 36 · treatment heat-hardened · family_id C1-UW-F004,temp_c 36 · treatment heat-hardened · family_id C1-UW-F003,-0.25110222035,0.616269570600833

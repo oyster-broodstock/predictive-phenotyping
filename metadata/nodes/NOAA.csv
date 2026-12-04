@@ -1,2 +1,2 @@
 node,valid_from,operator,plate_reader,plate_reader_serial,gain,gear_type,site,oyster_source,notes
-NOAA,2025-01-01,NA,Agilent BioTek Synergy HTX,NA,NA,NA,NA,NA,MOCK: placeholder setup; NOAA to fill in
+NOAA,20250101,NA,Agilent BioTek Synergy HTX,NA,NA,NA,NA,NA,MOCK: placeholder setup; NOAA to fill in

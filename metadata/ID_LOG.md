@@ -40,17 +40,17 @@ The next number for each node, after the highest already used. Family numbers 90
 
 | experiment_id | node | title | status | start_date | end_date | contact |
 |---|---|---|---|---|---|---|
-| C1-ARS-rzpilot | ARS | Cycle 1 resazurin pilot (MOCK) | complete | 10/22/27 | 10/22/27 | ARS-OP04 |
-| C1-HUB-ring1 | HUB | Cycle 1 resazurin ring trial RT-C1-1 (MOCK) | complete | 2/15/28 | 2/15/28 | HUB-OP01 |
-| C1-NOAA-rzpilot | NOAA | Cycle 1 resazurin pilot (MOCK) | complete | 10/23/27 | 10/23/27 | NOAA-OP04 |
-| C1-TAMU-rzpilot | TAMU | Cycle 1 resazurin pilot (MOCK) | complete | 10/19/27 | 10/19/27 | TAMU-OP04 |
-| C1-UW-bobbyqc | UW | MOCK | complete | 12/3/26 | 12/3/26 | SR |
-| C1-UW-rzfamilytest | UW | TEST: resazurin across families | complete | 9/3/25 | 9/4/25 | UW-OP01 |
-| C1-UW-rzpilot | UW | Cycle 1 resazurin pilot (MOCK) | complete | 10/21/27 | 10/21/27 | UW-OP04 |
-| C1-UW-rzqctest | UW | MOCK: test of the upload instructions and QC (resazurin at 20 and 36 C) | complete | 12/3/26 | 12/3/26 | SR |
-| C1-UW-rztemptest | UW | TEST: resazurin at six temperatures (21-45 C) on seed oysters | complete | 6/1/25 | 8/20/25 | UW-OP01 |
-| C1-VIMS-rzpilot | VIMS | Cycle 1 resazurin pilot (MOCK) | complete | 10/20/27 | 10/20/27 | VIMS-OP04 |
-| C1-VIMS-tumbledemo | VIMS | USDA team demo: tumbled vs not tumbled oysters at 36 and ~24 C (12-well plates) | complete | 11/12/26 | 11/12/26 | VIMS-OP01 |
+| C1-ARS-rzpilot | ARS | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-22 | 2027-10-22 | ARS-OP04 |
+| C1-HUB-ring1 | HUB | Cycle 1 resazurin ring trial RT-C1-1 (MOCK) | complete | 2028-02-15 | 2028-02-15 | HUB-OP01 |
+| C1-NOAA-rzpilot | NOAA | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-23 | 2027-10-23 | NOAA-OP04 |
+| C1-TAMU-rzpilot | TAMU | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-19 | 2027-10-19 | TAMU-OP04 |
+| C1-UW-bobbyqc | UW | MOCK: Bobby's first resazurin run, control vs heat-hardened seed at 20 and 36 C | complete | 2026-12-02 | 2026-12-02 | BT |
+| C1-UW-rzfamilytest | UW | TEST: resazurin across families | complete | 2025-09-03 | 2025-09-04 | UW-OP01 |
+| C1-UW-rzpilot | UW | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-21 | 2027-10-21 | UW-OP04 |
+| C1-UW-rzqctest | UW | MOCK: test of the upload instructions and QC (resazurin at 20 and 36 C) | complete | 2026-12-03 | 2026-12-03 | SR |
+| C1-UW-rztemptest | UW | TEST: resazurin at six temperatures (21-45 C) on seed oysters | complete | 2025-06-01 | 2025-08-20 | UW-OP01 |
+| C1-VIMS-rzpilot | VIMS | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-20 | 2027-10-20 | VIMS-OP04 |
+| C1-VIMS-tumbledemo | VIMS | USDA team demo: tumbled vs not tumbled oysters at 36 and ~24 C (12-well plates) | complete | 2026-11-12 | 2026-11-12 | VIMS-OP01 |
 
 ## Node setups
 
@@ -138,13 +138,43 @@ Each node's plate reader, usual operator (initials), gear, site and oyster sourc
 
 Built by the code from each experiment's plate metadata sheet (one per start date and incubation temperature).
 
-_None yet._
+| run_id | experiment | date | temp_c | operator | plate_reader | reagent_lot | qc_flag |
+|---|---|---|---|---|---|---|---|
+| UW-RZ-20250601-01 | C1-UW-rztemptest | 2025-06-01 | 32 | UW-OP01 | UW-PR01 |  | 9 |
+| UW-RZ-20250610-01 | C1-UW-rztemptest | 2025-06-10 | 21 | UW-OP01 | UW-PR01 |  | 9 |
+| UW-RZ-20250610-02 | C1-UW-rztemptest | 2025-06-10 | 37 | UW-OP01 | UW-PR01 |  | 9 |
+| UW-RZ-20250620-01 | C1-UW-rztemptest | 2025-06-20 | 42 | UW-OP01 | UW-PR01 |  | 9 |
+| UW-RZ-20250627-01 | C1-UW-rztemptest | 2025-06-27 | 26 | UW-OP01 | UW-PR01 |  | 9 |
+| UW-RZ-20250820-01 | C1-UW-rztemptest | 2025-08-20 | 45 | UW-OP01 | UW-PR01 |  | 9 |
+| UW-RZ-20250903-01 | C1-UW-rzfamilytest | 2025-09-03 | 36 | UW-OP04 | UW-PR01 | R-27-001A | 2 |
+| UW-RZ-20250904-01 | C1-UW-rzfamilytest | 2025-09-04 | 36 | UW-OP04 | UW-PR01 | R-27-001A | 2 |
+| VIMS-RZ-20261112-01 | C1-VIMS-tumbledemo | 2026-11-12 | 36 | VIMS-OP01 | VIMS-PR02 |  | 9 |
+| VIMS-RZ-20261112-02 | C1-VIMS-tumbledemo | 2026-11-12 | 24 | VIMS-OP01 | VIMS-PR02 |  | 9 |
+| UW-RZ-20261202-01 | C1-UW-bobbyqc | 2026-12-02 | 20 |  | Agilent BioTek Synergy HTX | R-26-014A | 9 |
+| UW-RZ-20261202-02 | C1-UW-bobbyqc | 2026-12-02 | 36 |  | Agilent BioTek Synergy HTX | R-26-014A | 9 |
+| UW-RZ-20261203-01 | C1-UW-rzqctest | 2026-12-03 | 20 |  | Agilent BioTek Synergy HTX | R-26-014B | 9 |
+| UW-RZ-20261203-02 | C1-UW-rzqctest | 2026-12-03 | 36 |  | Agilent BioTek Synergy HTX | R-26-014B | 9 |
+| TAMU-RZ-20271019-01 | C1-TAMU-rzpilot | 2027-10-19 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
+| VIMS-RZ-20271020-01 | C1-VIMS-rzpilot | 2027-10-20 | 20 |  | Thermo Scientific (model to confirm; writes SkanIt exports) | R-27-001A | 3 |
+| UW-RZ-20271021-01 | C1-UW-rzpilot | 2027-10-21 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
+| ARS-RZ-20271022-01 | C1-ARS-rzpilot | 2027-10-22 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
+| NOAA-RZ-20271023-01 | C1-NOAA-rzpilot | 2027-10-23 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
+| ARS-RZ-20280215-01 | C1-HUB-ring1 | 2028-02-15 | 20 | ARS-OP04 | ARS-PR01 | R-28-002A | 1 |
+| NOAA-RZ-20280215-01 | C1-HUB-ring1 | 2028-02-15 | 20 | NOAA-OP04 | NOAA-PR01 | R-28-002A | 1 |
+| TAMU-RZ-20280215-01 | C1-HUB-ring1 | 2028-02-15 | 20 | TAMU-OP04 | TAMU-PR01 | R-28-002A | 1 |
+| UW-RZ-20280215-01 | C1-HUB-ring1 | 2028-02-15 | 20 | UW-OP04 | UW-PR01 | R-28-002A | 1 |
+| VIMS-RZ-20280215-01 | C1-HUB-ring1 | 2028-02-15 | 20 | VIMS-OP04 | VIMS-PR01 | R-28-002A | 1 |
 
 ## Reagent lots
 
 Resazurin lots used so far, from the `reagent_lot` column of the plate metadata sheets.
 
-_None yet._
+| reagent_lot | first_used | last_used | runs | experiments |
+|---|---|---|---|---|
+| R-26-014A | 2026-12-02 | 2026-12-02 | 2 | C1-UW-bobbyqc |
+| R-26-014B | 2026-12-03 | 2026-12-03 | 2 | C1-UW-rzqctest |
+| R-27-001A | 2025-09-03 | 2027-10-23 | 7 | C1-ARS-rzpilot, C1-NOAA-rzpilot, C1-TAMU-rzpilot, C1-UW-rzfamilytest, C1-UW-rzpilot, C1-VIMS-rzpilot |
+| R-28-002A | 2028-02-15 | 2028-02-15 | 5 | C1-HUB-ring1 |
 
 ## Tissue samples
 
