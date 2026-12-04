@@ -351,7 +351,7 @@ The rules the validator checks, the full folder map and the tables, moved here f
 | | Rule | Example |
 |---|---|---|
 | Experiment ID | `C{cycle}-{NODE}-{shortname}`, shortname in lowercase letters and numbers | `C1-UW-heatpriming` |
-| Folders | `data/<NODE>/<EXPERIMENT_ID>/` with `README.md`, `raw/` (what you upload; no subfolders; never edited after merging) and `processed/` (made by code). One experiment = one folder, however many days it runs | `data/UW/C1-UW-heatpriming/raw/` |
+| Folders | `data/<NODE>/<EXPERIMENT_ID>/` with `README.md`, `raw/` (what you upload; no subfolders; never edited after merging), `processed/` (made by code) and, optionally, `size_photos/` (a few reference photos, not checked). One experiment = one folder, however many days it runs | `data/UW/C1-UW-heatpriming/raw/` |
 | Resazurin files | Plate-reader files `<YYYYMMDD>_<Site>_<Stage>_<Temp>_P<##>_T<hours>.<xlsx/csv/txt>` (SOP 9.7; date = day the plate was started; `<YYYYMMDD>_plate<n>_T<hours>` also works) and `datasheet_<EXPERIMENT_ID>.xlsx` (tabs Runs, Wells, Sizes, Temperatures, Survival). Older uploads: separate `plate_metadata_`, `sizes_`, `temperature_`, `run_sheet_`, `survival_<EXPERIMENT_ID>.csv` | `20261111_VIMS_juv_36C_P03_T1.5.xlsx` |
 | Other tables | `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv` (date = day collected), in dictionary column order | `samples_C1-UW-heatpriming_20271021_v1.csv` |
 | File types | CSV (UTF-8) for tables; plate-reader files, the datasheet and the resazurin sheets may be `.xlsx`. Max 10 MB | |
@@ -366,7 +366,7 @@ The rules the validator checks, the full folder map and the tables, moved here f
 | Bad plate-reader file | Keep it; add `EXCLUDED` to its name | `…_T0_EXCLUDED-read-twice.txt` |
 | Corrections | Never edit a merged file; add a complete `_v2` beside it (highest version is used) | `…_v2.csv` |
 | Access | Only *Shared* fields here: *Restricted* fields (storage locations, exact coordinates) stay `NA`; *Confidential* tables never appear | |
-| Not on GitHub | Photos and ImageJ outlines, PDFs, notebook scans, randomization files, working spreadsheets, proprietary instrument files (Gen5 `.xpt`): on Drive, linked from the experiment README | |
+| Not on GitHub | Photos and ImageJ outlines, PDFs, notebook scans, randomization files, working spreadsheets, proprietary instrument files (Gen5 `.xpt`): on Drive, linked from the experiment README. Exception: a few size photos may go in `data/<NODE>/<EXPERIMENT_ID>/size_photos/` (SOP 11.1); `list_data_files()` skips that folder, so it is never checked, inventoried or analyzed | |
 
 `pipeline/validate.Rmd` checks these rules on every pull request.
 
@@ -381,6 +381,7 @@ predictive-phenotyping/
 │   └── UW/C1-UW-heatpriming/
 │       ├── README.md           what the experiment is (from docs/templates/experiment_README.md)
 │       ├── raw/                what was uploaded: plate-reader files + datasheet (+ other tables)
+│       ├── size_photos/        optional: a few size photos for reference (not checked or analyzed)
 │       └── processed/          made by the pipeline: run, read, size and result tables; don't edit
 ├── metadata/                ← THE RULES AND THE REGISTRIES
 │   ├── ID_LOG.md               every code in use + next free codes (built automatically)

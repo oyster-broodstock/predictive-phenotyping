@@ -4,7 +4,7 @@ The project's standard operating procedures, kept and revised here on GitHub so 
 
 | SOP | Version | Status |
 |---|---|---|
-| [Resazurin metabolic assay](resazurin_SOP.md) | 0.1.1 (4 Dec 2026) | Draft for workgroup revision |
+| [Resazurin metabolic assay](resazurin_SOP.md) | 0.1.2 (4 Dec 2026) | Draft for workgroup revision |
 
 [← Back to the main page](../../README.md)
 

@@ -88,6 +88,17 @@ A bad file (wrong gain, read twice): don't delete it. Add `EXCLUDED` to its name
 
 Photos, ImageJ outlines, notebook scans and the randomization file go in the experiment's **Drive** folder (`Oyster CAP/03_supporting_data/<NODE>/<EXPERIMENT_ID>/`), not in `raw/`.
 
+**Optional: a few size photos on GitHub** (SOP §11.1). To keep some photos with the data (e.g. an example of each family, or odd animals), put them in a folder named `size_photos` in the experiment folder, **next to** `raw/` (not inside it), and upload them the same way as your other files:
+
+```
+data/VIMS/C1-VIMS-heatpriming/
+├── README.md
+├── raw/            ← plate-reader files + datasheet
+└── size_photos/    ← optional: a handful of photos, e.g. P01_A2.jpg
+```
+
+Keep it to a few photos (each under 10 MB); all the originals stay on Drive. Nothing in this folder is checked or analyzed: the shell areas come from the datasheet's Sizes tab.
+
 ## 4. Fill in the datasheet
 
 The datasheet follows the SOP's run worksheet (Appendix A). Its **Start here** tab explains every column, and each column name has a note when you hover over it. **Yellow columns** must be filled in; grey ones are optional. Copy what you wrote on the [field sheet](resazurin_field_sheet.pdf).
@@ -257,7 +268,7 @@ Errors: must be fixed
 | WARNING `Your node file's row for these plates … has no …` | Bring your node file up to date ([section 2](#2-check-your-nodes-setup-file)) |
 | `Experiment is not registered` | Add it to `metadata/experiments.csv` ([section 5](#5-upload-pick-your-way)) |
 | `Experiment folder needs a README.md` | Add `README.md` next to `raw/` |
-| `raw/ has no subfolders` / `Only … belong in raw/` | Move the file directly into `raw/`; photos and PDFs go on Drive |
+| `raw/ has no subfolders` / `Only … belong in raw/` | Move the file directly into `raw/`; photos and PDFs go on Drive, or a few size photos in `size_photos/` next to `raw/` |
 | `Date must be YYYY-MM-DD` (in `experiments.csv`) | Excel changed the dates: fix them in GitHub's ✎ editor |
 | `Committed raw file was modified` | You changed an already-merged file: undo it and add a `_v2` ([section 7](#7-adding-more-later-and-fixing-mistakes)) |
 | `Missing column` / `Unexpected column` in another table | Paste the template's header row back in ([Appendix A](#appendix-a-other-data-tables)) |
@@ -298,7 +309,7 @@ Every code in use and the next free one for each node: [ID log](../metadata/ID_L
 | Where files go | `data/<NODE>/<EXPERIMENT_ID>/raw/` (no subfolders) |
 | Plate-reader files | `<start date>_<Site>_<Stage>_<Temp>_P<##>_T<hours>.xlsx` |
 | Everything else | `datasheet_<EXPERIMENT_ID>.xlsx` ([template](https://github.com/oyster-broodstock/predictive-phenotyping/raw/main/docs/templates/datasheet_TEMPLATE.xlsx)) |
-| Photos, outlines, scans | Drive: `Oyster CAP/03_supporting_data/<NODE>/<EXPERIMENT_ID>/` |
+| Photos, outlines, scans | Drive: `Oyster CAP/03_supporting_data/<NODE>/<EXPERIMENT_ID>/` (optional: a few size photos in `data/<NODE>/<EXPERIMENT_ID>/size_photos/`) |
 | Branch | `upload/<EXPERIMENT_ID>-<YYYYMMDD>` |
 | How to upload | [Website](#5a-github-website) · [GitHub Desktop](#5b-github-desktop) · [Terminal](#5c-terminal) |
 | Problems | The robot's comment in the pull request's **Conversation** tab |

@@ -8,7 +8,7 @@ The shared home for the Oyster CAP project's resazurin metabolic assays and rela
 
 ## Running a resazurin assay: four steps
 
-Follow the **[Resazurin SOP](docs/sop/resazurin_SOP.md)** (v0.1.1 draft, revised 4 Dec 2026). The SOP now lives here and is revised on GitHub ([how to propose a change](docs/sop/README.md)). This repo also gives you a checklist, a sheet to print, a datasheet to fill in, and the upload steps.
+Follow the **[Resazurin SOP](docs/sop/resazurin_SOP.md)** (v0.1.2 draft, revised 4 Dec 2026). The SOP now lives here and is revised on GitHub ([how to propose a change](docs/sop/README.md)). This repo also gives you a checklist, a sheet to print, a datasheet to fill in, and the upload steps.
 
 | | Step | Use |
 |---|---|---|
@@ -54,7 +54,7 @@ The pipeline does the rest: it builds the standard tables, corrects for blanks a
 | | **GitHub** (this repo) | **Google Drive** | **Slack** |
 |---|---|---|---|
 | For | The permanent, checked record | Working files and anything that isn't a table | Coordination |
-| Holds | Plate-reader files, datasheets, data tables, code, **SOPs** (drafts and approved versions), guides | Photos, ImageJ outlines, notebook scans, randomization files, large or proprietary instrument files (Gen5 `.xpt`) | Pull request links, questions |
+| Holds | Plate-reader files, datasheets, data tables, code, **SOPs** (drafts and approved versions), guides, and a few size photos per experiment if you like (`size_photos/`) | All original photos, ImageJ outlines, notebook scans, randomization files, large or proprietary instrument files (Gen5 `.xpt`) | Pull request links, questions |
 
 The **experiment ID** (e.g. `C1-VIMS-heatpriming`) ties everything together: the GitHub folder, the Drive folder (`Oyster CAP/03_supporting_data/<NODE>/<EXPERIMENT_ID>/`), the file names and the pull request.
 

@@ -32,6 +32,7 @@ Treatments, assay temperature, plates or cups, timepoints, replication, and how 
 | file | contents |
 |---|---|
 | `raw/...` | everything uploaded: plate-reader exports and `datasheet_<EXPERIMENT_ID>.xlsx` |
+| `size_photos/...` | optional: a few size photos for reference (all originals on Drive) |
 | `processed/...` | produced by `pipeline/...` version ... |
 
 Data reports and figures: `outputs/data_reports/<NODE>/<EXPERIMENT_ID>/` and `outputs/analysis/<NODE>/<EXPERIMENT_ID>/`.

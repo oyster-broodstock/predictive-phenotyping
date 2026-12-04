@@ -8,7 +8,7 @@
 
 **Oyster CAP (USDA NIFA AFRI SAS) R&D Workgroup**
 
-**Version:** 0.1.1 DRAFT for workgroup revision, prepared 29 October 2026, revised 4 December 2026
+**Version:** 0.1.2 DRAFT for workgroup revision, prepared 29 October 2026, revised 4 December 2026
 
 **Pilot:** Hands-on pilot and training at VIMS, 11 November 2026
 
@@ -245,7 +245,7 @@ Record pretest conditions and outcomes on the run worksheet and share with the w
 
 - Back up immediately to a flash drive and upload the same day to the project data repository.
 
-- **Data repository.** All resazurin data are submitted to the Oyster CAP GitHub repository, [oyster-broodstock/predictive-phenotyping](https://github.com/oyster-broodstock/predictive-phenotyping/blob/main/README.md). It is the permanent, version-controlled record for every site and the home of this SOP and the shared analysis code (Section 13). For each experiment, upload the plate-reader exports and the completed run datasheet (Appendix A) to `data/<NODE>/<EXPERIMENT_ID>/raw/` through a pull request; the repository checks each upload automatically and the data manager reviews it before it is merged. Step-by-step instructions, templates and the printable field sheet are linked from the repository's [front page](https://github.com/oyster-broodstock/predictive-phenotyping/blob/main/README.md). Images, ImageJ outlines, notebook scans and other files that are not data tables are kept in the experiment's folder on the project Google Drive and linked from the experiment's README in the repository.
+- **Data repository.** All resazurin data are submitted to the Oyster CAP GitHub repository, [oyster-broodstock/predictive-phenotyping](https://github.com/oyster-broodstock/predictive-phenotyping/blob/main/README.md). It is the permanent, version-controlled record for every site and the home of this SOP and the shared analysis code (Section 13). For each experiment, upload the plate-reader exports and the completed run datasheet (Appendix A) to `data/<NODE>/<EXPERIMENT_ID>/raw/` through a pull request; the repository checks each upload automatically and the data manager reviews it before it is merged. Step-by-step instructions, templates and the printable field sheet are linked from the repository's [front page](https://github.com/oyster-broodstock/predictive-phenotyping/blob/main/README.md). Images, ImageJ outlines, notebook scans and other files that are not data tables are kept in the experiment's folder on the project Google Drive and linked from the experiment's README in the repository; a few size photos may also be kept in the repository (Section 11.1).
 
 ## 10. Survival assessment
 
@@ -271,7 +271,9 @@ Size is measured as **projected shell area** from 2D images. Area was favored ov
 
 - Scale bar (mm) and an ID card in every frame.
 
-- Name files with the sample ID. Retain all original images in the project repository so measurements can be repeated or reanalyzed.
+- Name files with the sample ID. Retain all original images in the experiment's folder on the project Google Drive so measurements can be repeated or reanalyzed.
+
+- **Size photos in the repository (optional).** A small number of size photos (for example, examples of each family or of unusual animals) may also be stored with the data, in a folder named `size_photos` inside the experiment's folder in the repository: `data/<NODE>/<EXPERIMENT_ID>/size_photos/`, next to `raw/`. Name them with the sample ID or plate and well (for example, `P01_A2.jpg`). These photos are for reference only: the repository does not check or analyze them, and the shell areas used in the analysis come from the Sizes tab of the run datasheet.
 
 ### 11.2 ImageJ measurement
 
@@ -407,3 +409,4 @@ To be added after the 11 November pilot.
 |---------|-------------|-----------------------------------------------------------------------------------------------|
 | 0.1     | 29 Oct 2026 | Initial draft from Roberts Lab protocol, considerations document and 29 Oct workgroup meeting |
 | 0.1.1   | 4 Dec 2026  | 9.7: data repository decided: the Oyster CAP GitHub repository (oyster-broodstock/predictive-phenotyping), with a link to its front page |
+| 0.1.2   | 4 Dec 2026  | 11.1: original images kept on the project Drive; a few size photos may go in a `size_photos` folder in the experiment's repository folder (not checked or analyzed) |
