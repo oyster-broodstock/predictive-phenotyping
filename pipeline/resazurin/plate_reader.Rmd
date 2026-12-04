@@ -396,10 +396,12 @@ parse_plate_label <- function(path) {
     if (!is.na(parse_time_hr(p))) id <- sub("(?i)(?:[_-]|(?<=[0-9]))T[0-9]+(?:\\.[0-9]+)*$", "", id, perl = TRUE)
     parts <- strsplit(tolower(trimws(id)), "[_-]")[[1]]
     k <- which(grepl("^plate", parts))
+    kp <- which(grepl("^p[0-9]+$", parts))          # SOP 9.7 names: 20261111_VIMS_juv_36C_P03_T1.5
     id <- if (length(k)) {
       rest <- sub("^plate", "", parts[k[1]])
       if (nzchar(rest)) rest else if (k[1] < length(parts)) parts[k[1] + 1] else "plate"
-    } else paste(parts, collapse = "_")
+    } else if (length(kp)) sub("^p", "", parts[kp[length(kp)]]) else paste(parts, collapse = "_")
+    if (grepl("^[0-9]+$", id)) id <- sub("^0+(?=[0-9])", "", id, perl = TRUE)   # P03 = plate3 = plate 3
     if (!nzchar(id)) "unknown" else id
   }, "", USE.NAMES = FALSE)
 }
@@ -432,7 +434,7 @@ list_export_files <- function(dir, pattern = EXPORT_EXT_RE, recursive = FALSE) {
   f <- f[!dir.exists(f)]
   b <- basename(f)
   f[grepl(pattern, b, perl = TRUE) & !grepl(STANDARD_TABLE_RE, b) &
-    !grepl("(?i)layout|imagej|plate_?map|plate_?metadata|^sizes?([_. -]|\\.)|^temperatures?([_. -]|\\.)|design", b, perl = TRUE) & !startsWith(b, "~$")]
+    !grepl("(?i)layout|imagej|plate_?map|plate_?metadata|^datasheet|^run_?sheets?([_. -]|\\.)|^survival([_. -]|\\.)|^sizes?([_. -]|\\.)|^temperatures?([_. -]|\\.)|design", b, perl = TRUE) & !startsWith(b, "~$")]
 }
 ```
 

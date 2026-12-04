@@ -111,11 +111,12 @@ write.csv(s[s$date == "20271025", ], file.path(raw, sprintf("sizes_%s_day1.csv",
 write.csv(s[s$date == "20271026", ], file.path(raw, sprintf("sizes_%s_day2.csv", exp_id)), row.names = FALSE)
 write_export("20271025_plateA_T1_EXCLUDED-wrong-gain.csv", 900)   # values would be > 1000
 # temperature log: 4 readings per plate per timepoint near the target; plate B on 2027-10-26 drifts to 33.5 C at 2 h,
-# and plate A on 2027-10-26 has only 2 readings at 1 h
+# and plate A on 2027-10-26 has no reading at 1 h
 tl <- do.call(rbind, lapply(seq_len(nrow(plates)), function(i) {
   tps <- if (plates$plate[i] == "C" && plates$date[i] == "20271025") c(0, 1, 2, 24) else 0:2
   do.call(rbind, lapply(tps, function(t) {
-    n <- if (plates$date[i] == "20271026" && plates$plate[i] == "A" && t == 1) 2 else 4
+    if (plates$date[i] == "20271026" && plates$plate[i] == "A" && t == 1) return(NULL)
+    n <- 4
     temp <- as.numeric(plates$temp[i]) + round(rnorm(n, 0, 0.2), 1) + if (plates$date[i] == "20271026" && plates$plate[i] == "B" && t == 2) 3.5 else 0
     data.frame(experiment_id = exp_id, date = plates$date[i], plate = paste0("plate", plates$plate[i]), timepoint_h = t,
                well = c("A2", "B3", "C4", "A3")[seq_len(n)], temperature_c = temp, notes = "TEST")
@@ -227,7 +228,7 @@ unlink(file.path(raw, "20271025"), recursive = TRUE)
 # temperature log checks (warnings don't fail the check; an unknown plate does)
 probs <- check_experiment(raw, exp_id, tmp)
 check(any(grepl("more than 2 .*C from their target.*20271026 b T2", probs$message)), "warning: a plate that drifted from its target temperature")
-check(any(grepl("fewer than 3 readings.*20271026 a T1 \\(2\\)", probs$message)), "warning: a timepoint with fewer than 3 readings")
+check(any(grepl("plate read\\(s\\) have no temperature reading.*20271026 a T1", probs$message)), "warning: a plate read with no temperature reading")
 check(!any(probs$level == "ERROR"), "the temperature log itself raises no errors")
 tf <- file.path(raw, sprintf("temperature_%s.csv", exp_id)); keep_t <- readLines(tf)
 bad_t <- tl[1, ]; bad_t$plate <- "plateZ"; write.csv(rbind(tl, bad_t), tf, row.names = FALSE)
@@ -259,7 +260,7 @@ check(file.exists(file.path(a_dir, "figures", sprintf("temperature_by_run_%s.png
       file.exists(file.path(a_dir, "tables", sprintf("temperature_summary_%s.csv", exp_id))), "temperature figure and summary table written")
 tsf <- file.path(a_dir, "tables", sprintf("temperature_summary_%s.csv", exp_id))
 ts <- if (file.exists(tsf)) read.csv(tsf, colClasses = "character") else data.frame(check = character())
-check(nrow(ts) == 4 * 3 + 4 && sum(grepl("^off", ts$check)) == 1, "temperature summary: one row per plate and timepoint, the drifted one marked")
+check(nrow(ts) == 4 * 3 + 4 - 1 && sum(grepl("^off", ts$check)) == 1, "temperature summary: one row per plate and timepoint, the drifted one marked")
 check(any(grepl("## Incubation temperatures", md)) && any(grepl("Plate/timepoints to check", md)), "report has the incubation temperature section, listing the drifted plate")
 imgs <- sub("^!\\[[^]]*\\]\\(([^)]+)\\)$", "\\1", grep("^!\\[", md, value = TRUE))
 check(length(imgs) > 0 && all(file.exists(file.path(r_dir, imgs))), "report figures are copied next to the report")

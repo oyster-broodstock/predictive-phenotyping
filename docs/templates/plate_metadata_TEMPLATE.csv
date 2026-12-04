@@ -1,7 +1,2 @@
-date,plate,well,well_type,family_id,temperature_c,treatment,reagent_lot,resazurin_ug_ml,antibiotic,volume_ul,protocol_version,sop_deviations,exclude,exclude_reason,notes
-20271021,plate1,A1,blank,,20,,R-27-001A,111,none,1000,1.0.0,none,FALSE,,
-20271021,plate1,A2,sample,C1-UW-F035,20,control,R-27-001A,111,none,1000,1.0.0,none,FALSE,,
-20271021,plate1,A3,sample,C1-UW-F035,20,control,R-27-001A,111,none,1000,1.0.0,none,TRUE,oyster gaping before T0,
-20271021,plate1,A4,sample,C1-UW-F036,20,heat-hardened,R-27-001A,111,none,1000,1.0.0,none,FALSE,,
-20271021,plate2,A1,blank,,36,,R-27-001A,111,none,1000,1.0.0,none,FALSE,,
-20271021,plate2,A2,sample,C1-UW-F037,36,control,R-27-001A,111,none,1000,1.0.0,none,FALSE,,
+date,plate,well,well_type,family_id,treatment,tank,tag_id,sample_id,cup_id,blank_group,exclude,exclude_reason,notes
+20261111,P01,A2,sample,F12,primed,T3,,,,,,,

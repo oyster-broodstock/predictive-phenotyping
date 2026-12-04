@@ -86,20 +86,23 @@ field_survival,count_method,7,Whole count or subsample estimate,categorical,,ful
 field_survival,operator_id,8,Initials of the person who counted (free text; no registration),string,,max 50 chars,,no,,,,50,yes,VIMS-OP02,shared,,,Plan Sec.3,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 field_survival,qc_flag,9,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
 field_survival,notes,10,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
-measurements,measurement_id,1,One measured individual at one time,string,,{animal_id}-{YYYYMMDD}-{nn} or {plate_id}-{well},,no,"^((C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-F[0-9]{3}-T[0-9]{4}-[0-9]{8}-[0-9]{2}|((C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-(ATL|GULF|PAC)-[A-Z0-9]{3}-U[0-9]{3}|(C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-F[0-9]{3}-T[0-9]{4})-[0-9]{8}-[0-9]{2}|(UW|VIMS|TAMU|ARS|NOAA)-RZ-[0-9]{8}-[0-9]{2}-P[0-9]+-[A-P][0-9]{1,2})$",,,,yes,UW-RZ-20271021-01-P3-B4,shared,pk,,,Proposed,Primary key. Oysters without a tag are identified by their plate and well (proposed 2026-12-02); older IDs {unit_id}-{YYYYMMDD}-{nn} stay valid
+measurements,measurement_id,1,One measured individual at one time,string,,{animal_id}-{YYYYMMDD}-{nn} or {plate_id}-{well},,no,"^((C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-F[0-9]{3}-T[0-9]{4}-[0-9]{8}-[0-9]{2}|((C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-(ATL|GULF|PAC)-[A-Z0-9]{3}-U[0-9]{3}|(C[0-9]+|GAM)-(UW|VIMS|TAMU|ARS|NOAA)-F[0-9]{3}-T[0-9]{4})-[0-9]{8}-[0-9]{2}|(UW|VIMS|TAMU|ARS|NOAA)-RZ-[0-9]{8}-[0-9]{2}-P[0-9]+-[A-P][0-9]{1,2})$",,,,yes,UW-RZ-20271021-01-P3-B4,shared,pk,,,Proposed,Oysters need no unit: an untagged oyster is identified by its plate and well (2026-12-02); older {unit_id}-{YYYYMMDD}-{nn} IDs stay valid
 measurements,unit_id,2,Optional bag or tray label the oyster came from (free text; no registration),string,,max 100 chars,,no,,,,100,no,bag 3,shared,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 measurements,animal_id,3,Tagged animal measured,string,,FK animals.animal_id,,no,,,,,cond,,shared,,animals.animal_id,,Draft,
 measurements,obs_date,4,Date measured,date,,YYYY-MM-DD,,no,,,,,yes,2027-10-20,shared,,,,Draft,
-measurements,shell_length_mm,5,Longest anterior-posterior shell dimension,decimal,mm,1 dp,,no,,,,,yes,38.6,shared,,,METHODS,Needs site input,Confirm length definition and caliper vs image
-measurements,shell_width_mm,6,Shell width,decimal,mm,1 dp,,no,,,,,no,,shared,,,,Draft,
-measurements,shell_depth_mm,7,Shell depth (cup),decimal,mm,1 dp,,no,,,,,no,,shared,,,,Draft,Shell shape is an ABC selection trait
-measurements,total_weight_g,8,Whole live weight,decimal,g,2 dp,,no,,,,,no,6.42,shared,,,METHODS,Proposed,Not required: resazurin size sheets record shell length; weight is optional
-measurements,wet_meat_weight_g,9,Shucked wet tissue weight,decimal,g,3 dp,,no,,,,,no,,shared,,,,Draft,
-measurements,dry_meat_weight_g,10,Dried tissue weight,decimal,g,3 dp,,no,,,,,no,,shared,,,,Draft,
-measurements,condition_index,11,Condition index,decimal,,,,no,,,,,no,,shared,,,DMP data types,Needs EC decision,"Pick one formula (e.g., Lucas & Beninger) project-wide"
-measurements,operator_id,12,Initials of the person who measured (free text; no registration),string,,max 50 chars,,no,,,,50,no,ASH,shared,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
-measurements,qc_flag,13,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
-measurements,notes,14,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
+measurements,shell_area_mm2,5,Projected shell area from a 2D image measured in ImageJ (SOP 11),decimal,mm2,1 dp,,no,,,,,no,412.5,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,Size used to normalize resazurin results
+measurements,feret_mm,6,"Maximum shell length (Feret's diameter) from the same image (SOP 11.2, optional)",decimal,mm,1 dp,,no,,,,,no,28.4,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+measurements,image_file,7,File name of the sizing image (kept on Drive),string,,max 200 chars,,no,,,,200,no,C1-VIMS-S00412.jpg,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+measurements,shell_length_mm,8,Longest anterior-posterior shell dimension,decimal,mm,1 dp,,no,,,,,no,38.6,shared,,,METHODS,Proposed,Not required: SOP v0.1 measures projected shell area (shell_area_mm2) instead; length is optional (2026-12-04)
+measurements,shell_width_mm,9,Shell width,decimal,mm,1 dp,,no,,,,,no,,shared,,,,Draft,
+measurements,shell_depth_mm,10,Shell depth (cup),decimal,mm,1 dp,,no,,,,,no,,shared,,,,Draft,Shell shape is an ABC selection trait
+measurements,total_weight_g,11,Whole live weight,decimal,g,2 dp,,no,,,,,no,6.42,shared,,,METHODS,Proposed,Not required: resazurin size sheets record shell length; weight is optional (2026-12-02)
+measurements,wet_meat_weight_g,12,Shucked wet tissue weight,decimal,g,3 dp,,no,,,,,no,,shared,,,,Draft,
+measurements,dry_meat_weight_g,13,Dried tissue weight,decimal,g,3 dp,,no,,,,,no,,shared,,,,Draft,
+measurements,condition_index,14,Condition index,decimal,,,,no,,,,,no,,shared,,,DMP data types,Needs EC decision,"Pick one formula (e.g., Lucas & Beninger) project-wide"
+measurements,operator_id,15,Initials of the person who measured (free text; no registration),string,,max 50 chars,,no,,,,50,no,ASH,shared,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
+measurements,qc_flag,16,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
+measurements,notes,17,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
 resazurin_runs,run_id,1,One plate-reader session,string,,ID_Scheme: run_id,,no,^(UW|VIMS|TAMU|ARS|NOAA)-RZ-[0-9]{8}-[0-9]{2}$,,,,yes,VIMS-RZ-20271020-01,shared,pk,,,Draft,Primary key
 resazurin_runs,experiment_id,2,Repo experiment this run belongs to (must match the folder),string,,FK experiments.experiment_id,,no,,,,,yes,C1-VIMS-heatpriming,shared,,experiments.experiment_id,Repo standard (2026-11-24),Proposed,Links runs to data/<NODE>/<EXPERIMENT_ID>/
 resazurin_runs,node,3,Institution running the assay,categorical,,vocab:node,node,no,,,,,yes,VIMS,shared,,,,Draft,
@@ -121,10 +124,32 @@ resazurin_runs,operator_id,18,"Initials of the person running the assay (free te
 resazurin_runs,gear_type,19,"Gear the oysters came from (e.g. bag, tray, upweller), from the node's metadata file",string,,max 100 chars,,no,,,,100,no,bag,shared,,,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 resazurin_runs,site,20,"Site the oysters came from, from the node's metadata file",string,,max 100 chars,,no,,,,100,no,PAC-NET,shared,,,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 resazurin_runs,oyster_source,21,"Where the oysters came from (hatchery, cohort or broodstock line), from the node's metadata file",string,,max 100 chars,,no,,,,100,no,UW hatchery 2025 cohort,shared,,,Repo standard (2026-12-02),Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
-resazurin_runs,ring_trial_id,22,"Ring trial this run belongs to, if any",string,,FK ring_trials.ring_trial_id,,no,,,,,no,,shared,,ring_trials.ring_trial_id,,Draft,
-resazurin_runs,sop_deviations,23,"Every departure from the SOP, or exactly 'none'",string,,max 500 chars,,no,,,,500,yes,none,shared,,,Data management chat (deviations are required metadata),Proposed,'none' is a positive statement that the SOP was followed
-resazurin_runs,qc_flag,24,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
-resazurin_runs,notes,25,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
+resazurin_runs,container,22,"Animals assayed in plate wells or in cups (aliquots read in a plate), SOP 9.5/9.6",categorical,,plate | cup,resazurin_runs.container,no,,,,,no,plate,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,life_stage,23,Life stage assayed (SOP 8),string,,"larva, seed, juvenile or adult",,no,,,,,no,juvenile,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,species,24,Species assayed,string,,CVIR or CGIG,,no,,,,,no,CVIR,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,stock_id,25,Resazurin stock solution ID (SOP 6.1),string,,max 50 chars,,no,,,,50,no,STK-2026-01,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,solution_batch_id,26,Working solution batch ID (SOP 6.3),string,,max 50 chars,,no,,,,50,no,WS-20261110-A,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,solution_prep_date,27,Working solution preparation date (used within 7 days),date,,YYYY-MM-DD,,no,,,,,no,2026-11-10,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,salinity_ppt,28,Measured salinity of the working solution seawater (SOP 6.2),decimal,ppt,,,no,,,,,no,24,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,solution_temp_c,29,"Working solution temperature at filling (SOP 6.3, 9.3)",decimal,degC,,,no,,,,,no,4.2,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,dmso_lot,30,DMSO lot number,string,,max 50 chars,,no,,,,50,no,SHBQ1234,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,antibiotic_lot,31,Pen/Strep + Fungizone lot number(s),string,,max 100 chars,,no,,,,100,no,2512345,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,read_protocol,32,Plate reader protocol name (SOP 9.4),string,,max 100 chars,,no,,,,100,no,OysterCAP_Resazurin_v1,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,excitation_bandwidth_nm,33,Excitation bandwidth,decimal,nm,,,no,,,,,no,20,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,emission_bandwidth_nm,34,Emission bandwidth,decimal,nm,,,no,,,,,no,20,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,incubator_id,35,Incubator used (SOP 5.4),string,,max 50 chars,,no,,,,50,no,INC-2,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,incubator_position,36,Shelf or position in the incubator,string,,max 50 chars,,no,,,,50,no,shelf 2 left,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,logger_id,37,Temperature logger in the incubator,string,,max 50 chars,,no,,,,50,no,HOBO-07,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,randomized_families,38,Families randomized across plates or cups (SOP 9.1),categorical,,Y | N,resazurin_runs.randomized_families,no,,,,,no,Y,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,randomized_loading,39,Plate loading order randomized (SOP 9.1),categorical,,Y | N,resazurin_runs.randomized_loading,no,,,,,no,Y,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,randomized_positions,40,Incubator positions randomized (SOP 9.1),categorical,,Y | N,resazurin_runs.randomized_positions,no,,,,,no,Y,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,fill_start,41,Clock time filling with working solution started (HH:MM),string,,HH:MM,,no,,,,,no,09:05,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,fill_end,42,Clock time filling finished (HH:MM),string,,HH:MM,,no,,,,,no,09:12,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,signed_off_by,43,Initials of the site assay lead who signed off the run worksheet,string,,max 50 chars,,no,,,,50,no,ASH,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_runs,ring_trial_id,44,"Ring trial this run belongs to, if any",string,,FK ring_trials.ring_trial_id,,no,,,,,no,,shared,,ring_trials.ring_trial_id,,Draft,
+resazurin_runs,sop_deviations,45,"Every departure from the SOP, or exactly 'none'",string,,max 500 chars,,no,,,,500,yes,none,shared,,,Data management chat (deviations are required metadata),Proposed,'none' is a positive statement that the SOP was followed
+resazurin_runs,qc_flag,46,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
+resazurin_runs,notes,47,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
 resazurin_reads,run_id,1,Run,string,,FK resazurin_runs.run_id,,no,,,,,yes,VIMS-RZ-20271020-01,shared,,resazurin_runs.run_id,,Draft,Raw long format; never edited after upload
 resazurin_reads,plate_id,2,Plate within run,string,,{run_id}-P{n},,no,^(UW|VIMS|TAMU|ARS|NOAA)-RZ-[0-9]{8}-[0-9]{2}-P[0-9]+$,,,,yes,VIMS-RZ-20271020-01-P1,shared,pk,,,Draft,Batch variable
 resazurin_reads,well,3,Well or cup position,string,,A1-H12 or cup number,,no,^([A-H]([1-9]|1[0-2])|[0-9]+)$,,,,yes,B3,shared,pk,,,Draft,
@@ -132,19 +157,20 @@ resazurin_reads,well_type,4,Contents,categorical,,sample | blank | standard,resa
 resazurin_reads,animal_id,5,Tagged animal in the well,string,,FK animals.animal_id,,no,,,,,cond,,shared,,animals.animal_id,,Draft,animal_id or unit_id for samples
 resazurin_reads,unit_id,6,Optional bag or tray label the oyster came from (free text; no registration),string,,max 100 chars,,no,,,,100,no,bag 3,shared,,,,Proposed,"Node metadata files replace the unit, operator and instrument registries (2026-12-02)"
 resazurin_reads,measurement_id,7,Size measurement of the animal in this well (used for size normalization),string,,FK measurements.measurement_id,,no,,,,,cond,C1-VIMS-ATL-YRK-U045-20271020-07,shared,,measurements.measurement_id,Pipeline (size normalization link),Proposed,Required when a unit has more than one measured animal on the run date; otherwise the pipeline matches by unit
-resazurin_reads,timepoint_h,8,Hours since solution added,decimal,h,"0,1,2,...6",,no,,,,,yes,1,shared,pk,,METHODS (hourly 4-6 h),Draft,
-resazurin_reads,read_datetime,9,Actual read time,datetime,,ISO 8601 with offset,,no,,,,,yes,2027-10-20T10:02:00-04:00,shared,,,,Draft,
-resazurin_reads,fluorescence_rfu,10,Raw fluorescence,decimal,RFU,>=0,,no,,"[0,)",,,yes,18342,shared,,,,Draft,
-resazurin_reads,qc_flag,11,Read-level QC flag (4 = overflow/saturated or excluded in the plate metadata sheet; value may then be NA),integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6 (flag every lab table),Proposed,Written by pipeline/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
-resazurin_reads,notes,12,Free-text comments (e.g. overflow; exclusion reason),string,,max 500 chars,,no,,,,500,no,,shared,,,,Proposed,
-resazurin_summary,animal_key,1,animal_id; or unit_id + plate + well (unit|P{n}-well); or plate + well (P{n}-well) for untagged oysters with no unit,string,,,,no,,,,,yes,P1-B3,shared,pk,,,Proposed,PK = animal_key + run_id
+resazurin_reads,blank_group,8,Blank wells and oysters corrected together; NA = by plate (SOP 13.3; cups: treatment),string,,max 50 chars,,no,,,,50,no,NA,shared,,,Resazurin SOP v0.1 (2026-12-04),Proposed,
+resazurin_reads,timepoint_h,9,Hours since solution added,decimal,h,"0,1,2,...6",,no,,,,,yes,1,shared,pk,,METHODS (hourly 4-6 h),Draft,
+resazurin_reads,read_datetime,10,Actual read time,datetime,,ISO 8601 with offset,,no,,,,,yes,2027-10-20T10:02:00-04:00,shared,,,,Draft,
+resazurin_reads,fluorescence_rfu,11,Raw fluorescence,decimal,RFU,>=0,,no,,"[0,)",,,yes,18342,shared,,,,Draft,
+resazurin_reads,qc_flag,12,Read-level QC flag (4 = overflow/saturated or excluded in the plate metadata sheet; value may then be NA),integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6 (flag every lab table),Proposed,Written by pipeline/resazurin/ingest.Rmd; flag 4 reads are kept but left out of AUC
+resazurin_reads,notes,13,Free-text comments (e.g. overflow; exclusion reason),string,,max 500 chars,,no,,,,500,no,,shared,,,,Proposed,
+resazurin_summary,animal_key,1,animal_id; or unit_id + plate + well (unit|P{n}-well); or plate + well (P{n}-well) for untagged oysters with no unit,string,,,,no,,,,,yes,P1-B3,shared,pk,,,Proposed,P{n}-well added 2026-12-02: unit_id is optional
 resazurin_summary,run_id,2,Run,string,,FK resazurin_runs.run_id,,no,,,,,yes,VIMS-RZ-20271020-01,shared,pk,resazurin_runs.run_id,,Draft,
-resazurin_summary,size_mm,3,Shell length used for normalization,decimal,mm,,,no,,,,,yes,38.6,shared,,,METHODS (size-normalized),Draft,
+resazurin_summary,size_mm,3,"Shell size used for normalization: projected shell area (mm2) when measured (SOP 11), else shell length (mm); see size_metric",decimal,mm,,,no,,,,,yes,38.6,shared,,,METHODS (size-normalized),Proposed,SOP v0.1 normalizes by projected shell area (2026-12-04)
 resazurin_summary,size_metric,4,What size_mm represents,categorical,,length | weight | volume,resazurin_summary.size_metric,no,,,,,yes,length,shared,,,,Needs EC decision,One normalization metric project-wide
 resazurin_summary,auc,5,Area under size-normalized fold-change curve (trapezoidal),decimal,fold-change x h,,,no,,,,,yes,4.81,shared,,,METHODS 5.3,Draft,"Derived; computed by shared code, not by hand"
 resazurin_summary,max_fold_change,6,Peak blank-corrected fold change,decimal,,,,no,,,,,no,1.92,shared,,,,Draft,
 resazurin_summary,pipeline_version,7,Version of shared analysis code,string,,git tag,,no,,,,,yes,rz-pipeline v0.3.1,shared,,,DMP (code in Git),Draft,
-resazurin_summary,alive_post_assay,8,Animal alive 24 h after assay,boolean,,TRUE | FALSE,,no,,,,,no,TRUE,shared,,,METHODS (non-lethal),Draft,
+resazurin_summary,alive_post_assay,8,Alive at the last survival check of the assay (SOP 10): FALSE = dead (shell stays open after tapping),boolean,,TRUE | FALSE,,no,,,,,no,TRUE,shared,,,METHODS (non-lethal),Proposed,From the Survival tab (2026-12-04)
 resazurin_summary,qc_flag,9,Record-level QC flag assigned at validation or review,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,Charter s6; Plan Sec.3,Draft,"Flagged records are kept, never deleted"
 resazurin_summary,notes,10,Free-text comments; do not put data values here,string,,max 500 chars,,no,,,,500,no,,shared,,,,Draft,
 physiology,sample_id,1,Tissue sample,string,,FK samples.sample_id,,no,,,,,yes,C1-UW-S00412,shared,pk,samples.sample_id,,Draft,PK = sample_id + assay
@@ -249,9 +275,9 @@ resazurin_metabolism,animal_key,4,"animal_id, or unit_id + plate + well for unta
 resazurin_metabolism,timepoint_h,5,Hours since solution added,decimal,h,,,no,,,,,yes,1,shared,pk,,,Proposed,
 resazurin_metabolism,fluorescence_rfu,6,Raw fluorescence,decimal,RFU,,,no,,,,,yes,18342,shared,,,,Proposed,
 resazurin_metabolism,fold_change,7,RFU / the same animal's T0 RFU,decimal,,,,no,,,,,yes,1.42,shared,,,Huffmyer et al. 2025; sormi 01.00,Proposed,
-resazurin_metabolism,blank_fold_change,8,Plate mean blank RFU at this timepoint / pooled run mean blank RFU at T0 (0 if no blanks),decimal,,,,no,,,,,yes,1.01,shared,,,sormi 01.00,Proposed,
+resazurin_metabolism,blank_fold_change,8,Mean T0-normalized fold change of the blanks in the same plate (or blank_group) and timepoint (SOP 13.3),decimal,,,,no,,,,,yes,1.01,shared,,,sormi 01.00,Proposed,SOP v0.1: each blank normalized to its own T0 (2026-12-04)
 resazurin_metabolism,corrected_fc,9,fold_change - blank_fold_change,decimal,,,,no,,,,,yes,0.41,shared,,,sormi 01.00,Proposed,
-resazurin_metabolism,size_mm,10,Size used for normalization,decimal,,,,no,,,,,no,38.6,shared,,,,Proposed,NA when no matching measurement
+resazurin_metabolism,size_mm,10,Size used for normalization (shell area mm2 or shell length mm; see resazurin_summary.size_metric),decimal,,,,no,,,,,no,38.6,shared,,,,Proposed,SOP v0.1 (2026-12-04)
 resazurin_metabolism,metabolism,11,corrected_fc / size_mm,decimal,,,,no,,,,,no,0.0106,shared,,,Huffmyer et al. 2025,Proposed,
 resazurin_metabolism,pipeline_version,12,Version of shared analysis code,string,,git tag,,no,,,,,yes,rz-pipeline v1.0.0,shared,,,,Proposed,
 resazurin_metabolism,qc_flag,13,Record-level QC flag,integer,,vocab:qc_flag,qc_flag,no,,,,,yes,1,shared,,,,Proposed,

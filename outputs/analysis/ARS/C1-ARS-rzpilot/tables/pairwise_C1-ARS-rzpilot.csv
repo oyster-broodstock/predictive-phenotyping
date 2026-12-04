@@ -1,93 +1,93 @@
 metric,factor,level_a,level_b,mean_diff,p_holm
-metabolism,priming_treatment,IMM-PIC-VIB,CTRL,0.001401589375,0.674944673038741
-metabolism,treatment,IMM-PIC-VIB,CTRL,0.001401589375,0.674944673038741
-metabolism,family_id,C1-ARS-F002,C1-ARS-F001,0.008701312725,1
-metabolism,family_id,C1-ARS-F003,C1-ARS-F001,-0.0067809977,1
-metabolism,family_id,C1-ARS-F004,C1-ARS-F001,-0.00526055416,1
-metabolism,family_id,C1-ARS-F005,C1-ARS-F001,-0.00199575505,1
-metabolism,family_id,C1-ARS-F006,C1-ARS-F001,-0.00178696744,1
-metabolism,family_id,C1-ARS-F007,C1-ARS-F001,0.007041784825,1
-metabolism,family_id,C1-ARS-F008,C1-ARS-F001,0.00338028963,1
-metabolism,family_id,C1-ARS-F009,C1-ARS-F001,0.000986716750000002,1
-metabolism,family_id,C1-ARS-F010,C1-ARS-F001,0.001225614945,1
-metabolism,family_id,C1-ARS-F003,C1-ARS-F002,-0.015482310425,1
-metabolism,family_id,C1-ARS-F004,C1-ARS-F002,-0.013961866885,1
-metabolism,family_id,C1-ARS-F005,C1-ARS-F002,-0.010697067775,1
-metabolism,family_id,C1-ARS-F006,C1-ARS-F002,-0.010488280165,1
-metabolism,family_id,C1-ARS-F007,C1-ARS-F002,-0.0016595279,1
-metabolism,family_id,C1-ARS-F008,C1-ARS-F002,-0.005321023095,1
-metabolism,family_id,C1-ARS-F009,C1-ARS-F002,-0.007714595975,1
-metabolism,family_id,C1-ARS-F010,C1-ARS-F002,-0.00747569778,1
-metabolism,family_id,C1-ARS-F004,C1-ARS-F003,0.00152044354,1
-metabolism,family_id,C1-ARS-F005,C1-ARS-F003,0.00478524265,1
-metabolism,family_id,C1-ARS-F006,C1-ARS-F003,0.00499403026,1
-metabolism,family_id,C1-ARS-F007,C1-ARS-F003,0.013822782525,1
-metabolism,family_id,C1-ARS-F008,C1-ARS-F003,0.01016128733,1
-metabolism,family_id,C1-ARS-F009,C1-ARS-F003,0.00776771445,1
-metabolism,family_id,C1-ARS-F010,C1-ARS-F003,0.008006612645,1
-metabolism,family_id,C1-ARS-F005,C1-ARS-F004,0.00326479911,1
-metabolism,family_id,C1-ARS-F006,C1-ARS-F004,0.00347358672,1
-metabolism,family_id,C1-ARS-F007,C1-ARS-F004,0.012302338985,1
-metabolism,family_id,C1-ARS-F008,C1-ARS-F004,0.00864084379,1
-metabolism,family_id,C1-ARS-F009,C1-ARS-F004,0.00624727091,1
-metabolism,family_id,C1-ARS-F010,C1-ARS-F004,0.006486169105,1
-metabolism,family_id,C1-ARS-F006,C1-ARS-F005,0.000208787610000004,1
-metabolism,family_id,C1-ARS-F007,C1-ARS-F005,0.009037539875,1
-metabolism,family_id,C1-ARS-F008,C1-ARS-F005,0.00537604468,1
-metabolism,family_id,C1-ARS-F009,C1-ARS-F005,0.0029824718,1
-metabolism,family_id,C1-ARS-F010,C1-ARS-F005,0.003221369995,1
-metabolism,family_id,C1-ARS-F007,C1-ARS-F006,0.008828752265,1
-metabolism,family_id,C1-ARS-F008,C1-ARS-F006,0.00516725707,1
-metabolism,family_id,C1-ARS-F009,C1-ARS-F006,0.00277368419,1
-metabolism,family_id,C1-ARS-F010,C1-ARS-F006,0.003012582385,1
-metabolism,family_id,C1-ARS-F008,C1-ARS-F007,-0.003661495195,1
-metabolism,family_id,C1-ARS-F009,C1-ARS-F007,-0.006055068075,1
-metabolism,family_id,C1-ARS-F010,C1-ARS-F007,-0.00581616988,1
-metabolism,family_id,C1-ARS-F009,C1-ARS-F008,-0.00239357288,1
-metabolism,family_id,C1-ARS-F010,C1-ARS-F008,-0.002154674685,1
-metabolism,family_id,C1-ARS-F010,C1-ARS-F009,0.000238898195,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,-0.0067809977,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,-0.00199575505,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,0.007041784825,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,0.000986716750000002,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,0.008701312725,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,-0.00526055416,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,-0.00178696744,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,0.00338028963,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,0.001225614945,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.00478524265,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.013822782525,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.00776771445,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.015482310425,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.00152044354,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.00499403026,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.01016128733,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.008006612645,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.009037539875,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.0029824718,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.010697067775,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,-0.00326479911,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.000208787610000004,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.00537604468,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.003221369995,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,-0.006055068075,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,0.0016595279,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,-0.012302338985,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,-0.008828752265,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,-0.003661495195,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,-0.00581616988,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,0.007714595975,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,-0.00624727091,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,-0.00277368419,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,0.00239357288,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,0.000238898195,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,-0.013961866885,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,-0.010488280165,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,-0.005321023095,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,-0.00747569778,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,0.00347358672,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,0.00864084379,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,0.006486169105,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,0.00516725707,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,0.003012582385,1
-metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,-0.002154674685,1
+metabolism,priming_treatment,IMM-PIC-VIB,CTRL,0.001403524542,0.674517256583234
+metabolism,treatment,IMM-PIC-VIB,CTRL,0.001403524542,0.674517256583234
+metabolism,family_id,C1-ARS-F002,C1-ARS-F001,0.008702194255,1
+metabolism,family_id,C1-ARS-F003,C1-ARS-F001,-0.00678414833,1
+metabolism,family_id,C1-ARS-F004,C1-ARS-F001,-0.00526015604,1
+metabolism,family_id,C1-ARS-F005,C1-ARS-F001,-0.00199570374,1
+metabolism,family_id,C1-ARS-F006,C1-ARS-F001,-0.00178620943,1
+metabolism,family_id,C1-ARS-F007,C1-ARS-F001,0.00703910782,1
+metabolism,family_id,C1-ARS-F008,C1-ARS-F001,0.00338073004,1
+metabolism,family_id,C1-ARS-F009,C1-ARS-F001,0.000984278949999997,1
+metabolism,family_id,C1-ARS-F010,C1-ARS-F001,0.001224598585,1
+metabolism,family_id,C1-ARS-F003,C1-ARS-F002,-0.015486342585,1
+metabolism,family_id,C1-ARS-F004,C1-ARS-F002,-0.013962350295,1
+metabolism,family_id,C1-ARS-F005,C1-ARS-F002,-0.010697897995,1
+metabolism,family_id,C1-ARS-F006,C1-ARS-F002,-0.010488403685,1
+metabolism,family_id,C1-ARS-F007,C1-ARS-F002,-0.001663086435,1
+metabolism,family_id,C1-ARS-F008,C1-ARS-F002,-0.005321464215,1
+metabolism,family_id,C1-ARS-F009,C1-ARS-F002,-0.007717915305,1
+metabolism,family_id,C1-ARS-F010,C1-ARS-F002,-0.00747759567,1
+metabolism,family_id,C1-ARS-F004,C1-ARS-F003,0.00152399229,1
+metabolism,family_id,C1-ARS-F005,C1-ARS-F003,0.00478844459,1
+metabolism,family_id,C1-ARS-F006,C1-ARS-F003,0.0049979389,1
+metabolism,family_id,C1-ARS-F007,C1-ARS-F003,0.01382325615,1
+metabolism,family_id,C1-ARS-F008,C1-ARS-F003,0.01016487837,1
+metabolism,family_id,C1-ARS-F009,C1-ARS-F003,0.00776842728,1
+metabolism,family_id,C1-ARS-F010,C1-ARS-F003,0.008008746915,1
+metabolism,family_id,C1-ARS-F005,C1-ARS-F004,0.0032644523,1
+metabolism,family_id,C1-ARS-F006,C1-ARS-F004,0.00347394661,1
+metabolism,family_id,C1-ARS-F007,C1-ARS-F004,0.01229926386,1
+metabolism,family_id,C1-ARS-F008,C1-ARS-F004,0.00864088608,1
+metabolism,family_id,C1-ARS-F009,C1-ARS-F004,0.00624443499,1
+metabolism,family_id,C1-ARS-F010,C1-ARS-F004,0.006484754625,1
+metabolism,family_id,C1-ARS-F006,C1-ARS-F005,0.000209494309999999,1
+metabolism,family_id,C1-ARS-F007,C1-ARS-F005,0.00903481156,1
+metabolism,family_id,C1-ARS-F008,C1-ARS-F005,0.00537643378,1
+metabolism,family_id,C1-ARS-F009,C1-ARS-F005,0.00297998269,1
+metabolism,family_id,C1-ARS-F010,C1-ARS-F005,0.003220302325,1
+metabolism,family_id,C1-ARS-F007,C1-ARS-F006,0.00882531725,1
+metabolism,family_id,C1-ARS-F008,C1-ARS-F006,0.00516693947,1
+metabolism,family_id,C1-ARS-F009,C1-ARS-F006,0.00277048838,1
+metabolism,family_id,C1-ARS-F010,C1-ARS-F006,0.003010808015,1
+metabolism,family_id,C1-ARS-F008,C1-ARS-F007,-0.00365837778,1
+metabolism,family_id,C1-ARS-F009,C1-ARS-F007,-0.00605482887,1
+metabolism,family_id,C1-ARS-F010,C1-ARS-F007,-0.005814509235,1
+metabolism,family_id,C1-ARS-F009,C1-ARS-F008,-0.00239645109,1
+metabolism,family_id,C1-ARS-F010,C1-ARS-F008,-0.002156131455,1
+metabolism,family_id,C1-ARS-F010,C1-ARS-F009,0.000240319635,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,-0.00678414833,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,-0.00199570374,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,0.00703910782,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,0.000984278949999997,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,0.008702194255,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,-0.00526015604,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,-0.00178620943,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,0.00338073004,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F001,0.001224598585,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.00478844459,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.01382325615,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.00776842728,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.015486342585,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.00152399229,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.0049979389,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.01016487837,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F003,0.008008746915,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.00903481156,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.00297998269,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.010697897995,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,-0.0032644523,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.000209494309999999,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.00537643378,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F005,0.003220302325,1
+metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,-0.00605482887,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,0.001663086435,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,-0.01229926386,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,-0.00882531725,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,-0.00365837778,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F007,-0.005814509235,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,0.007717915305,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,-0.00624443499,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,-0.00277048838,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,0.00239645109,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment CTRL · treatment CTRL · family_id C1-ARS-F009,0.000240319635,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,-0.013962350295,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,-0.010488403685,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,-0.005321464215,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F002,-0.00747759567,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,0.00347394661,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,0.00864088608,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F004,0.006484754625,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,0.00516693947,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F006,0.003010808015,1
+metabolism,group,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F010,priming_treatment IMM-PIC-VIB · treatment IMM-PIC-VIB · family_id C1-ARS-F008,-0.002156131455,1

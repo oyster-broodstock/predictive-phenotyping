@@ -50,7 +50,7 @@ source_rmd <- function(path, envir = parent.frame()) {
 # Pipeline version and AUC
 
 ```{r version-auc}
-PIPELINE_VERSION <- "rz-pipeline v1.0.0"
+PIPELINE_VERSION <- "rz-pipeline v2.0.0"   # v2: blank correction as in Resazurin SOP v0.1 (13.2-13.4)
 
 trapezoid_auc <- function(time_hr, value) {
   ok <- is.finite(time_hr) & is.finite(value)
@@ -67,7 +67,14 @@ mode_int <- function(x) as.integer(names(which.max(table(x))))
 # Normalize one run
 
 ```{r normalize-run}
-normalize_run <- function(d) {
+# method = "sop" (default): Resazurin SOP v0.1, section 13. Every well, blank or oyster, is divided by its own T0
+#   value; the blanks' fold changes are averaged per plate (or per blank_group, e.g. a treatment's blank cups)
+#   and timepoint, and that mean is subtracted from each oyster's fold change in the same plate and timepoint.
+# method = "sormi": the original sormi 01.00 port, kept for the regression tests: the plate's mean blank RFU at each
+#   timepoint divided by the mean of all the run's blanks at T0.
+normalize_run <- function(d, method = c("sop", "sormi")) {
+  method <- match.arg(method)
+  if (method == "sop") return(normalize_run_sop(d))
   msgs <- character()
   t0 <- min(d$time_hr[is.finite(d$time_hr)])
   # 1. per-individual T0 baseline
@@ -111,15 +118,80 @@ normalize_run <- function(d) {
   attr(d, "messages") <- msgs
   d
 }
+
+plate_consistency <- function(d, msgs) {
+  wc <- tapply(d$well, paste(d$plate_id, d$time_hr, sep = "\r"), function(w) length(unique(w)))
+  expected <- mode_int(wc)
+  bad_plates <- unique(sub("\r.*$", "", names(wc)[wc != expected]))
+  d$plate_inconsistent <- d$plate_id %in% bad_plates
+  if (length(bad_plates))
+    msgs <- c(msgs, sprintf("Plate consistency check FAILED for %s (expected %d wells at every timepoint)",
+                            paste(bad_plates, collapse = ", "), expected))
+  attr(d, "messages") <- msgs
+  d
+}
+
+normalize_run_sop <- function(d) {
+  msgs <- character()
+  t0 <- min(d$time_hr[is.finite(d$time_hr)])
+  # 13.2: every well (oysters and blanks) divided by its own T0 value
+  w0 <- d[d$time_hr == t0 & is.finite(d$value), ]
+  base <- tapply(w0$value, w0$trace_id, mean)
+  d$value_t0 <- unname(base[d$trace_id])
+  fc <- ifelse(is.finite(d$value_t0) & d$value_t0 > 0, d$value / d$value_t0, NA_real_)
+  d$fold_change <- ifelse(d$is_blank, NA_real_, fc)
+  n_no_t0 <- length(unique(d$trace_id[!d$is_blank & !d$trace_id %in% names(base)]))
+  if (n_no_t0) msgs <- c(msgs, sprintf("%d individual(s) have no T0 read; their fold change is NA", n_no_t0))
+  # 13.3: mean normalized blank per unit (plate, or blank_group) and timepoint
+  bg <- if ("blank_group" %in% names(d)) d$blank_group else rep(NA_character_, nrow(d))
+  d$blank_unit <- ifelse(is.na(bg) | bg %in% c("", "NA"), d$plate_id, paste0("group ", bg))
+  key <- paste(d$blank_unit, d$time_hr, sep = "\r")
+  ok_b <- d$is_blank & is.finite(fc) & !d$exclude
+  if (any(ok_b)) {
+    d$mean_blank_rfu <- unname(tapply(d$value[ok_b], key[ok_b], mean)[key])
+    d$blank_fold_change <- unname(tapply(fc[ok_b], key[ok_b], mean)[key])
+    no_blank <- setdiff(unique(d$blank_unit[!d$is_blank]), unique(d$blank_unit[ok_b]))
+    if (length(no_blank))
+      msgs <- c(msgs, sprintf("No usable blanks for %s (corrected fold change NA)", paste(no_blank, collapse = ", ")))
+  } else {
+    msgs <- c(msgs, "No blank wells in this run; blank fold change set to 0 (no background correction)")
+    d$mean_blank_rfu <- NA_real_
+    d$blank_fold_change <- 0
+  }
+  # 13.4-13.5: subtract, then divide by shell size
+  d$corrected_fc <- d$fold_change - d$blank_fold_change
+  d$metabolism <- ifelse(is.finite(d$size) & d$size > 0 & is.finite(d$corrected_fc), d$corrected_fc / d$size, NA_real_)
+  d$t0_h <- t0
+  plate_consistency(d, msgs)
+}
+
+# 13.6: is the time course still in its linear phase? For each plate (or blank unit), the mean corrected fold change
+# of its oysters is followed over time. The run is flagged when the increase over the last read interval is less
+# than PLATEAU_FRACTION of the largest interval increase (per hour), i.e. the signal has levelled off before the
+# final read. Returns one row per unit: plateau TRUE/FALSE/NA and the ratio.
+PLATEAU_FRACTION <- 0.1
+linear_phase_check <- function(norm) {
+  s <- norm[!norm$is_blank & !norm$exclude & is.finite(norm$corrected_fc), ]
+  if (!nrow(s)) return(NULL)
+  unit <- paste(s$run_id, s$plate_id, sep = "\r")
+  do.call(rbind, lapply(split(s, unit), function(x) {
+    m <- tapply(x$corrected_fc, x$time_hr, mean); t <- as.numeric(names(m))
+    rate <- diff(as.numeric(m)) / diff(t)
+    ratio <- if (length(rate) >= 2 && max(rate) > 0) tail(rate, 1) / max(rate) else NA_real_
+    data.frame(run_id = x$run_id[1], plate_id = x$plate_id[1], n_reads = length(t), last_rate_ratio = ratio,
+               plateau = !is.na(ratio) & ratio < PLATEAU_FRACTION, stringsAsFactors = FALSE)
+  }))
+}
 ```
 
 
 # Normalize all runs
 
 ```{r normalize-all}
-normalize_resazurin <- function(reads) {
+normalize_resazurin <- function(reads, method = c("sop", "sormi")) {
+  method <- match.arg(method)
   stopifnot(all(c("run_id", "plate_id", "well", "trace_id", "is_blank", "time_hr", "value", "size", "exclude") %in% names(reads)))
-  out <- lapply(split(reads, reads$run_id), normalize_run)
+  out <- lapply(split(reads, reads$run_id), normalize_run, method = method)
   msgs <- unlist(lapply(names(out), function(r) if (length(attr(out[[r]], "messages"))) paste0(r, ": ", attr(out[[r]], "messages"))))
   d <- do.call(rbind, out); rownames(d) <- NULL
   attr(d, "messages") <- msgs

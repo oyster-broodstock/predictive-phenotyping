@@ -230,7 +230,9 @@ def main(xlsx):
         trows.append(dict(table=name, grain=t["grain (one row =)"], primary_key=" + ".join(pk[name]),
                           submitted_by=t["submitted by"], cadence=t["cadence"], destination=t["destination"],
                           nodes=t["nodes"], repo_location=where,
-                          status=t.get("_status", "Draft"), notes=t.get("_notes", "")))
+                          status=t.get("_status", "Draft"),
+                          notes=t.get("_notes", "") or ("built by pipeline/resazurin/build.Rmd from the plate-reader exports and the datasheet in raw/ (proposed 2026-12-02)"
+                                                        if name in {"resazurin_runs", "resazurin_reads", "measurements"} else "")))
     write(os.path.join(META, "tables.csv"),
           ["table", "grain", "primary_key", "submitted_by", "cadence", "destination", "nodes",
            "repo_location", "status", "notes"], trows)

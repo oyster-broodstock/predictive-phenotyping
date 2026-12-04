@@ -145,9 +145,14 @@ data/VIMS/C1-VIMS-rzpilot/
 ```{r load}
 # Inventory of every file under data/, parsed into its parts.
 #   depth 4: data/<node>/<experiment>/<stage>/<file>   (raw/ and processed/ files; no subfolders)
+PHOTO_DIR <- "size_photos"
+
 list_data_files <- function(root = repo_root()) {
   files <- list.files(file.path(root, "data"), recursive = TRUE, all.files = FALSE)
   files <- files[!grepl("(^|/)(\\.DS_Store|Thumbs\\.db|desktop\\.ini)$|(^|/)~\\$", files)]
+  # data/<NODE>/<EXPERIMENT_ID>/size_photos/ holds a few size photos for reference (SOP 11.1): not data, so nothing
+  # in the pipeline reads or checks it
+  files <- files[!grepl(paste0("^[^/]+/[^/]+/", PHOTO_DIR, "/"), files)]
   parts <- strsplit(files, "/", fixed = TRUE)
   depth <- lengths(parts)
   get <- function(i) vapply(parts, function(p) if (length(p) >= i) p[i] else NA_character_, "")

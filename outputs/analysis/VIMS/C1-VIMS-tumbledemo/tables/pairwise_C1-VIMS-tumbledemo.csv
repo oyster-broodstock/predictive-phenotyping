@@ -1,9 +1,9 @@
 metric,factor,level_a,level_b,mean_diff,p_holm
-corrected_fc,temp_c,36,24,10.2363273129148,0.00339302812652973
-corrected_fc,tumbled,yes,no,-7.74877080520833,0.0274677469180228
-corrected_fc,group,temp_c 24 · tumbled yes,temp_c 24 · tumbled no,-7.60477098455555,0.246468817567229
-corrected_fc,group,temp_c 36 · tumbled no,temp_c 24 · tumbled no,11.0680721826561,0.118679843327178
-corrected_fc,group,temp_c 36 · tumbled yes,temp_c 24 · tumbled no,2.37907775387037,0.609584029849993
-corrected_fc,group,temp_c 36 · tumbled no,temp_c 24 · tumbled yes,18.6728431672116,0.0011659845043371
-corrected_fc,group,temp_c 36 · tumbled yes,temp_c 24 · tumbled yes,9.98384873842593,0.136327531104652
-corrected_fc,group,temp_c 36 · tumbled yes,temp_c 36 · tumbled no,-8.68899442878571,0.246468817567229
+corrected_fc,temp_c,36,24,10.3279904418185,0.00347175515603843
+corrected_fc,tumbled,yes,no,-8.25575912606372,0.0200146733166795
+corrected_fc,group,temp_c 24 · tumbled yes,temp_c 24 · tumbled no,-8.14275454085185,0.207432456586149
+corrected_fc,group,temp_c 36 · tumbled no,temp_c 24 · tumbled no,11.145441513164,0.119535973219487
+corrected_fc,group,temp_c 36 · tumbled yes,temp_c 24 · tumbled no,1.97888837234259,0.6734758678129
+corrected_fc,group,temp_c 36 · tumbled no,temp_c 24 · tumbled yes,19.2881960540159,0.0008305480950974
+corrected_fc,group,temp_c 36 · tumbled yes,temp_c 24 · tumbled yes,10.1216429131944,0.13252565732283
+corrected_fc,group,temp_c 36 · tumbled yes,temp_c 36 · tumbled no,-9.16655314082143,0.207432456586149

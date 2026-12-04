@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oyster CAP resazurin assay: field sheet</title>
+<!-- Source of docs/resazurin_field_sheet.pdf. To rebuild the PDF: python3 pipeline/tools/make_field_sheet.py -->
+<style>
+  @page { size: Letter; margin: 0.4in 0.45in; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.6pt; color: #1a1a1a; margin: 0; line-height: 1.25; }
+  .page { height: 10.15in; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
+  .page:last-child { page-break-after: auto; }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #1f4e79; padding-bottom: 3px; margin-bottom: 5px; }
+  header h1 { font-size: 13.5pt; margin: 0; color: #1f4e79; }
+  header .sub { font-size: 7.8pt; color: #555; text-align: right; }
+  h2 { font-size: 10.5pt; margin: 6px 0 3px; color: #fff; background: #1f4e79; padding: 2px 6px; border-radius: 2px; }
+  h2 .n { display: inline-block; background: #fff; color: #1f4e79; border-radius: 50%; width: 15px; height: 15px; text-align: center; line-height: 15px; font-size: 9pt; margin-right: 5px; }
+  h3 { font-size: 8.8pt; margin: 4px 0 2px; color: #1f4e79; }
+  .grid { display: grid; gap: 2px 10px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: 1fr 1fr 1fr; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .f { display: flex; align-items: flex-end; gap: 4px; white-space: nowrap; margin: 2px 0; }
+  .f .l { color: #333; }
+  .f .b { flex: 1; border-bottom: 0.8px solid #888; min-width: 30px; height: 13px; }
+  .f .u { color: #666; font-size: 7.5pt; }
+  ul.cb { list-style: none; padding: 0; margin: 1px 0; }
+  ul.cb li { padding-left: 15px; position: relative; margin: 1.5px 0; }
+  ul.cb li::before { content: ""; position: absolute; left: 0; top: 1px; width: 9px; height: 9px; border: 1px solid #333; border-radius: 1px; }
+  ol.steps { margin: 1px 0; padding-left: 16px; }
+  ol.steps li { margin: 1.5px 0; }
+  .yn { display: inline-block; border: 1px solid #333; padding: 0 3px; margin-left: 2px; font-size: 7.5pt; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border: 0.8px solid #999; padding: 1px 3px; text-align: center; }
+  th { background: #e8eef5; font-weight: 600; font-size: 7.8pt; }
+  table.time td { height: 27px; position: relative; }
+  table.time td.p { width: 0.55in; font-weight: 600; }
+  table.time td .t, table.time td .c { position: absolute; left: 2px; font-size: 6pt; color: #888; }
+  table.time td .t { top: 1px; } table.time td .c { bottom: 1px; }
+  .note { font-size: 7.6pt; color: #444; }
+  .box { border: 1px solid #999; border-radius: 3px; padding: 3px 6px; margin: 3px 0; }
+  .tip { background: #fff4d6; border-left: 3px solid #e0a400; padding: 3px 6px; margin: 3px 0; font-size: 7.9pt; }
+  .lines div { border-bottom: 0.8px solid #aaa; height: 15px; }
+  code { font-family: "Menlo", "Consolas", monospace; font-size: 7.8pt; background: #f1f3f5; padding: 0 2px; border-radius: 2px; }
+  .spacer { flex: 1; }
+  footer { font-size: 7pt; color: #666; border-top: 1px solid #ccc; padding-top: 2px; display: flex; justify-content: space-between; }
+  table.map td { height: 22px; width: 7.9%; }
+  table.map th { width: 3%; }
+  .two { display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ============================== PAGE 1 ============================== -->
+<div class="page">
+  <header>
+    <h1>Oyster CAP resazurin assay: field sheet</h1>
+    <div class="sub">Follows the Resazurin SOP v0.1 (docs/sop/resazurin_SOP.md). § = SOP section.<br>One sheet per run day. Type it into the datasheet afterwards.</div>
+  </header>
+
+  <div class="grid g3">
+    <div class="f"><span class="l">Experiment ID</span><span class="b"></span></div>
+    <div class="f"><span class="l">Start date (YYYYMMDD)</span><span class="b"></span></div>
+    <div class="f"><span class="l">Site / node</span><span class="b"></span></div>
+    <div class="f"><span class="l">Operator(s), initials</span><span class="b"></span></div>
+    <div class="f"><span class="l">Life stage</span><span class="b"></span><span class="u">seed / juvenile / adult</span></div>
+    <div class="f"><span class="l">Species</span><span class="b"></span><span class="u">CVIR / CGIG</span></div>
+  </div>
+
+  <h2><span class="n">1</span>Prepare (before the run)</h2>
+  <div class="two">
+    <div>
+      <h3>Reagents (§6)</h3>
+      <div class="grid g2">
+        <div class="f"><span class="l">Stock ID</span><span class="b"></span></div>
+        <div class="f"><span class="l">Resazurin lot</span><span class="b"></span></div>
+        <div class="f"><span class="l">Working solution batch</span><span class="b"></span></div>
+        <div class="f"><span class="l">Made on</span><span class="b"></span><span class="u">(≤ 7 days)</span></div>
+        <div class="f"><span class="l">Salinity</span><span class="b"></span><span class="u">ppt</span></div>
+        <div class="f"><span class="l">DMSO lot</span><span class="b"></span></div>
+        <div class="f"><span class="l">Pen/Strep + Fungizone lot</span><span class="b"></span></div>
+        <div class="f"><span class="l">Volume per well/cup</span><span class="b"></span><span class="u">µL</span></div>
+      </div>
+      <p class="note" style="margin:2px 0">Working solution per 1 L: 986.7 mL seawater · 2.22 mL stock (50 mg/mL) · 1.0 mL DMSO · 10 mL antibiotic mix. Dark, 4 °C.</p>
+      <h3>Plan (§8, §9.1)</h3>
+      <ul class="cb">
+        <li>Pretest done for this stage: temperature, timing and volume set</li>
+        <li>≥ 20 oysters per group · <b>3-8 blanks per plate</b>, spread out (cups: 5-10 per treatment)</li>
+        <li>Randomized: families <span class="yn">Y</span><span class="yn">N</span> &nbsp;loading order <span class="yn">Y</span><span class="yn">N</span> &nbsp;incubator positions <span class="yn">Y</span><span class="yn">N</span></li>
+        <li>Plate map (Wells tab) filled in; randomization file saved</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Plate reader (§9.4)</h3>
+      <div class="grid g2">
+        <div class="f"><span class="l">Reader</span><span class="b"></span></div>
+        <div class="f"><span class="l">Protocol</span><span class="b"></span></div>
+        <div class="f"><span class="l">Ex</span><span class="b"></span><span class="u">nm /</span><span class="b"></span><span class="u">bw</span></div>
+        <div class="f"><span class="l">Em</span><span class="b"></span><span class="u">nm /</span><span class="b"></span><span class="u">bw</span></div>
+        <div class="f"><span class="l">Gain (fixed)</span><span class="b"></span></div>
+        <div class="f"><span class="l">Container</span><span class="b"></span><span class="u">plate / cup</span></div>
+      </div>
+      <ul class="cb"><li>Top read, lid off, endpoint · <b>no auto-gain</b> between reads</li></ul>
+      <h3>Incubator (§5.4)</h3>
+      <div class="grid g2">
+        <div class="f"><span class="l">Incubator ID</span><span class="b"></span></div>
+        <div class="f"><span class="l">Setpoint</span><span class="b"></span><span class="u">°C</span></div>
+        <div class="f"><span class="l">Shelf / position</span><span class="b"></span></div>
+        <div class="f"><span class="l">Logger ID</span><span class="b"></span></div>
+      </div>
+      <ul class="cb"><li>At temperature and mapped · thermometer ready for a sentinel well</li></ul>
+    </div>
+  </div>
+
+  <h2><span class="n">2</span>Run the assay (§9)</h2>
+  <div class="two">
+    <ol class="steps">
+      <li>Photograph each oyster (scale bar + ID card, left valve down, §11) and place it per the plate map.</li>
+      <li>Fill with working solution <b>straight from 4 °C</b>, same volume everywhere.<br>
+        <span class="f" style="display:inline-flex;width:96%"><span class="l">Solution temp</span><span class="b"></span><span class="u">°C &nbsp;Fill start</span><span class="b"></span><span class="u">end</span><span class="b"></span></span></li>
+      <li><b>Read T0 immediately</b> after filling, then into the incubator.</li>
+    </ol>
+    <ol class="steps" start="4">
+      <li>Read <b>every 30 min for 4 h</b> (T0 … T4, 9 reads). Keep time out of the incubator short and the same each time.</li>
+      <li>At each read write the time out and the temperature in a sentinel well or blank (table below).</li>
+      <li>Cups: 250 µL per cup into the mapped well at each time point; seal, 4 °C dark, read all at the end (§9.6).</li>
+    </ol>
+  </div>
+  <table class="time">
+    <tr><th>Plate</th><th>T0</th><th>T0.5</th><th>T1</th><th>T1.5</th><th>T2</th><th>T2.5</th><th>T3</th><th>T3.5</th><th>T4</th></tr>
+    <tr><td class="p">P01</td><td><span class="t">time</span><span class="c">°C</span></td><td><span class="t">time</span><span class="c">°C</span></td><td><span class="t">time</span><span class="c">°C</span></td><td><span class="t">time</span><span class="c">°C</span></td><td><span class="t">time</span><span class="c">°C</span></td><td><span class="t">time</span><span class="c">°C</span></td><td><span class="t">time</span><span class="c">°C</span></td><td><span class="t">time</span><span class="c">°C</span></td><td><span class="t">time</span><span class="c">°C</span></td></tr>
+    <tr><td class="p">P02</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="p">P03</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="p">P04</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="p">P05</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="p">P06</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="p">P__</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="p">P__</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <p class="note" style="margin:2px 0">In each box: clock time out of the incubator (top) and well temperature (bottom). Note the sentinel well used:
+    <span style="display:inline-block;width:1.3in;border-bottom:0.8px solid #888"></span></p>
+
+  <h3>Survival at the end (§10)</h3>
+  <p class="note" style="margin:0 0 2px">Plates: check every oyster at the end; cups: at every read. Tap the shell under the microscope: stays open = dead (1), closes = alive (0). Note any oyster damaged by handling.</p>
+  <div class="grid g3">
+    <div class="f"><span class="l">Check time</span><span class="b"></span></div>
+    <div class="f"><span class="l">Dead (plate-well)</span><span class="b"></span></div>
+    <div class="f"><span class="l">Damaged (plate-well)</span><span class="b"></span></div>
+  </div>
+  <div class="spacer"></div>
+  <footer><span>Oyster CAP · predictive-phenotyping repo · docs/resazurin_field_sheet.pdf</span><span>Page 1 of 2 · continue overleaf</span></footer>
+</div>
+
+<!-- ============================== PAGE 2 ============================== -->
+<div class="page">
+  <header>
+    <h1>Field sheet, page 2</h1>
+    <div class="sub">Experiment ID <span style="display:inline-block;width:1.6in;border-bottom:0.8px solid #888"></span> &nbsp; Date <span style="display:inline-block;width:0.9in;border-bottom:0.8px solid #888"></span></div>
+  </header>
+
+  <h3 style="margin-top:2px">Deviations from the SOP and notes <span class="note">(write "none" if none; this goes in <code>sop_deviations</code>)</span></h3>
+  <div class="lines"><div></div><div></div><div></div><div></div></div>
+
+  <h2><span class="n">3</span>Record and prepare the data (same day)</h2>
+  <div class="two">
+    <div>
+      <h3>Plate-reader files (§9.7)</h3>
+      <ul class="cb">
+        <li>Export every read as <code>.xlsx</code> or <code>.csv</code> (Gen5: as text, not <code>.xpt</code>)</li>
+        <li>Name: start date first, plate as <code>P##</code>, hours since T0 last:<br><code>20261111_VIMS_juv_36C_P03_T1.5.xlsx</code></li>
+        <li>Keep the <b>start date</b> on every read of a plate, even next-day reads</li>
+        <li>Bad file? Keep it; add <code>EXCLUDED</code> to the name</li>
+        <li>Back up to a flash drive today</li>
+      </ul>
+      <h3>Sizes (§11)</h3>
+      <ul class="cb">
+        <li>ImageJ: Set Scale from the scale bar, outline the shell, Measure: <b>area (mm²)</b></li>
+        <li>Save the ROI outlines; photos and outlines go on Drive (a few photos may also go in <code>size_photos/</code> next to <code>raw/</code>)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Datasheet: <code>datasheet_&lt;EXPERIMENT_ID&gt;.xlsx</code></h3>
+      <p class="note" style="margin:0 0 2px">From the template; yellow columns must be filled in. Dates <code>YYYYMMDD</code>, numbers without units, initials only.</p>
+      <table>
+        <tr><th style="width:0.95in">Tab</th><th>Copy from this sheet</th><th style="width:0.25in">✓</th></tr>
+        <tr><td><b>Runs</b></td><td style="text-align:left">Section 1, solution temp, fill times, deviations, sign-off</td><td></td></tr>
+        <tr><td><b>Wells</b></td><td style="text-align:left">Plate map: well, sample/blank, family, treatment</td><td></td></tr>
+        <tr><td><b>Sizes</b></td><td style="text-align:left">Shell area (mm²) and photo file name per oyster</td><td></td></tr>
+        <tr><td><b>Temperatures</b></td><td style="text-align:left">The time/°C table on page 1</td><td></td></tr>
+        <tr><td><b>Survival</b></td><td style="text-align:left">Dead 1 / alive 0 per oyster; damaged = Y</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h2><span class="n">4</span>Upload (within a week)</h2>
+  <div class="two">
+    <ol class="steps">
+      <li>Check your node file is current (<code>metadata/nodes/&lt;NODE&gt;.csv</code>, upload guide §2).</li>
+      <li>Put the plate-reader files and the datasheet in <code>data/&lt;NODE&gt;/&lt;EXPERIMENT_ID&gt;/raw/</code> on a new branch <code>upload/&lt;EXPERIMENT_ID&gt;-&lt;YYYYMMDD&gt;</code>. Pick your way (upload guide §5):
+        <b>website</b> (Add file → Upload files → Create a new branch), <b>GitHub Desktop</b> (New Branch, copy, Commit, Push) or <b>terminal</b> (<code>git switch -c</code>, <code>add</code>, <code>commit</code>, <code>push</code>).</li>
+      <li>New experiment: also a <code>README.md</code> next to <code>raw/</code> and a row in <code>metadata/experiments.csv</code>.</li>
+    </ol>
+    <ol class="steps" start="4">
+      <li>Open the pull request; title <code>&lt;EXPERIMENT_ID&gt; resazurin run &lt;date&gt;</code>; post the link in Slack.</li>
+      <li>Read the robot's comment in the <b>Conversation</b> tab: ✅ done · ⚠️ read the warnings · ❌ fix the listed files and upload them again (same names) to the same branch.</li>
+      <li>Check your data report (Files changed → <code>data_report_…md</code>). The data manager merges.</li>
+    </ol>
+  </div>
+  <div class="tip">Photos, ImageJ outlines, the randomization file and a scan of this sheet go on Drive: <code>Oyster CAP/03_supporting_data/&lt;NODE&gt;/&lt;EXPERIMENT_ID&gt;/</code>. Help: the upload guide (docs/upload_guide.md) and the project Slack channel.</div>
+
+  <h3>Plate map sketch (§9.2) <span class="note">plate <span style="display:inline-block;width:0.5in;border-bottom:0.8px solid #888"></span>: write B for blanks, family/treatment for oysters; use the top-left part for 48/24/12/6-well plates</span></h3>
+  <table class="map"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr><tr><th>A</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>B</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>C</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>D</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>E</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>F</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>G</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>H</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+  <h3>Sign-off (§3)</h3>
+  <div class="box">
+    <div class="grid g3">
+      <div class="f"><span class="l">Datasheet typed by</span><span class="b"></span></div>
+      <div class="f"><span class="l">Uploaded on</span><span class="b"></span></div>
+      <div class="f"><span class="l">Pull request #</span><span class="b"></span></div>
+      <div class="f"><span class="l">Site assay lead (initials)</span><span class="b"></span></div>
+      <div class="f"><span class="l">Date</span><span class="b"></span></div>
+      <div class="f"><span class="l">Signature</span><span class="b"></span></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <footer><span>Before the run: assay preparation checklist (docs/assay_preparation.md) · node file current (upload guide §2)</span><span>Page 2 of 2</span></footer>
+</div>
+</body>
+</html>

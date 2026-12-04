@@ -574,7 +574,7 @@ Each experiment's `raw/` folder, with how many plate-reader exports, plate metad
 ```{r raw-folders}
 rf <- inv[inv$stage %in% "raw" & inv$depth == 4, ]
 if (nrow(rf)) {
-  sheet <- grepl(METADATA_RE, rf$file, perl = TRUE) | grepl(SIZES_RE, rf$file, perl = TRUE) | grepl(TEMPS_RE, rf$file, perl = TRUE)
+  sheet <- is_sheet_file(rf$file)
   rf$kind <- ifelse(!is.na(rf$table), "tables", ifelse(sheet, "sheets", ifelse(rf$export, "exports", "other")))
   folders <- aggregate(cbind(exports = kind == "exports", sheets = kind == "sheets", tables = kind == "tables", other = kind == "other") ~
                          node_dir + experiment_dir, data = rf, FUN = sum)
@@ -611,7 +611,7 @@ for (i in seq_len(nrow(issues))) {
 }
 if (!nrow(issues)) say("All checks passed.")
 say(strrep("=", 70))
-if (on_github) say("The same list is on this run's Summary page, and the full report is under Artifacts > validation-report.")
+if (on_github) say("The same list is posted as a comment on the pull request (Conversation tab), and the full report is under Artifacts > validation-report.")
 ```
 
 ```{r github-summary}
@@ -629,3 +629,63 @@ if (nzchar(summary_file)) {
 }
 ```
 
+
+```{r pr-comment, include = FALSE}
+# The text of the comment the "Validate data" workflow posts on the pull request (and updates on every new commit),
+# so uploaders see every problem in the pull request's conversation instead of digging through the check's pages.
+# Problems in the files this pull request changes come first; warnings about files it doesn't touch are folded away.
+comment_file <- file.path(root, "outputs", "html", "validation_comment.md")
+dir.create(dirname(comment_file), showWarnings = FALSE, recursive = TRUE)
+base_ref <- params$base
+if (!nzchar(base_ref)) base_ref <- Sys.getenv("BASE_REF", "")
+changed <- character()
+if (nzchar(base_ref)) changed <- tryCatch(suppressWarnings(system2("git", c("-C", shQuote(root), "diff", "--name-only", paste0(base_ref, "...HEAD")),
+                                                                  stdout = TRUE, stderr = FALSE)), error = function(e) character())
+# a problem belongs to this pull request when its file, or the experiment folder it is in, was changed
+exp_of <- function(p) ifelse(grepl("^data/[^/]+/[^/]+/", p), sub("^(data/[^/]+/[^/]+)/.*$", "\\1", p), p)
+mine <- if (length(changed)) {
+  f <- sub("::[^/]*$", "", issues$file)
+  f %in% changed | exp_of(f) %in% unique(exp_of(changed)) | grepl("^metadata/", f) & f %in% changed
+} else rep(TRUE, nrow(issues))
+repo <- Sys.getenv("GITHUB_REPOSITORY", ""); sha <- Sys.getenv("HEAD_SHA", Sys.getenv("GITHUB_SHA", ""))
+run_url <- if (nzchar(repo)) sprintf("%s/%s/actions/runs/%s", Sys.getenv("GITHUB_SERVER_URL", "https://github.com"), repo, Sys.getenv("GITHUB_RUN_ID")) else ""
+guide <- if (nzchar(repo)) sprintf("%s/%s/blob/main/docs/upload_guide.md#6-if-the-check-finds-a-problem", Sys.getenv("GITHUB_SERVER_URL", "https://github.com"), repo) else "docs/upload_guide.md"
+esc <- function(s) gsub("\n", " ", gsub("|", "\\|", s, fixed = TRUE))
+where_cell <- function(i) {
+  f <- issues$file[i]; tab <- if (grepl("::", f)) sub("^.*::", "", f) else NA; p <- sub("::[^/]*$", "", f)
+  name <- if (is.na(tab)) basename(p) else sprintf("%s, tab %s", basename(p), tab)
+  link <- if (nzchar(repo) && nzchar(sha) && file.exists(file.path(root, p)) && !dir.exists(file.path(root, p)))
+    sprintf("[%s](%s/%s/blob/%s/%s%s)", esc(name), Sys.getenv("GITHUB_SERVER_URL", "https://github.com"), repo, sha, p,
+            if (grepl("^[0-9]+$", issues$row[i]) && grepl("\\.(csv|txt|md)$", p)) paste0("#L", issues$row[i]) else "")
+  else sprintf("`%s`", esc(if (dir.exists(file.path(root, p))) paste0(p, "/") else name))
+  rows <- if (nzchar(issues$row[i])) paste0(" row ", esc(issues$row[i])) else ""
+  col <- if (nzchar(issues$field[i])) paste0(" column `", esc(issues$field[i]), "`") else ""
+  paste0(link, rows, col)
+}
+MAX_ROWS <- 40   # GitHub comments are limited in size; the full list is in the run's report
+tab_md <- function(ix) {
+  more <- length(ix) - MAX_ROWS; ix <- head(ix, MAX_ROWS)
+  c("| | File and place | What's wrong |", "|---|---|---|",
+    sprintf("| %d | %s | %s |", seq_along(ix), vapply(ix, where_cell, ""), esc(issues$message[ix])),
+    if (more > 0) c("", sprintf("_... and %d more: see the full report (link below)._", more)))
+}
+err_other <- which(issues$level == "ERROR" & !mine)
+err_ix <- which(issues$level == "ERROR" & mine); warn_mine <- which(issues$level == "WARNING" & mine); warn_other <- which(issues$level == "WARNING" & !mine)
+head_line <- if (length(err_ix) || length(err_other)) { sprintf("## \u274c Data check: %d problem%s to fix before this can be merged", length(err_ix) + length(err_other), if (length(err_ix) + length(err_other) > 1) "s" else "") } else if (length(warn_mine)) {
+               sprintf("## \u26a0\ufe0f Data check passed, with %d warning%s to read", length(warn_mine), if (length(warn_mine) > 1) "s" else "") } else "## \u2705 Data check passed"
+md <- c("<!-- oystercap-validation -->", head_line, "")
+if (length(err_ix)) md <- c(md, "**What to do:** fix each problem below in your file, then upload the corrected file to this same branch with the **same name** (or edit it here on GitHub). The check runs again by itself and this comment updates. Stuck? Ask in Slack with the link to this pull request.", "",
+                            "### Errors: must be fixed", "", tab_md(err_ix), "")
+if (length(err_other)) md <- c(md, "### Errors elsewhere in the repo", "",
+                               "These are not in the files this pull request changes, but they also stop merging. Post the link to this pull request in Slack so the data manager can fix them.", "",
+                               tab_md(err_other), "")
+if (length(warn_mine)) md <- c(md, "### Warnings: don't block merging, but please read", "", "Fix them if you can; if a warning is expected (e.g. a known missing timepoint), say why in the pull request description or in `sop_deviations`.", "",
+                               tab_md(warn_mine), "")
+if (!length(err_ix) && !length(err_other) && !length(warn_mine)) md <- c(md, "Every file in this pull request follows the rules. The data manager will review it next.", "")
+if (length(warn_other)) md <- c(md, sprintf("<details><summary>%d older warning%s about files this pull request doesn't change (nothing to do)</summary>", length(warn_other), if (length(warn_other) > 1) "s" else ""), "",
+                                tab_md(warn_other), "", "</details>", "")
+md <- c(md, sprintf("<sub>Checked %d data file(s) with dictionary %s%s. What each message means and how to fix it: [upload guide, section 6](%s).%s</sub>",
+                    n_files, dictionary_version(root), if (nzchar(sha)) paste0(" at commit ", substr(sha, 1, 7)) else "", guide,
+                    if (nzchar(run_url)) sprintf(" Full report: [this run](%s) \u2192 Summary \u2192 Artifacts \u2192 validation-report.", run_url) else ""))
+writeLines(enc2utf8(md), comment_file, useBytes = TRUE)   # UTF-8 whatever the session's locale
+```

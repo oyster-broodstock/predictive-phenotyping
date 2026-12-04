@@ -1,8 +1,8 @@
 # Analysis outputs: C1-UW-rzfamilytest
 
-Made on 2026-12-03 by `pipeline/experiment_report.Rmd`, rz-pipeline v1.0.0, commit 0266bf5. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
+Made on 2026-12-04 by `pipeline/experiment_report.Rmd`, rz-pipeline v2.0.0, commit 39d8700 + uncommitted changes. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
 
-Data report: [`data_report_C1-UW-rzfamilytest_20261203.md`](../../../data_reports/UW/C1-UW-rzfamilytest/data_report_C1-UW-rzfamilytest_20261203.md)
+Data report: [`data_report_C1-UW-rzfamilytest_20261204.md`](../../../data_reports/UW/C1-UW-rzfamilytest/data_report_C1-UW-rzfamilytest_20261204.md)
 
 Statistics use the AUC of `corrected_fc`, grouped by `family_id`.
 
