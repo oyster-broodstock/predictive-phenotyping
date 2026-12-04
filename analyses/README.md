@@ -47,7 +47,7 @@ analyses/
 
 ## Make a new analysis, step by step
 
-You need R, RStudio and the repo on your computer, either through GitHub Desktop or the terminal ([upload guide §1, one-time setup](../docs/upload_guide.md#one-time-setup)). Once, in RStudio, run `install.packages(c("rmarkdown", "readxl"))`.
+You need R, RStudio and the repo on your computer, either through GitHub Desktop or the terminal ([upload guide, Appendix A](../docs/upload_guide.md#appendix-a-github-desktop)). Once, in RStudio, run `install.packages(c("rmarkdown", "readxl"))`.
 
 **1. Get the latest version and make a branch.** Name the branch `analysis/<EXPERIMENT_ID>-<topic>`, e.g. `analysis/C1-UW-rzfamilytest-auc-vs-size`.
 

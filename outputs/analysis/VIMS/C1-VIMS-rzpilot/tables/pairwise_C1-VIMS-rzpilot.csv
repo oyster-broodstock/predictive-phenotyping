@@ -1,58 +1,13 @@
 metric,factor,level_a,level_b,mean_diff,p_holm
-metabolism,priming_treatment,THERM,CTRL,-0.002276205373,0.403679209527472
-metabolism,treatment,THERM,CTRL,-0.002276205373,0.403679209527472
-metabolism,family_id,C1-VIMS-F002,C1-VIMS-F001,-0.007048702912,0.970550256076729
-metabolism,family_id,C1-VIMS-F003,C1-VIMS-F001,-0.006087305992,1
-metabolism,family_id,C1-VIMS-F004,C1-VIMS-F001,-0.004223802197,1
-metabolism,family_id,C1-VIMS-F005,C1-VIMS-F001,-0.004307287902,1
-metabolism,family_id,C1-VIMS-F003,C1-VIMS-F002,0.00096139692,1
-metabolism,family_id,C1-VIMS-F004,C1-VIMS-F002,0.002824900715,1
-metabolism,family_id,C1-VIMS-F005,C1-VIMS-F002,0.00274141501,1
-metabolism,family_id,C1-VIMS-F004,C1-VIMS-F003,0.001863503795,1
-metabolism,family_id,C1-VIMS-F005,C1-VIMS-F003,0.00178001809,1
-metabolism,family_id,C1-VIMS-F005,C1-VIMS-F004,-8.34857049999971e-05,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001,0.00115075570666667,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001,-0.00512952098666667,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001,-0.00167179588333333,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001,-0.00254290988333333,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001,0.00220102607166666,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001,-0.00860797521333333,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001,-0.00543901929333333,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001,-0.00390059039666667,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F001,-0.00519481265333334,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002,-0.00628027669333333,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002,-0.00282255159,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002,-0.00369366559,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002,0.001050270365,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002,-0.00975873092,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002,-0.006589775,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002,-0.00505134610333333,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F002,-0.00634556836,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003,0.00345772510333333,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003,0.00258661110333333,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003,0.00733054705833333,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003,-0.00347845422666667,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003,-0.000309498306666666,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003,0.00122893059,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F003,-6.52916666666684e-05,1
-metabolism,group,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004,-0.000871113999999999,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004,0.003872821955,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004,-0.00693617933,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004,-0.00376722341,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004,-0.00222879451333333,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F004,-0.00352301677,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005,0.004743935955,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005,-0.00606506533,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005,-0.00289610941,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005,-0.00135768051333333,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005,priming_treatment CTRL · treatment CTRL · family_id C1-VIMS-F005,-0.00265190277,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001,-0.010809001285,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001,-0.007640045365,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001,-0.00610161646833333,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F001,-0.007395838725,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002,0.00316895592,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002,0.00470738481666667,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F002,0.00341316256,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003,0.00153842889666667,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F003,0.000244206639999998,1
-metabolism,group,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F005,priming_treatment THERM · treatment THERM · family_id C1-VIMS-F004,-0.00129422225666667,1
+metabolism,priming_treatment,THERM,CTRL,-0.0022767963047,0.403577478455966
+metabolism,treatment,THERM,CTRL,-0.0022767963047,0.403577478455966
+metabolism,family_id,C1-VIMS-F002,C1-VIMS-F001,-0.00704907845475,0.970592454662092
+metabolism,family_id,C1-VIMS-F003,C1-VIMS-F001,-0.0060861735955,1
+metabolism,family_id,C1-VIMS-F004,C1-VIMS-F001,-0.004222889583,1
+metabolism,family_id,C1-VIMS-F005,C1-VIMS-F001,-0.00430891598466667,1
+metabolism,family_id,C1-VIMS-F003,C1-VIMS-F002,0.000962904859250002,1
+metabolism,family_id,C1-VIMS-F004,C1-VIMS-F002,0.00282618887175,1
+metabolism,family_id,C1-VIMS-F005,C1-VIMS-F002,0.00274016247008333,1
+metabolism,family_id,C1-VIMS-F004,C1-VIMS-F003,0.0018632840125,1
+metabolism,family_id,C1-VIMS-F005,C1-VIMS-F003,0.00177725761083333,1
+metabolism,family_id,C1-VIMS-F005,C1-VIMS-F004,-8.60264016666681e-05,1

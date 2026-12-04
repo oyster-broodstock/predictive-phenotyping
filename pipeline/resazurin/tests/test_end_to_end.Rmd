@@ -97,7 +97,7 @@ render_rmd <- function(rmd, params = list(), fail_on_errors = FALSE) {
   if (!is.null(st) && st != 0) cat(paste("   |", tail(out, 15)), sep = "\n")
   st
 }
-cat("== process\n"); st2 <- render_rmd("pipeline/resazurin/process.Rmd", list(experiment = exp_id))
+cat("== process\n"); st2 <- render_rmd("pipeline/resazurin/process.Rmd", list(experiment = exp_id, method = "sormi", size_metric = "length"))
 cat("== validate\n"); st3 <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
 
 summ <- read.csv(list.files(file.path(tmp, "data", "UW", exp_id, "processed"), "^resazurin_summary", full.names = TRUE), colClasses = "character")

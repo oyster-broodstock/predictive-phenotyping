@@ -7,7 +7,8 @@ output:
     code_folding: hide
 params:
   experiment: ""
-  size_metric: "length"
+  size_metric: "auto"
+  method: "sop"
 ---
 
 This is the shared resazurin pipeline. For each experiment it:
@@ -30,9 +31,10 @@ Everything it writes goes to the experiment's `processed/` folder and is rebuilt
 **Parameters**
 
 - `experiment`: one experiment ID, or several separated by commas. Empty means every experiment with a plate metadata sheet (or `resazurin_reads`).
-- `size_metric`: what size to normalize by (dictionary `resazurin_summary.size_metric`; open question OQ-3).
-  - `length` (the default) uses `measurements.shell_length_mm`.
-  - `weight` uses `measurements.total_weight_g`.
+- `size_metric`: what size to normalize by (dictionary `resazurin_summary.size_metric`).
+  - `auto` (the default): projected shell area (`measurements.shell_area_mm2`, SOP 11) when the experiment has areas, otherwise shell length.
+  - `area`, `length` or `weight` force one (`shell_area_mm2`, `shell_length_mm`, `total_weight_g`).
+- `method`: `sop` (the default) corrects blanks as in the Resazurin SOP v0.1 (section 13); `sormi` is the original sormi `01.00` method, kept for the regression tests.
 
   Size comes from the read's `measurement_id`. If there isn't one, it comes from the only measurement of that unit or animal that is closest in date to the run.
 
@@ -40,8 +42,10 @@ Everything it writes goes to the experiment's `processed/` folder and is rebuilt
 
 For each experiment, the pipeline reads the latest `resazurin_reads`, `resazurin_runs` and the project's `measurements`. Then:
 
-1. **Normalization** (`normalize.Rmd`, a port of sormi `01.00`): fold change against each animal's T0, then blank fold-change correction, then size normalization ("metabolism"), then trapezoidal AUC.
-2. **Curve characteristics** (`features.Rmd`, a port of sormi `03.5`).
+1. **Normalization** (`normalize.Rmd`, SOP 13.2-13.5): every well, blank or oyster, divided by its own T0 value; the plate's mean blank fold change at each timepoint subtracted (cups: the blanks of the same `blank_group`); divided by shell area ("metabolism"); then trapezoidal AUC.
+2. **Linear-phase check** (SOP 13.6): a plate whose mean signal levelled off before the final read (the last interval rose less than 10% as fast as the fastest interval) is flagged 3.
+3. **Survival** (SOP 10): `alive_post_assay` is FALSE for an oyster scored dead (1) at its last check on the Survival tab. An oyster damaged by handling is excluded (flag 4).
+4. **Curve characteristics** (`features.Rmd`, a port of sormi `03.5`).
 
 It writes three files to `data/<NODE>/<EXPERIMENT_ID>/processed/`:
 
@@ -94,7 +98,7 @@ source_rmd(file.path(root, "pipeline", "resazurin", "features.Rmd"))
 # Helpers
 
 ```{r helpers}
-SIZE_FIELDS <- c(length = "shell_length_mm", weight = "total_weight_g")
+SIZE_FIELDS <- c(area = "shell_area_mm2", length = "shell_length_mm", weight = "total_weight_g")
 
 worst_flag <- function(...) {
   f <- c(...); f <- f[!is.na(f) & f %in% c("1", "2", "3", "4", "9")]
@@ -117,6 +121,21 @@ read_latest <- function(inv, table, exp_id = NULL) {
 # Size for each animal
 
 ```{r size}
+# alive_post_assay from the Survival tab (SOP 10): FALSE if the oyster was scored dead (1) at its last check
+alive_status <- function(exp_id, run_id, animal_key) {
+  sv <- experiment_survival(exp_id, root)
+  if (is.null(sv) || !nrow(sv)) return(rep("NA", length(run_id)))
+  w <- experiment_wells(exp_id, root)
+  sv <- sv[!is.na(sv$dead), ]
+  sv <- sv[order(sv$date, sv$plate, sv$well, ifelse(is.na(sv$timepoint_h), Inf, sv$timepoint_h)), ]
+  last <- sv[!duplicated(paste(sv$date, sv$plate, sv$well), fromLast = TRUE), ]
+  i <- match(paste(last$date, last$plate, last$well), paste(w$date, w$plate, w$well))
+  k <- paste(w$run_id[i], w$animal_key[i])
+  st <- ifelse(last$dead == 1L, "FALSE", "TRUE")
+  out <- st[match(paste(run_id, animal_key), k)]
+  ifelse(is.na(out), "NA", out)
+}
+
 lookup_size <- function(r, meas, size_field) {
   # r: one row per animal (run_id, run_date, unit_id, animal_id, measurement_id)
   out <- data.frame(size = rep(NA_real_, nrow(r)), size_flag = "1", size_note = NA_character_, stringsAsFactors = FALSE)
@@ -154,7 +173,7 @@ lookup_size <- function(r, meas, size_field) {
 # Process one experiment
 
 ```{r process-fn}
-process_experiment <- function(exp_id, inv, size_metric, meas_all) {
+process_experiment <- function(exp_id, inv, size_metric, meas_all, method = "sop") {
   node_dir <- inv$node_dir[inv$experiment_dir == exp_id][1]
   reads <- read_latest(inv, "resazurin_reads", exp_id)
   runs <- read_latest(inv, "resazurin_runs", exp_id)
@@ -172,17 +191,26 @@ process_experiment <- function(exp_id, inv, size_metric, meas_all) {
   reads$time_hr <- as.numeric(reads$timepoint_h)
   reads$value <- suppressWarnings(as.numeric(reads$fluorescence_rfu))
   reads$exclude <- reads$qc_flag == "4"
+  if (!"blank_group" %in% names(reads)) reads$blank_group <- NA_character_
 
-  # size per animal
+  # size per animal; "auto" = shell area when this experiment has any, else shell length
   animals <- unique(reads[!reads$is_blank, c("run_id", "animal_key", "run_date", "unit_id", "animal_id", "measurement_id")])
   animals <- animals[!duplicated(animals[c("run_id", "animal_key")]), ]
+  if (size_metric == "auto") {
+    ma <- if (!is.null(meas_all) && "shell_area_mm2" %in% names(meas_all)) meas_all[meas_all$measurement_id %in% animals$measurement_id, ] else NULL
+    size_metric <- if (!is.null(ma) && any(is.finite(suppressWarnings(as.numeric(ma$shell_area_mm2))))) "area" else "length"
+    cat("  size: ", size_metric, "\n", sep = "")
+  }
   sz <- cbind(animals, lookup_size(animals, meas_all, SIZE_FIELDS[[size_metric]]))
   k <- match(paste(reads$run_id, reads$animal_key), paste(sz$run_id, sz$animal_key))
   reads$size <- sz$size[k]
 
   # normalization uses reads that are not excluded, exactly as sormi drops excluded wells after T0
-  n <- normalize_resazurin(reads)
+  n <- normalize_resazurin(reads, method = method)
   for (m in attr(n, "messages")) cat("  ", m, "\n", sep = "")
+  lp <- linear_phase_check(n)
+  plateau_plates <- if (is.null(lp)) character() else lp$plate_id[lp$plateau]
+  if (length(plateau_plates)) cat("  linear-phase check: signal levelled off before the final read on ", paste(plateau_plates, collapse = ", "), "\n", sep = "")
   n$size_flag <- sz$size_flag[match(paste(n$run_id, n$animal_key), paste(sz$run_id, sz$animal_key))]
   n$size_note <- sz$size_note[match(paste(n$run_id, n$animal_key), paste(sz$run_id, sz$animal_key))]
   n$run_flag <- runs$qc_flag[match(n$run_id, runs$run_id)]
@@ -200,6 +228,7 @@ process_experiment <- function(exp_id, inv, size_metric, meas_all) {
     }
     if (any(x$plate_inconsistent)) { flags <- c(flags, "4"); notes <- c(notes, "plate consistency check failed") }
     if (all(is.na(x$value_t0))) { flags <- c(flags, "9"); notes <- c(notes, "no T0 read") }
+    if (x$plate_id[1] %in% plateau_plates) { flags <- c(flags, "3"); notes <- c(notes, "signal levelled off before the final read (linear-phase check, SOP 13.6)") }
     list(flag = worst_flag(flags), note = if (length(notes)) paste(notes, collapse = "; ") else "NA",
          auc = trapezoid_auc(use$time_hr, use$metabolism),
          max_fc = if (any(is.finite(use$corrected_fc))) max(use$corrected_fc[is.finite(use$corrected_fc)]) else NA_real_,
@@ -210,7 +239,7 @@ process_experiment <- function(exp_id, inv, size_metric, meas_all) {
     animal_key = vapply(ka, `[`, "", 2), run_id = vapply(ka, `[`, "", 1),
     size_mm = vapply(per_animal, `[[`, 0, "size"), size_metric = size_metric,
     auc = vapply(per_animal, `[[`, 0, "auc"), max_fold_change = vapply(per_animal, `[[`, 0, "max_fc"),
-    pipeline_version = PIPELINE_VERSION, alive_post_assay = "NA",
+    pipeline_version = PIPELINE_VERSION, alive_post_assay = alive_status(exp_id, vapply(ka, `[`, "", 1), vapply(ka, `[`, "", 2)),
     qc_flag = vapply(per_animal, `[[`, "", "flag"), notes = vapply(per_animal, `[[`, "", "note"),
     stringsAsFactors = FALSE, row.names = NULL)
   # AUC or size missing -> flag 9 unless already worse
@@ -268,7 +297,7 @@ process_experiment <- function(exp_id, inv, size_metric, meas_all) {
 
 ```{r run}
 size_metric <- params$size_metric
-if (!size_metric %in% names(SIZE_FIELDS)) stop("size_metric must be one of: ", paste(names(SIZE_FIELDS), collapse = ", "))
+if (!size_metric %in% c("auto", names(SIZE_FIELDS))) stop("size_metric must be one of: auto, ", paste(names(SIZE_FIELDS), collapse = ", "))
 exps <- if (nzchar(params$experiment)) trimws(strsplit(params$experiment, ",")[[1]]) else
   union(experiments_with_sheets(root), unique(latest_versions(list_data_files(root))$experiment_dir[latest_versions(list_data_files(root))$table == "resazurin_reads"]))
 cat("Building standard tables from the uploaded sheets\n")
@@ -277,7 +306,8 @@ inv <- latest_versions(list_data_files(root))
 meas_all <- read_latest(inv, "measurements")
 cat(sprintf("%s, size_metric = %s\n", PIPELINE_VERSION, size_metric))
 summaries <- list()
-for (e in exps) { cat(e, "\n"); summaries[[e]] <- process_experiment(e, inv, size_metric, meas_all) }
+method <- match.arg(params$method, c("sop", "sormi"))
+for (e in exps) { cat(e, "\n"); summaries[[e]] <- process_experiment(e, inv, size_metric, meas_all, method) }
 ```
 
 

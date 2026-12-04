@@ -155,9 +155,12 @@ experiments.node,HUB,,,Proposed
 experiments.status,planned,,,Proposed
 experiments.status,in_progress,,,Proposed
 experiments.status,complete,,,Proposed
-operators.node,UW,,,Draft
-operators.node,VIMS,,,Draft
-operators.node,TAMU,,,Draft
-operators.node,ARS,,,Draft
-operators.node,NOAA,,,Draft
-operators.node,HUB,,,Draft
+resazurin_runs.container,plate,,,Proposed
+resazurin_runs.container,cup,,,Proposed
+resazurin_runs.randomized_families,Y,,,Proposed
+resazurin_runs.randomized_families,N,,,Proposed
+resazurin_runs.randomized_loading,Y,,,Proposed
+resazurin_runs.randomized_loading,N,,,Proposed
+resazurin_runs.randomized_positions,Y,,,Proposed
+resazurin_runs.randomized_positions,N,,,Proposed
+resazurin_summary.size_metric,area,"Projected shell area (mm2), SOP 11",Default under SOP v0.1,Proposed

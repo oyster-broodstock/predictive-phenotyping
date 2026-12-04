@@ -1,7 +1,7 @@
 group,depress_then_recover,monotonic_decrease,monotonic_increase,rise_then_depress
 family_id 35,0,0,126,0
 family_id 36,0,0,126,0
-family_id 37,0,0,116,10
+family_id 37,1,0,115,10
 family_id 38,0,0,96,30
 family_id 39,0,0,124,2
 family_id 42,2,0,121,3
@@ -17,7 +17,7 @@ family_id 66,2,0,124,0
 family_id 67,3,0,123,0
 family_id 68,0,0,125,1
 family_id 69,4,0,120,2
-family_id 70,0,0,116,10
+family_id 70,0,0,115,11
 family_id 71,0,0,124,2
 family_id 72,0,0,125,1
 family_id 73,1,0,125,0
@@ -30,10 +30,10 @@ family_id 83,0,0,126,0
 family_id 84,0,0,126,0
 family_id 85,0,0,123,3
 family_id 86,0,0,123,3
-family_id 87,0,0,109,17
+family_id 87,0,0,108,18
 family_id 88,0,1,125,0
-family_id 89,0,0,95,31
+family_id 89,0,0,94,32
 family_id 91,0,0,125,1
 family_id 92,0,0,114,12
 family_id 93,0,0,125,1
-family_id 96,1,0,125,0
+family_id 96,0,0,126,0

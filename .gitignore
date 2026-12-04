@@ -11,9 +11,11 @@ Thumbs.db
 *.xls
 *.xlsm
 ~$*
-# ... except plate-reader exports, which are kept with the tables made from them in data/<NODE>/<EXPERIMENT_ID>/raw/
+# ... except plate-reader exports and the datasheet, which are kept with the tables made from them in data/<NODE>/<EXPERIMENT_ID>/raw/,
+# and the upload templates
 !data/*/*/raw/*.xlsx
 !data/*/*/raw/*.xls
+!docs/templates/*.xlsx
 
 # Local scratch
 scratch/

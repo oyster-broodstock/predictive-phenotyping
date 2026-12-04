@@ -1,0 +1,167 @@
+---
+title: "Test: an upload that follows the Resazurin SOP v0.1 (datasheet workbook)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+---
+
+This test checks the SOP v0.1 upload: plate-reader exports named as in SOP 9.7 (`20261111_VIMS_juv_36C_P01_T0.5.csv`) and one datasheet workbook, `datasheet_<EXPERIMENT_ID>.xlsx`, with the tabs Runs, Wells, Sizes, Temperatures and Survival (made from `docs/templates/datasheet_TEMPLATE.xlsx` by `tests/fixtures/sop_upload/make_fixture.py`).
+
+Three 12-well plates are started on 2026-11-11 and read every 30 minutes for 4 hours (9 reads): P01 and P02 at 36 °C, P03 at 24 °C. Column 1 holds 3 blanks and columns 2-4 one oyster each. The Runs tab has one row for the whole day and one row for P03 that overrides its temperature. P02's signal levels off after 1.5 hours. One oyster on P01 is scored dead at 4 h, one on P02 was damaged by handling, and one well on P03 is excluded. P03 has no temperature at its last read.
+
+It checks that:
+
+1. `check_experiment()` finds no errors, warns about the missing temperature, and reads `P01`, `P1` and `plate1` as the same plate.
+2. `build_experiment()` makes two runs (36 °C and 24 °C) carrying the run worksheet details, and `measurements` carrying the shell areas.
+3. `process.Rmd` normalizes by shell area, corrects blanks as in SOP 13.2-13.4 (checked by hand for one oyster), flags P02 by the linear-phase check, sets `alive_post_assay` from the Survival tab, and leaves the damaged oyster out.
+4. `validate.Rmd` passes.
+
+```{r setup, include = FALSE, purl = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = TRUE, comment = "")
+# Repo root: $OYSTERCAP_ROOT if set, else the nearest folder above this file that holds metadata/data_dictionary.csv
+root <- Sys.getenv("OYSTERCAP_ROOT", "")
+if (!nzchar(root)) {
+  root <- normalizePath(getwd())
+  while (!file.exists(file.path(root, "metadata", "data_dictionary.csv"))) {
+    if (dirname(root) == root) stop("Knit this file from inside the predictive-phenotyping repo")
+    root <- dirname(root)
+  }
+}
+source_rmd <- function(path, envir = parent.frame()) {
+  # Load the R chunks of another .Rmd (skipping chunks marked purl = FALSE), like source() for .R files
+  lines <- readLines(path, warn = FALSE)
+  code <- character(); inside <- FALSE; keep <- FALSE
+  for (l in lines) {
+    if (!inside && grepl("^\\s*```+\\s*\\{r", l)) { inside <- TRUE; keep <- !grepl("purl\\s*=\\s*FALSE", l); next }
+    if (inside && grepl("^\\s*```+\\s*$", l)) { inside <- FALSE; next }
+    if (inside && keep) code <- c(code, l)
+  }
+  eval(parse(text = code, keep.source = FALSE), envir = envir)
+  invisible(path)
+}
+source_rmd(file.path(root, "pipeline", "oystercap.Rmd"))
+for (f in c("plate_reader", "layout", "build")) source_rmd(file.path(root, "pipeline", "resazurin", paste0(f, ".Rmd")))
+```
+
+# A throwaway repo with one SOP upload
+
+```{r make-repo}
+fails <- 0
+check <- function(ok, msg) { cat(if (isTRUE(ok)) "ok   " else "FAIL ", msg, "\n"); if (!isTRUE(ok)) fails <<- fails + 1 }
+
+tmp <- file.path(tempdir(), "sopupload"); unlink(tmp, recursive = TRUE); dir.create(tmp)
+for (d in c("pipeline", "metadata", "docs")) file.copy(file.path(root, d), tmp, recursive = TRUE)
+exp_id <- "C1-VIMS-soptest"
+ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))[0, ]
+ex <- rbind(ex, data.frame(experiment_id = exp_id, node = "VIMS", cycle = "C1", title = "SOP upload test",
+                           assays = "resazurin_runs;resazurin_reads;measurements", start_date = "2026-11-11", end_date = "2026-11-11",
+                           status = "complete", contact_operator_id = "ASH", drive_folder = "NA", notes = "TEST"))
+write_csv_std(ex, file.path(tmp, "metadata", "experiments.csv"))
+writeLines(c("node,valid_from,operator,plate_reader,plate_reader_serial,gain,gear_type,site,oyster_source,notes",
+             "VIMS,2026-01-01,ASH,Thermo Fisher Varioskan,SN-9,NA,bag,ATL-YRK,VIMS hatchery,TEST"),
+           file.path(tmp, "metadata", "nodes", "VIMS.csv"))
+raw <- file.path(tmp, "data", "VIMS", exp_id, "raw"); dir.create(raw, recursive = TRUE)
+file.copy(file.path(tmp, "docs", "templates", "experiment_README.md"), file.path(dirname(raw), "README.md"))
+file.copy(file.path(root, "pipeline", "resazurin", "tests", "fixtures", "sop_upload", "datasheet_C1-VIMS-soptest.xlsx"), raw)
+
+# exports: blanks rise slowly; oysters rise linearly, except on P02 where they level off after 1.5 h
+set.seed(2)
+k <- matrix(runif(27, 0.6, 1.4), nrow = 3)
+signal <- function(plate, t) {
+  tt <- if (plate == "P02") pmin(t, 1.5) else t
+  v <- matrix(100 * (1 + 0.15 * tt * k[, (match(plate, c("P01", "P02", "P03")) - 1) * 3 + 1:3]), nrow = 3)
+  cbind(100 * (1 + 0.01 * t) + c(0, 1, -1), v)
+}
+for (p in c("P01", "P02", "P03")) for (t in seq(0, 4, by = 0.5)) {
+  temp <- if (p == "P03") "24C" else "36C"
+  v <- round(signal(p, t), 3)
+  writeLines(c("<>,1,2,3,4", paste(LETTERS[1:3], apply(v, 1, paste, collapse = ","), sep = ",")),
+             file.path(raw, sprintf("20261111_VIMS_juv_%s_%s_T%s.csv", temp, p, format(t))))
+}
+length(list.files(raw))
+```
+
+# Checks on the upload
+
+```{r check}
+check(identical(parse_plate_label("20261111_VIMS_juv_36C_P03_T1.5.xlsx"), "3") &&
+      identical(normalize_plate(c("P01", "P1", "plate1", "Plate 01")), rep("1", 4)), "P03 in an SOP file name is plate 3; P01 = P1 = plate1")
+fl <- raw_files(raw)
+check(length(fl$exports) == 27 && length(fl$books) == 1 && length(fl$meta) == 1 && length(fl$runs) == 1 &&
+      length(fl$sizes) == 1 && length(fl$temps) == 1 && length(fl$survival) == 1, "the datasheet's five tabs and 27 exports are found")
+probs <- check_experiment(raw, exp_id, tmp)
+print(probs)
+check(!any(probs$level == "ERROR"), "no errors")
+check(any(grepl("plate read\\(s\\) have no temperature reading.*20261111 3 T4", probs$message)), "warning: P03 has no temperature at T4")
+check(sum(probs$level == "WARNING") == 1, "no other warnings")
+```
+
+# Build and process
+
+```{r process}
+Sys.setenv(OYSTERCAP_ROOT = tmp)
+R <- file.path(R.home("bin"), "Rscript")
+render_rmd <- function(rmd, params = list(), fail_on_errors = FALSE) {
+  expr <- sprintf("e <- new.env(); rmarkdown::render(%s, output_dir = %s, quiet = TRUE, envir = e, params = %s)%s",
+                  deparse1(file.path(tmp, rmd)), deparse1(file.path(tmp, "outputs", "reports")), deparse1(params),
+                  if (fail_on_errors) "; if (e$n_err) print(e$issues[e$issues$level == 'ERROR', c('file', 'field', 'message')]); quit(status = as.integer(e$n_err > 0))" else "")
+  out <- suppressWarnings(system2(R, c("-e", shQuote(expr)), stdout = TRUE, stderr = TRUE))
+  st <- attr(out, "status")
+  if (!is.null(st) && st != 0) { cat(tail(out, 20), sep = "\n"); return(st) }
+  NULL
+}
+check(is.null(render_rmd("pipeline/resazurin/process.Rmd", list(experiment = exp_id))), "process.Rmd runs")
+proc <- file.path(dirname(raw), "processed")
+rd <- function(t) { f <- list.files(proc, paste0("^", t, "_"), full.names = TRUE); if (length(f)) read_csv_text(f[1]) else NULL }
+runs <- rd("resazurin_runs"); reads <- rd("resazurin_reads"); meas <- rd("measurements"); summ <- rd("resazurin_summary"); met <- rd("resazurin_metabolism")
+
+check(nrow(runs) == 2 && setequal(runs$incubation_temp_c, c("36", "24")), "two runs: 36 C (P01, P02) and 24 C (P03, from the Runs tab's P03 row)")
+r36 <- runs[runs$incubation_temp_c == "36", ]; r24 <- runs[runs$incubation_temp_c == "24", ]
+check(r36$life_stage == "juvenile" && r36$stock_id == "STK-2026-01" && r36$salinity_ppt == "24" && r36$randomized_families == "Y" &&
+      r36$solution_prep_date == "2026-11-10" && r36$container == "plate" && r36$signed_off_by == "HS" && r36$protocol_version == "0.1.0",
+      "run worksheet details are in resazurin_runs")
+check(r24$incubator_id == "INC-1" && r36$incubator_id == "INC-2", "the P03 row overrides the incubator")
+check(all(runs$qc_flag == "2"), "nothing the SOP asks for is missing (runs not flagged 9)")
+check(nrow(meas) == 27 && all(meas$shell_area_mm2 != "NA") && all(grepl("\\.jpg$", meas$image_file)), "measurements carry shell area and image file")
+check(all(summ$size_metric == "area"), "results are normalized by shell area")
+
+# SOP 13.2-13.4 by hand for P01 B2 at 2 h: oyster / its T0, minus the mean of the 3 blanks / their own T0
+v <- function(p, t) signal(p, t)
+by_hand <- v("P01", 2)[2, 2] / v("P01", 0)[2, 2] - mean(v("P01", 2)[, 1] / v("P01", 0)[, 1])
+x <- met[grepl("-P1$", met$plate_id) & met$well == "B2" & met$timepoint_h == "2" & met$run_id == r36$run_id, ]
+check(nrow(x) == 1 && abs(as.numeric(x$corrected_fc) - by_hand) < 1e-6, sprintf("corrected fold change = SOP 13.2-13.4 by hand (%.5f vs %.5f)", as.numeric(x$corrected_fc), by_hand))
+area <- as.numeric(meas$shell_area_mm2[meas$measurement_id == paste0(r36$run_id, "-P1-B2")])
+check(abs(as.numeric(x$metabolism) - by_hand / area) < 1e-9, "metabolism = corrected fold change / shell area")
+
+p2 <- summ[summ$run_id == r36$run_id & grepl("^P2-", summ$animal_key), ]
+check(all(grepl("levelled off", p2$notes)) && all(p2$qc_flag %in% c("3", "4")), "P02 is flagged 3 by the linear-phase check")
+p1 <- summ[summ$run_id == r36$run_id & grepl("^P1-", summ$animal_key), ]
+check(!any(grepl("levelled off", p1$notes)), "P01 (linear) is not flagged")
+check(summ$alive_post_assay[summ$run_id == r36$run_id & grepl("P1-B3$", summ$animal_key)] == "FALSE" &&
+      sum(summ$alive_post_assay == "FALSE") == 1 && all(summ$alive_post_assay %in% c("TRUE", "FALSE")), "alive_post_assay from the Survival tab")
+dmg <- reads[grepl("-P2$", reads$plate_id) & reads$well == "C4", ]
+check(all(dmg$qc_flag == "4") && grepl("damaged", dmg$notes[1]), "the oyster damaged by handling is left out (flag 4)")
+check(summ$qc_flag[summ$run_id == r24$run_id & grepl("P1-A4$", summ$animal_key)] == "4", "the excluded well on P03 is flagged 4")
+```
+
+# The data report
+
+```{r report}
+check(is.null(render_rmd("pipeline/experiment_report.Rmd", list(experiment = exp_id, process = FALSE))), "experiment_report.Rmd runs")
+rep_md <- list.files(file.path(tmp, "outputs", "data_reports", "VIMS", exp_id), "^data_report_.*\\.md$", full.names = TRUE)
+md <- if (length(rep_md)) readLines(rep_md[1], encoding = "UTF-8") else character()
+cat(md[seq(match("### Resazurin SOP checks", md, nomatch = length(md)), length(md))][1:12], sep = "\n")
+check(any(grepl("Resazurin SOP checks", md)) && any(grepl("Linear phase \\(SOP 13.6\\):\\*\\* the signal levelled off before the final read on 1 plate", md)) &&
+      any(grepl("1 of 25 checked animal\\(s\\) died", md)) && any(grepl("fewer than 20 animals", md)),
+      "the data report has the SOP checks: linear phase, survival and group size")
+check(file.exists(file.path(tmp, "outputs", "analysis", "VIMS", exp_id, "tables", sprintf("auc_by_survival_%s.csv", exp_id))), "AUC by survival table written")
+```
+
+# The validator
+
+```{r validate}
+check(is.null(render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)), "validate.Rmd passes on the SOP upload")
+cat(if (fails) sprintf("\n%d check(s) FAILED\n", fails) else "\nAll checks passed\n")
+```

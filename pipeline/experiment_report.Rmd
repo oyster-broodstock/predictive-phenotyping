@@ -190,7 +190,7 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
   e_lat <- lat[lat$experiment_dir == exp, ]
   inventory <- do.call(rbind, lapply(intersect(c("raw", "processed"), unique(e_inv$stage)), function(st) {
     f <- e_inv[e_inv$stage == st & e_inv$depth == 4, ]
-    sheet <- grepl(METADATA_RE, f$file, perl = TRUE) | grepl(SIZES_RE, f$file, perl = TRUE) | grepl(TEMPS_RE, f$file, perl = TRUE)
+    sheet <- is_sheet_file(f$file)
     data.frame(folder = paste0(st, "/"),
                tables = paste(sort(unique(f$table[!is.na(f$table)])), collapse = ", "),
                upload_sheets = paste(f$file[sheet], collapse = ", "),
@@ -226,7 +226,7 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
   runs <- read_tbl("resazurin_runs"); reads <- read_tbl("resazurin_reads")
   metab <- read_tbl("resazurin_metabolism"); cf <- read_tbl("resazurin_curve_features"); summ <- read_tbl("resazurin_summary")
   run_tab <- NULL; missing_fields <- NULL; groups_tab <- NULL; model_tab <- NULL; pair_tab <- NULL; built <- NULL; temp_tab <- NULL; temp_runs <- NULL
-  metric <- NA; n_used <- 0; n_dropped <- 0; factors <- character(); design_used <- ""
+  metric <- NA; n_used <- 0; n_dropped <- 0; factors <- character(); design_used <- ""; sop_md <- character()
   if (!is.null(runs) && !is.null(reads)) {
     # run start date (YYYYMMDD), used to group the raw-fluorescence figures
     runs$.date_dir <- gsub("-", "", runs$run_date)
@@ -356,6 +356,37 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
       add_table(cbind(metric = metric, cfg), "curve_features_by_group")
       tc <- as.data.frame.matrix(table(d$group, d$trajectory_class))
       add_table(cbind(group = rownames(tc), tc), "trajectory_classes")
+    }
+
+    # Resazurin SOP v0.1 checks: group sizes (9.1), linear phase (13.6), survived vs died (10, 13.7)
+    tf <- setdiff(factors, "family_id")   # experimental groups (families are compared separately)
+    if (nrow(d) && length(tf)) {
+      n_g <- table(do.call(paste, c(lapply(tf, function(f) paste(f, d[[f]])), sep = DOT)))
+      small <- n_g[n_g < 20]
+      sop_md <- c(sop_md, if (length(small)) sprintf("- **Group size (SOP 9.1, n = 20 per group where possible):** %d of %d group(s) have fewer than 20 animals: %s%s.",
+                                                      length(small), length(n_g), paste(sprintf("%s (%d)", names(small), small)[seq_len(min(6, length(small)))], collapse = "; "),
+                                                      if (length(small) > 6) "; ..." else "")
+                          else sprintf("- **Group size (SOP 9.1):** all %d group(s) have at least 20 animals.", length(n_g)))
+    }
+    if (!is.null(summ)) {
+      lev <- grepl("levelled off", summ$notes)
+      pl <- unique(paste0(summ$run_id[lev], "-", sub("^.*(P[0-9]+)-[A-Z]+[0-9]+$", "\\1", summ$animal_key[lev])))
+      sop_md <- c(sop_md, if (any(lev)) sprintf("- **Linear phase (SOP 13.6):** the signal levelled off before the final read on %d plate(s) (%s); their %d animal(s) are flagged 3. Consider a shorter time course, a lower temperature or a larger volume.",
+                                                 length(pl), paste(pl, collapse = ", "), sum(lev))
+                          else "- **Linear phase (SOP 13.6):** no plate levelled off before its final read.")
+      al <- summ$alive_post_assay[match(paste(an$run_id, an$animal_key), paste(summ$run_id, summ$animal_key))]
+      if (any(al %in% c("TRUE", "FALSE"))) {
+        an$alive_post_assay <- al
+        sv <- an[keep & al %in% c("TRUE", "FALSE"), ]
+        sv_tab <- do.call(rbind, lapply(split(sv$y, ifelse(sv$alive_post_assay == "TRUE", "survived", "died")), function(v)
+          data.frame(n = length(v), mean_auc = mean(v), sd = if (length(v) > 1) sd(v) else NA_real_)))
+        sv_tab <- cbind(status = rownames(sv_tab), sv_tab)
+        add_table(cbind(metric = metric, sv_tab), "auc_by_survival")
+        tt <- if (all(table(sv$alive_post_assay) >= 2) && length(unique(sv$alive_post_assay)) == 2) tryCatch(t.test(y ~ alive_post_assay, data = sv), error = function(e) NULL) else NULL
+        sop_md <- c(sop_md, sprintf("- **Survival (SOP 10):** %d of %d checked animal(s) died during the assay.%s", sum(al == "FALSE", na.rm = TRUE), sum(al %in% c("TRUE", "FALSE")),
+                                    if (!is.null(tt)) sprintf(" AUC of survivors vs animals that died: t = %.2f, p = %s (Welch t-test).", tt$statistic, format.pval(tt$p.value, digits = 2)) else ""),
+                    "", md_table(sv_tab))
+      } else sop_md <- c(sop_md, "- **Survival (SOP 10):** no survival checks uploaded (Survival tab of the datasheet).")
     }
 
     # model
@@ -568,7 +599,7 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
     for (f in figures_out[grepl("raw_rfu_by_plate", figures_out)]) md <- c(md, snap(f), "")
   }
   md <- c(md, "## Incubation temperatures", "",
-          if (is.null(temp_runs)) sprintf("_No temperature log yet. Add `temperature_%s.csv` to `raw/` with 3-5 well temperatures per plate per timepoint._", exp) else
+          if (is.null(temp_runs)) "_No temperatures yet. Fill in the Temperatures tab of the datasheet: the temperature in a sentinel well or blank at every read of every plate._" else
             c(sprintf("From the temperature log: %d readings. Points are single readings, the line is each plate's mean, the dashed line is the target from the plate metadata sheet, and the band is \u00b1%g \u00b0C.",
                       sum(temp_runs$readings), TEMP_TOL_C), "",
               snap(pick_fig("temperature_by_run")), "", md_table(temp_runs), "",
@@ -593,6 +624,7 @@ report_experiment <- function(exp, date, validation, metric_choice = "auto") {
     else md <- c(md, "_No ANOVA: the data have no group factor with two or more levels (add a treatment column to the plate metadata sheet to define groups)._", "")
     if (!is.null(pair_tab) && nrow(pair_tab))
       md <- c(md, "### Pairwise comparisons (t-tests, Holm-adjusted)", "", md_table(transform(pair_tab, p_holm = fmt_p(pair_tab$p_holm))), "")
+    if (length(sop_md)) md <- c(md, "### Resazurin SOP checks", "", sop_md, "")
   }
   md <- c(md, "## All outputs", "",
           sprintf("Tables and figures for the current data are in %s.", link(file.path(a_rel, "README.md"), paste0("outputs/analysis/", node_dir, "/", exp, "/"))), "",

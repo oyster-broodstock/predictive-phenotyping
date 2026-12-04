@@ -82,7 +82,7 @@ for (data_name in names(experiments)) {
   d$run_id <- "run"; d$plate_id <- d$plate_label; d$value[!is.finite(d$value)] <- NA
   d$is_blank <- d$well_type == "blank"
   d$trace_id <- sormi_trace_key(d, src)
-  n <- normalize_resazurin(d)
+  n <- normalize_resazurin(d, method = "sormi")
 
   ref <- read.csv(file.path(out_dir, "metabolism.csv"), colClasses = "character")
   ref_key <- paste(ref$plate_id, ref$well_id, as.numeric(ref$time_hr))
