@@ -1,0 +1,9 @@
+run,date,plate,timepoint_h,n,mean,sd,min,max,target_c,deviation_c,check
+12/2/2026 (no run),12/2/2026,plate2,0,4,35.98,0.26,35.6,36.2,NA,NA,no target
+12/2/2026 (no run),12/2/2026,plate2,1,4,36,0.18,35.8,36.2,NA,NA,no target
+12/2/2026 (no run),12/2/2026,plate2,2,4,35.95,0.24,35.8,36.3,NA,NA,no target
+12/2/2026 (no run),12/2/2026,plate2,3,4,35.9,0.08,35.8,36,NA,NA,no target
+12/2/2026 (no run),12/2/2026,plate2,4,4,36.02,0.22,35.8,36.3,NA,NA,no target
+UW-RZ-20261202-01,20261202,plate1,0,4,19.9,0.34,19.7,20.4,20,-0.1,ok
+UW-RZ-20261202-01,20261202,plate1,3,4,20.05,0.19,19.8,20.2,20,0.05,ok
+UW-RZ-20261202-01,20261202,plate1,4,4,20.02,0.26,19.8,20.4,20,0.02,ok

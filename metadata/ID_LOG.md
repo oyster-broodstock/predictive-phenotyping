@@ -144,6 +144,8 @@ Built by the code from each experiment's plate metadata sheet (one per start dat
 | UW-RZ-20250904-01 | C1-UW-rzfamilytest | 2025-09-04 | 36 | UW-OP04 | UW-PR01 | R-27-001A | 2 |
 | VIMS-RZ-20261112-01 | C1-VIMS-tumbledemo | 2026-11-12 | 36 | VIMS-OP01 | VIMS-PR02 |  | 9 |
 | VIMS-RZ-20261112-02 | C1-VIMS-tumbledemo | 2026-11-12 | 24 | VIMS-OP01 | VIMS-PR02 |  | 9 |
+| UW-RZ-20261202-01 | C1-UW-bobbyqc | 2026-12-02 | 20 |  | Agilent BioTek Synergy HTX | R-26-014A | 9 |
+| UW-RZ-20261202-02 | C1-UW-bobbyqc | 2026-12-02 | 36 |  | Agilent BioTek Synergy HTX | R-26-014A | 9 |
 | TAMU-RZ-20271019-01 | C1-TAMU-rzpilot | 2027-10-19 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
 | VIMS-RZ-20271020-01 | C1-VIMS-rzpilot | 2027-10-20 | 20 |  | Thermo Scientific (model to confirm; writes SkanIt exports) | R-27-001A | 3 |
 | UW-RZ-20271021-01 | C1-UW-rzpilot | 2027-10-21 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
@@ -161,6 +163,7 @@ Resazurin lots used so far, from the `reagent_lot` column of the plate metadata 
 
 | reagent_lot | first_used | last_used | runs | experiments |
 |---|---|---|---|---|
+| R-26-014A | 2026-12-02 | 2026-12-02 | 2 | C1-UW-bobbyqc |
 | R-27-001A | 2025-09-03 | 2027-10-23 | 7 | C1-ARS-rzpilot, C1-NOAA-rzpilot, C1-TAMU-rzpilot, C1-UW-rzfamilytest, C1-UW-rzpilot, C1-VIMS-rzpilot |
 | R-28-002A | 2028-02-15 | 2028-02-15 | 5 | C1-HUB-ring1 |
 
