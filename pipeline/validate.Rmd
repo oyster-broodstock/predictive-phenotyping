@@ -175,13 +175,13 @@ check_table <- function(path, table) {
     bad <- switch(s$type,
       decimal  = v & is.na(suppressWarnings(as.numeric(x))),
       integer  = v & !grepl("^-?[0-9]+$", x),
-      date     = v & !valid_date(x),
+      date     = v & !valid_date(if (startsWith(path, "metadata/")) as_iso_date(x) else x),
       datetime = v & !valid_datetime(x),
       boolean  = v & !x %in% c("TRUE", "FALSE"),
       rep(FALSE, length(x)))
     msg <- switch(s$type,
       decimal = "Not a number (use . as decimal separator, no units in cells)", integer = "Not a whole number",
-      date = paste0("Date must be YYYY-MM-DD", if (startsWith(path, "metadata/")) " (Excel changes dates when it saves a CSV: fix them in GitHub's \u270e editor or a text editor, not Excel)" else ""), datetime = "Datetime must be ISO 8601 with offset, e.g. 2027-10-21T09:00:00-07:00",
+      date = if (startsWith(path, "metadata/")) "Date must be YYYYMMDD, e.g. 20261111 (YYYY-MM-DD also works, but Excel changes dashed dates when it saves a CSV)" else "Date must be YYYY-MM-DD", datetime = "Datetime must be ISO 8601 with offset, e.g. 2027-10-21T09:00:00-07:00",
       boolean = "Must be TRUE or FALSE", "")
     add_rows("ERROR", path, f, msg, rown[bad])
     if (nzchar(s$vocab)) {
@@ -237,6 +237,8 @@ for (t in registry_tables) {
 }
 experiments <- reg$experiments
 if (!is.null(experiments)) {
+  # start_date / end_date may be YYYYMMDD or YYYY-MM-DD; compare them as YYYY-MM-DD
+  for (k in intersect(c("start_date", "end_date"), names(experiments))) experiments[[k]] <- as_iso_date(experiments[[k]])
   done_no_end <- experiments$status == "complete" & is_na(experiments$end_date)
   add_rows("ERROR", "metadata/experiments.csv", "end_date", "Experiment marked complete but has no end_date",
            which(done_no_end) + 1)
@@ -263,10 +265,11 @@ for (f in list.files(node_dir, full.names = TRUE)) {
   rows <- seq_len(nrow(d)) + 1
   if ("node" %in% names(d)) add_rows("ERROR", p, "node", paste0("node must be ", nm, " (the file name)"), rows[d$node != nm])
   if ("valid_from" %in% names(d)) {
-    bad <- is.na(as.Date(d$valid_from, "%Y-%m-%d")) | !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", d$valid_from)
-    add_rows("ERROR", p, "valid_from", paste0("valid_from must be the first day this setup was used, as YYYY-MM-DD",
-                                              " (Excel changes dates when it saves a CSV: fix them in GitHub's \u270e editor or a text editor, not Excel)"), rows[bad])
-    add_rows("ERROR", p, "valid_from", "Two rows start on the same valid_from date", rows[duplicated(d$valid_from)])
+    vf <- as_iso_date(d$valid_from)
+    bad <- !valid_date(vf)
+    add_rows("ERROR", p, "valid_from", paste0("valid_from must be the first day this setup was used, as YYYYMMDD, e.g. 20261101",
+                                              " (YYYY-MM-DD also works, but Excel changes dashed dates when it saves a CSV)"), rows[bad])
+    add_rows("ERROR", p, "valid_from", "Two rows start on the same valid_from date", rows[duplicated(vf)])
   }
   if ("plate_reader" %in% names(d)) add_rows("ERROR", p, "plate_reader", "plate_reader is required (make and model, e.g. Agilent BioTek Synergy HTX)", rows[is_na(d$plate_reader) | is_blank(d$plate_reader)])
   for (k in intersect(names(d), NODE_COLS)) add_rows("ERROR", p, k, "Blank cell - write NA for not known / not applicable", rows[is_blank(d[[k]])])

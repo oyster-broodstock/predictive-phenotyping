@@ -147,6 +147,14 @@ data/VIMS/C1-VIMS-rzpilot/
 #   depth 4: data/<node>/<experiment>/<stage>/<file>   (raw/ and processed/ files; no subfolders)
 PHOTO_DIR <- "size_photos"
 
+# Dates in the metadata files (experiments.csv, nodes/<NODE>.csv) may be written YYYYMMDD (20261111), which Excel
+# leaves alone when it saves a CSV, or YYYY-MM-DD. This returns YYYY-MM-DD for either; anything else is unchanged.
+as_iso_date <- function(x) {
+  x <- trimws(as.character(x))
+  x <- sub("^([0-9]{8})\\.0+$", "\\1", x)   # 20261111.0 (a number column saved by Excel)
+  ifelse(!is.na(x) & grepl("^[0-9]{8}$", x), paste(substr(x, 1, 4), substr(x, 5, 6), substr(x, 7, 8), sep = "-"), x)
+}
+
 list_data_files <- function(root = repo_root()) {
   files <- list.files(file.path(root, "data"), recursive = TRUE, all.files = FALSE)
   files <- files[!grepl("(^|/)(\\.DS_Store|Thumbs\\.db|desktop\\.ini)$|(^|/)~\\$", files)]

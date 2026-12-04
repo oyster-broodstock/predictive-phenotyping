@@ -7,7 +7,7 @@ output:
     code_folding: show
 ---
 
-This test checks the SOP v0.1 upload: plate-reader exports named as in SOP 9.7 (`20261111_VIMS_juv_36C_P01_T0.5.csv`) and one datasheet workbook, `datasheet_<EXPERIMENT_ID>.xlsx`, with the tabs Runs, Wells, Sizes, Temperatures and Survival (made from `docs/templates/datasheet_TEMPLATE.xlsx` by `tests/fixtures/sop_upload/make_fixture.py`).
+This test checks the SOP v0.1 upload (with the experiment and node file dates written YYYYMMDD, as Excel leaves them): plate-reader exports named as in SOP 9.7 (`20261111_VIMS_juv_36C_P01_T0.5.csv`) and one datasheet workbook, `datasheet_<EXPERIMENT_ID>.xlsx`, with the tabs Runs, Wells, Sizes, Temperatures and Survival (made from `docs/templates/datasheet_TEMPLATE.xlsx` by `tests/fixtures/sop_upload/make_fixture.py`).
 
 Three 12-well plates are started on 2026-11-11 and read every 30 minutes for 4 hours (9 reads): P01 and P02 at 36 °C, P03 at 24 °C. Column 1 holds 3 blanks and columns 2-4 one oyster each. The Runs tab has one row for the whole day and one row for P03 that overrides its temperature. P02's signal levels off after 1.5 hours. One oyster on P01 is scored dead at 4 h, one on P02 was damaged by handling, and one well on P03 is excluded. P03 has no temperature at its last read.
 
@@ -56,11 +56,11 @@ for (d in c("pipeline", "metadata", "docs")) file.copy(file.path(root, d), tmp, 
 exp_id <- "C1-VIMS-soptest"
 ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))[0, ]
 ex <- rbind(ex, data.frame(experiment_id = exp_id, node = "VIMS", cycle = "C1", title = "SOP upload test",
-                           assays = "resazurin_runs;resazurin_reads;measurements", start_date = "2026-11-11", end_date = "2026-11-11",
+                           assays = "resazurin_runs;resazurin_reads;measurements", start_date = "20261111", end_date = "20261111",
                            status = "complete", contact_operator_id = "ASH", drive_folder = "NA", notes = "TEST"))
 write_csv_std(ex, file.path(tmp, "metadata", "experiments.csv"))
 writeLines(c("node,valid_from,operator,plate_reader,plate_reader_serial,gain,gear_type,site,oyster_source,notes",
-             "VIMS,2026-01-01,ASH,Thermo Fisher Varioskan,SN-9,NA,bag,ATL-YRK,VIMS hatchery,TEST"),
+             "VIMS,20260101,ASH,Thermo Fisher Varioskan,SN-9,NA,bag,ATL-YRK,VIMS hatchery,TEST"),
            file.path(tmp, "metadata", "nodes", "VIMS.csv"))
 raw <- file.path(tmp, "data", "VIMS", exp_id, "raw"); dir.create(raw, recursive = TRUE)
 file.copy(file.path(tmp, "docs", "templates", "experiment_README.md"), file.path(dirname(raw), "README.md"))

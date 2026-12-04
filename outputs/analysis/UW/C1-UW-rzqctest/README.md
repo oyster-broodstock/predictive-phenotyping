@@ -1,8 +1,8 @@
 # Analysis outputs: C1-UW-rzqctest
 
-Made on 2026-12-03 by `pipeline/experiment_report.Rmd`, rz-pipeline v1.0.0, commit 6ff4725. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
+Made on 2026-12-04 by `pipeline/experiment_report.Rmd`, rz-pipeline v2.0.0, commit a56621d + uncommitted changes. **Do not edit by hand**: every file in this folder is replaced each time the report is run.
 
-Data report: [`data_report_C1-UW-rzqctest_20261203.md`](../../../data_reports/UW/C1-UW-rzqctest/data_report_C1-UW-rzqctest_20261203.md)
+Data report: [`data_report_C1-UW-rzqctest_20261204.md`](../../../data_reports/UW/C1-UW-rzqctest/data_report_C1-UW-rzqctest_20261204.md)
 
 Statistics use the AUC of `metabolism`, grouped by `temp_c` and `treatment` and `family_id`.
 

@@ -1,3 +1,3 @@
 run_id,run_date,temp_c,format,plates,timepoints_h,sample_wells,blank_wells,reads_flagged,operator,plate_reader,gear,site,oyster_source,qc_flag
 UW-RZ-20261203-01,2026-12-03,20,24_well,1,"0, 1, 2, 3, 4",20,4,5,NA,Agilent BioTek Synergy HTX,NA,NA,NA,9
-UW-RZ-20261203-02,2026-12-03,36,24_well,1,"0, 1, 2, 3, 4",20,4,0,NA,Agilent BioTek Synergy HTX,NA,NA,NA,3
+UW-RZ-20261203-02,2026-12-03,36,24_well,1,"0, 1, 2, 3, 4",20,4,0,NA,Agilent BioTek Synergy HTX,NA,NA,NA,9

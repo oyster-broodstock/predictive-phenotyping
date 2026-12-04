@@ -40,7 +40,7 @@ Each node describes its setup **once**, in its node file, instead of on every da
   | Column | Should say | Example |
   |---|---|---|
   | `node` | Your node, as in the file name | `VIMS` |
-  | `valid_from` | First day this setup was used, `YYYY-MM-DD` | `2026-11-01` |
+  | `valid_from` | First day this setup was used, `YYYYMMDD` | `20261101` |
   | `operator` | Initials of who usually runs the plates (the Runs tab's `operator` overrides it for one run) | `HS` |
   | `plate_reader` | Make **and model** (required) | `Thermo Scientific Varioskan LUX` |
   | `plate_reader_serial` | Serial number | `3020-81234` |
@@ -52,7 +52,7 @@ Each node describes its setup **once**, in its node file, instead of on every da
 
 - [ ] **Something changed** (a new or borrowed plate reader, a new usual operator, oysters moved to new gear or a new site, a new cohort)? **Add a new row** with the date the change started in `valid_from`. **Don't change the old row**: it still describes the earlier runs.
 - [ ] **Something was never filled in** (`NA`, or a note like "to fill in" or "model to confirm")? Fill it in on the existing row. Correcting missing or wrong information is fine; a *change* of setup is a new row.
-- [ ] Make the change **on your upload's branch**, in the same pull request, or on its own branch named `node/<NODE>-<YYYYMMDD>`. Edit the file in GitHub's ✎ editor or a text editor, **never Excel** (Excel rewrites the dates). Put a value containing a comma in double quotes.
+- [ ] Make the change **on your upload's branch**, in the same pull request, or on its own branch named `node/<NODE>-<YYYYMMDD>`. Edit the file in GitHub's ✎ editor or a text editor. If you use Excel, write dates as `YYYYMMDD` (e.g. `20261101`): Excel rewrites dates with dashes when it saves a CSV, but leaves `YYYYMMDD` alone. Put a value containing a comma in double quotes.
 
 When the node file changes, the robot rebuilds every one of that node's experiments, so their run tables and reports pick up the corrected setup. The SOP's equipment inventory (Appendix B: reader purchase year, service date, software, filters, incubator) is recorded by the site assay lead for the workgroup; the node file needs only the columns above.
 
@@ -135,14 +135,14 @@ Whichever way: one upload = one branch = one pull request, the branch is named `
 **A new experiment** needs two extra things on the same branch, whichever way you upload:
 
 - a `README.md` next to `raw/`, copied from the [experiment README template](templates/experiment_README.md);
-- a row in [`metadata/experiments.csv`](../metadata/experiments.csv) (copy the last line and change it; edit it in GitHub's ✎ editor or a text editor, never Excel):
+- a row in [`metadata/experiments.csv`](../metadata/experiments.csv) (copy the last line and change it, in GitHub's ✎ editor, a text editor or Excel; write dates as `YYYYMMDD` so Excel can't change them):
 
   | Column | Example |
   |---|---|
   | `experiment_id`, `node`, `cycle` | `C1-VIMS-heatpriming`, `VIMS`, `C1` |
   | `title` | `Heat-primed vs control juveniles, resazurin at 36 °C` |
   | `assays` | `resazurin_runs;resazurin_reads;measurements` |
-  | `start_date`, `end_date` | `2026-11-11`, `NA` (while it's running) |
+  | `start_date`, `end_date` | `20261111`, `NA` (while it's running). `YYYYMMDD`, no dashes |
   | `status` | `in_progress` |
   | `contact_operator_id` | Your initials |
   | `drive_folder`, `notes` | Link to the Drive folder, or `NA` |
@@ -269,7 +269,7 @@ Errors: must be fixed
 | `Experiment is not registered` | Add it to `metadata/experiments.csv` ([section 5](#5-upload-pick-your-way)) |
 | `Experiment folder needs a README.md` | Add `README.md` next to `raw/` |
 | `raw/ has no subfolders` / `Only … belong in raw/` | Move the file directly into `raw/`; photos and PDFs go on Drive, or a few size photos in `size_photos/` next to `raw/` |
-| `Date must be YYYY-MM-DD` (in `experiments.csv`) | Excel changed the dates: fix them in GitHub's ✎ editor |
+| `Date must be YYYYMMDD` (in `experiments.csv` or a node file) | Write the date as 8 digits, e.g. `20261111`. If Excel turned it into `11/11/26`, retype it as `20261111` |
 | `Committed raw file was modified` | You changed an already-merged file: undo it and add a `_v2` ([section 7](#7-adding-more-later-and-fixing-mistakes)) |
 | `Missing column` / `Unexpected column` in another table | Paste the template's header row back in ([Appendix A](#appendix-a-other-data-tables)) |
 

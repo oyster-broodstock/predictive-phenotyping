@@ -75,7 +75,7 @@ People upload two things into the experiment's `data/<NODE>/<EXP>/raw/` folder, 
 | ↳ **Sizes** (or `sizes_<EXP>.csv`) | | One row per oyster: `date`, `plate`, `well`, `shell_area_mm2` (SOP 11), `image_file`, optional `feret_mm`, `qc_flag`, `notes`; older uploads `shell_length_mm` |
 | ↳ **Temperatures** (or `temperature_<EXP>.csv`) | | One row per plate × read (SOP 9.5): `date`, `plate`, `timepoint_h`, `time_out`, `read_time`, `time_in`, `well`, `temperature_c`. Read by `experiment_temperatures()` for the report; not a dictionary table |
 | ↳ **Survival** (or `survival_<EXP>.csv`) | | One row per oyster × check (SOP 10): `date`, `plate`, `well`, `timepoint_h`, `check_time`, `dead` (1/0), `damaged` (Y). Read by `experiment_survival()`; not a dictionary table |
-| Node metadata file (in `metadata/`, not `raw/`) | `metadata/nodes/<NODE>.csv` | One row per period of a node's setup: `node`, `valid_from` (YYYY-MM-DD), `operator` (initials), `plate_reader` (required), `plate_reader_serial`, `gain`, `gear_type`, `site`, `oyster_source`, `notes` |
+| Node metadata file (in `metadata/`, not `raw/`) | `metadata/nodes/<NODE>.csv` | One row per period of a node's setup: `node`, `valid_from` (YYYYMMDD; YYYY-MM-DD also accepted), `operator` (initials), `plate_reader` (required), `plate_reader_serial`, `gain`, `gear_type`, `site`, `oyster_source`, `notes` |
 
 Column names are matched loosely (`build.Rmd`: `META_ALIASES`, `RUN_FIELDS`, `SIZE_ALIASES`, `TEMP_ALIASES`, `SURV_ALIASES`), so the older names keep working.
 
@@ -356,7 +356,7 @@ The rules the validator checks, the full folder map and the tables, moved here f
 | Other tables | `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv` (date = day collected), in dictionary column order | `samples_C1-UW-heatpriming_20271021_v1.csv` |
 | File types | CSV (UTF-8) for tables; plate-reader files, the datasheet and the resazurin sheets may be `.xlsx`. Max 10 MB | |
 | Empty cells | `NA` in tables (empty is fine in the datasheet and resazurin sheets) | |
-| Dates | `YYYY-MM-DD`; date-times ISO 8601 with offset (`2027-10-21T09:00:00-07:00`; sensors UTC `Z`) | `2027-10-21` |
+| Dates | `YYYY-MM-DD` in data tables; date-times ISO 8601 with offset (`2027-10-21T09:00:00-07:00`; sensors UTC `Z`). In `metadata/experiments.csv` and the node files, write `YYYYMMDD` (dashed dates also accepted), which Excel doesn't rewrite; the code reads both as the same date (`as_iso_date()` in `oystercap.Rmd`) | `2027-10-21`; `20271021` in metadata |
 | People | Initials, never full names | `ASH` |
 | Node setup | Plate reader, usual operator, gear, site and oyster source: once per node in [`metadata/nodes/<NODE>.csv`](../metadata/nodes/), one row per period from `valid_from`. A change = a new row, never an edit | `UW.csv` |
 | Codes | Only experiments, families, tags and samples have codes; never reused. See the [ID log](../metadata/ID_LOG.md). People, plate readers, gear and bags have none. Oysters in resazurin runs need no ID: each is identified by its plate and well, with its family in `family_id` | |

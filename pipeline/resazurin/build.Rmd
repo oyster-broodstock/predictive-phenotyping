@@ -169,7 +169,7 @@ rename_aliases <- function(df, aliases) {
   df
 }
 
-# Each node's setup: metadata/nodes/<NODE>.csv, one row per period, starting on valid_from (YYYY-MM-DD).
+# Each node's setup: metadata/nodes/<NODE>.csv, one row per period, starting on valid_from (YYYYMMDD or YYYY-MM-DD).
 # Plate sheet column (run field) <- node file column
 NODE_FIELDS <- c(operator_id = "operator", instrument_id = "plate_reader", instrument_serial = "plate_reader_serial",
                  gain = "gain", gear_type = "gear_type", site = "site", oyster_source = "oyster_source")
@@ -180,6 +180,7 @@ read_node_setup <- function(node, root = repo_root()) {
   if (!file.exists(p)) return(NULL)
   d <- read_sheet(p)
   for (k in NODE_COLS) if (!k %in% names(d)) d[[k]] <- NA_character_
+  d$valid_from <- as_iso_date(d$valid_from)          # YYYYMMDD or YYYY-MM-DD
   d$valid_from_date <- as.Date(d$valid_from, "%Y-%m-%d")
   d[order(d$valid_from_date), , drop = FALSE]
 }
@@ -762,7 +763,8 @@ build_date <- function(date, m, s, exports, excluded, exp_id, sv = NULL) {
                         if (length(miss)) paste0("; not in the plate metadata sheet or node file: ", paste(miss, collapse = ", ")) else "")
     if (length(miss)) run$qc_flag <- "9"
     given <- rf("run_qc_flag")
-    if (given %in% c("3", "4")) run$qc_flag <- given
+    # the worst flag wins: 4 (failed) > 9 (missing information) > 3 (suspect)
+    if (given %in% "4" || (given %in% "3" && run$qc_flag != "9")) run$qc_flag <- given
     if (!is.na(rf("run_notes"))) run$notes <- paste0(rf("run_notes"), "; ", run$notes)
     run[] <- lapply(run, na_txt)
     reads_all[[rid]] <- reads; runs_all[[rid]] <- run

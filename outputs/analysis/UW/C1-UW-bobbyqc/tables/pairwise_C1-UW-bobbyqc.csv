@@ -1,36 +1,8 @@
 metric,factor,level_a,level_b,mean_diff,p_holm
-corrected_fc,treatment,heat-hardened,control,0.334843727125,0.459699488651243
-corrected_fc,family_id,C1-UW-F002,C1-UW-F001,0.745680972683333,0.597396519394404
-corrected_fc,family_id,C1-UW-F003,C1-UW-F001,1.41422577195,0.0602341374358606
-corrected_fc,family_id,C1-UW-F004,C1-UW-F001,0.653068919,0.597396519394404
-corrected_fc,family_id,C1-UW-F003,C1-UW-F002,0.668544799266666,0.597396519394404
-corrected_fc,family_id,C1-UW-F004,C1-UW-F002,-0.0926120536833335,0.839865383039068
-corrected_fc,family_id,C1-UW-F004,C1-UW-F003,-0.76115685295,0.477143537804562
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F001,1.270111820125,1
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F001,1.56943603959167,0.653345167320735
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F001,0.817412698658333,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F001,0.945906647925,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F001,0.642725925725,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F001,2.209803832925,0.560449122284697
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F001,1.421246443925,1
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F002,0.299324219466667,1
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F002,-0.452699121466667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F002,-0.3242051722,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F002,-0.6273858944,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F002,0.9396920128,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F002,0.1511346238,1
-corrected_fc,group,temp_c 20 · treatment control · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F003,-0.752023340933333,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F003,-0.623529391666667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F003,-0.926710113866667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F003,0.640367793333333,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F003,-0.148189595666667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,temp_c 20 · treatment control · family_id C1-UW-F004,0.128493949266667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment control · family_id C1-UW-F004,-0.174686772933333,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment control · family_id C1-UW-F004,1.39239113426667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment control · family_id C1-UW-F004,0.603833745266667,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,-0.3031807222,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,1.263897185,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F001,0.475339796,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,1.5670779072,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F002,0.7785205182,1
-corrected_fc,group,temp_c 20 · treatment heat-hardened · family_id C1-UW-F004,temp_c 20 · treatment heat-hardened · family_id C1-UW-F003,-0.788557389,1
+corrected_fc,treatment,heat-hardened,control,0.334843726862,0.45969948904687
+corrected_fc,family_id,C1-UW-F002,C1-UW-F001,0.74568097304,0.597396518735489
+corrected_fc,family_id,C1-UW-F003,C1-UW-F001,1.41422577217333,0.0602341373937668
+corrected_fc,family_id,C1-UW-F004,C1-UW-F001,0.653068919423333,0.597396518735489
+corrected_fc,family_id,C1-UW-F003,C1-UW-F002,0.668544799133333,0.597396518735489
+corrected_fc,family_id,C1-UW-F004,C1-UW-F002,-0.0926120536166668,0.839865383156959
+corrected_fc,family_id,C1-UW-F004,C1-UW-F003,-0.76115685275,0.477143538222888
