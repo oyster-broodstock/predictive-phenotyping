@@ -1,6 +1,6 @@
 # Data report: C1-UW-rzpilot
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 8bb7bc9
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 14d6f40
 
 **C1-UW-rzpilot** (UW node) has 11 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271021), 1 plate(s) and 20 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): priming_treatment F = 0.07196, p = 0.794; family_id F = 2.901, p = 0.059.
 
