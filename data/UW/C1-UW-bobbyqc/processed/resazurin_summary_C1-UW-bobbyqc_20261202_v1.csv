@@ -1,0 +1,41 @@
+animal_key,run_id,size_mm,size_metric,auc,max_fold_change,pipeline_version,alive_post_assay,qc_flag,notes
+P1-A1,UW-RZ-20261202-01,9.3,length,0.06202361837,0.3024487123,rz-pipeline v1.0.0,NA,1,NA
+P1-A2,UW-RZ-20261202-01,6.9,length,0.1071288828,0.3547442494,rz-pipeline v1.0.0,NA,1,NA
+P1-A3,UW-RZ-20261202-01,9.2,length,0.1425624712,0.6059906115,rz-pipeline v1.0.0,NA,1,NA
+P1-A4,UW-RZ-20261202-01,8.9,length,0.1089269561,0.4897442494,rz-pipeline v1.0.0,NA,1,NA
+P1-A5,UW-RZ-20261202-01,8.5,length,0.1414007948,0.5829549927,rz-pipeline v1.0.0,NA,1,NA
+P1-A6,UW-RZ-20261202-01,8.7,length,0.103301843,0.4047965567,rz-pipeline v1.0.0,NA,1,NA
+P1-B1,UW-RZ-20261202-01,10.6,length,0.2326230133,1.174785732,rz-pipeline v1.0.0,NA,1,NA
+P1-B2,UW-RZ-20261202-01,9.5,length,0.1765522687,0.7904975671,rz-pipeline v1.0.0,NA,1,NA
+P1-B3,UW-RZ-20261202-01,11.7,length,-0.005540122619,0,rz-pipeline v1.0.0,NA,1,NA
+P1-B4,UW-RZ-20261202-01,10.2,length,0.2267680946,1.079611974,rz-pipeline v1.0.0,NA,1,NA
+P1-B5,UW-RZ-20261202-01,9.8,length,0.2077269522,0.9817383909,rz-pipeline v1.0.0,NA,1,NA
+P1-B6,UW-RZ-20261202-01,NA,length,NA,0.4449078567,rz-pipeline v1.0.0,NA,9,several measurements match this unit; add measurement_id to the reads
+P1-D1,UW-RZ-20261202-01,8,length,0.2661261971,1.003395999,rz-pipeline v1.0.0,NA,1,NA
+P1-D2,UW-RZ-20261202-01,8.3,length,0.1647989181,0.6315520936,rz-pipeline v1.0.0,NA,1,NA
+P1-C1,UW-RZ-20261202-02,8.2,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
+P1-C2,UW-RZ-20261202-02,8.7,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
+P1-C3,UW-RZ-20261202-02,7.4,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
+P1-C4,UW-RZ-20261202-02,9.4,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
+P1-C5,UW-RZ-20261202-02,9,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
+P1-C6,UW-RZ-20261202-02,8.6,length,NA,NA,rz-pipeline v1.0.0,NA,9,AUC could not be computed
+P2-A1,UW-RZ-20261202-02,NA,length,NA,0.6372977489,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
+P2-A2,UW-RZ-20261202-02,NA,length,NA,0.6548680301,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
+P2-A3,UW-RZ-20261202-02,NA,length,NA,2.162348581,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
+P2-A4,UW-RZ-20261202-02,NA,length,NA,0.7713338935,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
+P2-A5,UW-RZ-20261202-02,NA,length,NA,0.5274399026,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
+P2-A6,UW-RZ-20261202-02,NA,length,NA,0.8439705942,rz-pipeline v1.0.0,NA,4,no shell_length_mm for this animal; plate consistency check failed
+P2-B1,UW-RZ-20261202-02,8.4,length,0.1252253409,1.035371175,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-B2,UW-RZ-20261202-02,8,length,0.04418214618,0.3470920649,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-B3,UW-RZ-20261202-02,8.5,length,0.1018218244,0.8147485947,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-B4,UW-RZ-20261202-02,8.8,length,0.08407908093,0.7271872321,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-B5,UW-RZ-20261202-02,10.5,length,0.1219881202,1.238393228,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-B6,UW-RZ-20261202-02,7.9,length,0.1883573183,1.47193781,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-C1,UW-RZ-20261202-02,9.7,length,0.07141575384,0.670371906,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-C2,UW-RZ-20261202-02,10.4,length,0.0821273095,0.824079226,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-C3,UW-RZ-20261202-02,10,length,0.1273573678,1.251195933,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-C4,UW-RZ-20261202-02,9.3,length,0.07438175054,0.6783919068,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-C5,UW-RZ-20261202-02,9,length,0.07167301791,0.6503635256,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-C6,UW-RZ-20261202-02,6.6,length,0.08313169646,0.5386313869,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-D1,UW-RZ-20261202-02,11.2,length,0.1838521771,2.020150245,rz-pipeline v1.0.0,NA,4,plate consistency check failed
+P2-D2,UW-RZ-20261202-02,10.1,length,0.1257154204,1.245061119,rz-pipeline v1.0.0,NA,4,plate consistency check failed

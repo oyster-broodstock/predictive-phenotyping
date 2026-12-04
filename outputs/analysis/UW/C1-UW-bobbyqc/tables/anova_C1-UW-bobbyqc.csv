@@ -1,0 +1,5 @@
+metric,stratum,term,df,sum_sq,mean_sq,F,p,model
+corrected_fc,,treatment,1,0.320343775985604,0.320343775985604,0.971455118887276,0.362379546013347,y ~ treatment * family_id
+corrected_fc,,family_id,3,3.63269301913537,1.21089767304512,3.67209489027576,0.0821599345581004,y ~ treatment * family_id
+corrected_fc,,treatment:family_id,3,0.976798652646951,0.325599550882317,0.987393463284393,0.459472079639259,y ~ treatment * family_id
+corrected_fc,,Residuals,6,1.97853984043565,0.329756640072608,NA,NA,y ~ treatment * family_id
