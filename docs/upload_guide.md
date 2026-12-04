@@ -1,21 +1,22 @@
 # Upload guide
 
-How to add a resazurin run to the repository, in plain steps. You need a web browser and Excel; no Git, R or code.
+How to add a resazurin run to the repository, in plain steps. You can upload on the GitHub website (nothing to install), with the GitHub Desktop app, or from a terminal: [pick your way](#5-upload-pick-your-way).
 
-[← Back to the main page](../README.md) · Before the run: [assay preparation](assay_preparation.md) · Print: [field sheet (PDF)](resazurin_field_sheet.pdf)
+[← Back to the main page](../README.md) · The method: [Resazurin SOP](sop/resazurin_SOP.md) · Before the run: [assay preparation](assay_preparation.md) · Print: [field sheet (PDF)](resazurin_field_sheet.pdf)
 
 **Contents**
 
 1. [One-time setup](#1-one-time-setup)
-2. [What you upload: two things](#2-what-you-upload-two-things)
-3. [Fill in the datasheet](#3-fill-in-the-datasheet)
-4. [Upload, step by step](#4-upload-step-by-step)
-5. [If the check finds a problem](#5-if-the-check-finds-a-problem)
-6. [Adding more later, and fixing mistakes](#6-adding-more-later-and-fixing-mistakes)
-7. [Names and IDs](#7-names-and-ids)
-8. [Quick reference](#8-quick-reference)
+2. [Check your node's setup file](#2-check-your-nodes-setup-file) (before every upload)
+3. [What you upload: two things](#3-what-you-upload-two-things)
+4. [Fill in the datasheet](#4-fill-in-the-datasheet)
+5. [Upload: pick your way](#5-upload-pick-your-way): [website](#5a-github-website) · [GitHub Desktop](#5b-github-desktop) · [terminal](#5c-terminal)
+6. [If the check finds a problem](#6-if-the-check-finds-a-problem)
+7. [Adding more later, and fixing mistakes](#7-adding-more-later-and-fixing-mistakes)
+8. [Names and IDs](#8-names-and-ids)
+9. [Quick reference](#9-quick-reference)
 
-Appendices: [A. GitHub Desktop](#appendix-a-github-desktop) · [B. Other data tables](#appendix-b-other-data-tables) · [C. The older upload format](#appendix-c-the-older-upload-format) · [D. GitHub words](#appendix-d-github-words)
+Appendices: [A. Other data tables](#appendix-a-other-data-tables) · [B. The older upload format](#appendix-b-the-older-upload-format) · [C. GitHub words](#appendix-c-github-words)
 
 ---
 
@@ -24,10 +25,38 @@ Appendices: [A. GitHub Desktop](#appendix-a-github-desktop) · [B. Other data ta
 1. **Make a GitHub account** at [github.com/signup](https://github.com/signup), with your university email.
 2. **Send your username to the lead data manager**, who adds you to the repo. Accept the email invitation.
 3. **Bookmark the repo:** `https://github.com/oyster-broodstock/predictive-phenotyping`.
+4. **Choose how you'll upload** ([section 5](#5-upload-pick-your-way)) and do that way's one-time setup.
 
-That's all. How it works, in one paragraph: the repo is a shared folder that keeps every version. You never change the official copy (`main`) directly. You upload your files into a **branch** (your own working copy), GitHub opens a **pull request** ("please add my files"), a robot **checks** the files and **comments** with anything to fix, and the data manager **merges** them into `main`. Nothing you do on your branch can break anyone else's data.
+How it works, in one paragraph: the repo is a shared folder that keeps every version. You never change the official copy (`main`) directly. You put your files on a **branch** (your own working copy), open a **pull request** ("please add my files"), a robot **checks** the files and **comments** with anything to fix, and the data manager **merges** them into `main`. Nothing you do on your branch can break anyone else's data.
 
-## 2. What you upload: two things
+## 2. Check your node's setup file
+
+Each node describes its setup **once**, in its node file, instead of on every datasheet: [`metadata/nodes/<NODE>.csv`](../metadata/nodes/) ([ARS](../metadata/nodes/ARS.csv) · [NOAA](../metadata/nodes/NOAA.csv) · [TAMU](../metadata/nodes/TAMU.csv) · [UW](../metadata/nodes/UW.csv) · [VIMS](../metadata/nodes/VIMS.csv) · [HUB](../metadata/nodes/HUB.csv)). Every run takes its plate reader, usual operator, gear, site and oyster source from the row **in force on the day its plates were started** (the row with the latest `valid_from` on or before that day). If the file is out of date, every run uploaded since is labelled wrong.
+
+**When to check:** before every upload, at the start of each production cycle, and whenever anything below changes. The [ID log](../metadata/ID_LOG.md#node-setups) shows every node's rows in one table.
+
+- [ ] Open your node's file on GitHub and look at its **last row**. Does it describe your setup **on the start date of the plates you're uploading**?
+
+  | Column | Should say | Example |
+  |---|---|---|
+  | `node` | Your node, as in the file name | `VIMS` |
+  | `valid_from` | First day this setup was used, `YYYY-MM-DD` | `2026-11-01` |
+  | `operator` | Initials of who usually runs the plates (the Runs tab's `operator` overrides it for one run) | `HS` |
+  | `plate_reader` | Make **and model** (required) | `Thermo Scientific Varioskan LUX` |
+  | `plate_reader_serial` | Serial number | `3020-81234` |
+  | `gain` | Gain, only if the exports don't record it | `NA` |
+  | `gear_type` | What the oysters are held in | `bag`, `upweller`, `tray` |
+  | `site` | Where they are held | `ATL-YRK` |
+  | `oyster_source` | Hatchery, cohort or broodstock line | `VIMS ABC 2026 cohort` |
+  | `notes` | Anything else, or `NA` | `NA` |
+
+- [ ] **Something changed** (a new or borrowed plate reader, a new usual operator, oysters moved to new gear or a new site, a new cohort)? **Add a new row** with the date the change started in `valid_from`. **Don't change the old row**: it still describes the earlier runs.
+- [ ] **Something was never filled in** (`NA`, or a note like "to fill in" or "model to confirm")? Fill it in on the existing row. Correcting missing or wrong information is fine; a *change* of setup is a new row.
+- [ ] Make the change **on your upload's branch**, in the same pull request, or on its own branch named `node/<NODE>-<YYYYMMDD>`. Edit the file in GitHub's ✎ editor or a text editor, **never Excel** (Excel rewrites the dates). Put a value containing a comma in double quotes.
+
+When the node file changes, the robot rebuilds every one of that node's experiments, so their run tables and reports pick up the corrected setup. The SOP's equipment inventory (Appendix B: reader purchase year, service date, software, filters, incubator) is recorded by the site assay lead for the workgroup; the node file needs only the columns above.
+
+## 3. What you upload: two things
 
 Everything for one experiment goes in one folder, `data/<NODE>/<EXPERIMENT_ID>/raw/`, with no folders inside it:
 
@@ -55,11 +84,11 @@ data/VIMS/C1-VIMS-heatpriming/raw/
 
 A bad file (wrong gain, read twice): don't delete it. Add `EXCLUDED` to its name, e.g. `…_P03_T1_EXCLUDED-read-twice.xlsx`. It's kept as a record and skipped.
 
-**2. The datasheet**, `datasheet_<EXPERIMENT_ID>.xlsx`, from the [template](https://github.com/oyster-broodstock/predictive-phenotyping/raw/main/docs/templates/datasheet_TEMPLATE.xlsx). One per experiment ([section 3](#3-fill-in-the-datasheet)).
+**2. The datasheet**, `datasheet_<EXPERIMENT_ID>.xlsx`, from the [template](https://github.com/oyster-broodstock/predictive-phenotyping/raw/main/docs/templates/datasheet_TEMPLATE.xlsx). One per experiment ([section 4](#4-fill-in-the-datasheet)).
 
 Photos, ImageJ outlines, notebook scans and the randomization file go in the experiment's **Drive** folder (`Oyster CAP/03_supporting_data/<NODE>/<EXPERIMENT_ID>/`), not in `raw/`.
 
-## 3. Fill in the datasheet
+## 4. Fill in the datasheet
 
 The datasheet follows the SOP's run worksheet (Appendix A). Its **Start here** tab explains every column, and each column name has a note when you hover over it. **Yellow columns** must be filled in; grey ones are optional. Copy what you wrote on the [field sheet](resazurin_field_sheet.pdf).
 
@@ -80,50 +109,118 @@ Rules that matter:
 - Something went wrong with a well? Put `Y` in `exclude` with a reason; don't delete the row. A run with a problem: `run_qc_flag` `3` (suspect) or `4` (failed) with the reason in `run_notes`.
 - Don't rename the tabs or the columns.
 
-## 4. Upload, step by step
+## 5. Upload: pick your way
 
-On the GitHub website (prefer an app? see [Appendix A](#appendix-a-github-desktop)).
+All three ways do the same thing. Pick the one you're comfortable with and follow only its section:
 
-**Step 1. Put your files in one folder** on your computer: all the plate-reader files and the datasheet.
+| Way | Install anything? | Best for | Instructions |
+|---|---|---|---|
+| 🌐 **GitHub website** | No | Occasional uploads; anyone new to GitHub | [5a. GitHub website](#5a-github-website) |
+| 🖥 **GitHub Desktop** | Yes, a free app | Frequent uploads; people who also run the R notebooks | [5b. GitHub Desktop](#5b-github-desktop) |
+| ⌨️ **Terminal** (`git`) | Git (usually already there on a Mac or Linux) | People who use the command line | [5c. Terminal](#5c-terminal) |
 
-**Step 2. Go to your experiment's folder.** Open the repo → `data` → your node (e.g. `VIMS`).
+Whichever way: one upload = one branch = one pull request, the branch is named `upload/<EXPERIMENT_ID>-<YYYYMMDD>`, and you never work on `main`. Then continue with [5d. After the pull request is open](#5d-after-the-pull-request-is-open).
 
-- **Existing experiment:** open it, then `raw`.
-- **New experiment:** stay in the node folder. On your computer, make a folder named with the experiment ID, put a folder named `raw` (with your files) inside it, and next to `raw` a `README.md` copied from the [experiment README template](templates/experiment_README.md).
+**A new experiment** needs two extra things on the same branch, whichever way you upload:
 
-**Step 3. Upload.** **Add file → Upload files**, drag in your files (or, for a new experiment, the whole experiment folder). Wait until every file is listed. At most 100 files per upload; add the rest in a second batch the same way (see the end of this step).
+- a `README.md` next to `raw/`, copied from the [experiment README template](templates/experiment_README.md);
+- a row in [`metadata/experiments.csv`](../metadata/experiments.csv) (copy the last line and change it; edit it in GitHub's ✎ editor or a text editor, never Excel):
 
-Under **Commit changes**: write `Add C1-VIMS-heatpriming 2026-11-11`, choose **Create a new branch for this commit and start a pull request**, name the branch `upload/<EXPERIMENT_ID>-<YYYYMMDD>`, and click **Propose changes**.
+  | Column | Example |
+  |---|---|
+  | `experiment_id`, `node`, `cycle` | `C1-VIMS-heatpriming`, `VIMS`, `C1` |
+  | `title` | `Heat-primed vs control juveniles, resazurin at 36 °C` |
+  | `assays` | `resazurin_runs;resazurin_reads;measurements` |
+  | `start_date`, `end_date` | `2026-11-11`, `NA` (while it's running) |
+  | `status` | `in_progress` |
+  | `contact_operator_id` | Your initials |
+  | `drive_folder`, `notes` | Link to the Drive folder, or `NA` |
 
-*More files for the same upload later:* on the repo's front page switch the branch menu to your `upload/…` branch, go to the folder, **Add file → Upload files**, and choose **Commit directly to the `upload/…` branch**.
+And if your [node file](#2-check-your-nodes-setup-file) needs a change, make it on the same branch too.
 
-**Step 4. New experiment only: register it** on the same branch. Switch to your branch, open [`metadata/experiments.csv`](../metadata/experiments.csv), click the pencil ✎, copy the last line onto a new line and change it:
+### 5a. GitHub website
 
-| Column | Example |
+Nothing to install.
+
+1. **Put your files in one folder** on your computer: all the plate-reader files and the datasheet.
+2. **Go to your experiment's folder** on GitHub: the repo → `data` → your node (e.g. `VIMS`).
+   - **Existing experiment:** open it, then `raw`.
+   - **New experiment:** stay in the node folder. On your computer, make a folder named with the experiment ID, with a folder named `raw` (holding your files) and the `README.md` inside it.
+3. **Add file → Upload files**, and drag in your files (or, for a new experiment, the whole experiment folder). Wait until every file is listed; check the paths look like `data/VIMS/C1-VIMS-heatpriming/raw/…`. At most 100 files at a time: add the rest as in step 6.
+4. Under **Commit changes**: write `Add C1-VIMS-heatpriming 2026-11-11`, choose **Create a new branch for this commit and start a pull request**, name the branch `upload/<EXPERIMENT_ID>-<YYYYMMDD>`, and click **Propose changes**. The pull request form opens ([5d](#5d-after-the-pull-request-is-open)).
+5. **New experiment, or a node file change:** switch the branch menu (top left of the file list) to your `upload/…` branch, open [`metadata/experiments.csv`](../metadata/experiments.csv) (or your node file), click the pencil ✎, make the change, then **Commit changes… → Commit directly to the `upload/…` branch**.
+6. **More files for the same upload:** switch the branch menu to your `upload/…` branch, go to the folder, **Add file → Upload files**, and choose **Commit directly to the `upload/…` branch**.
+
+### 5b. GitHub Desktop
+
+**Once:** install [GitHub Desktop](https://desktop.github.com) and sign in (**GitHub Desktop → Settings → Accounts**; Windows: **File → Options → Accounts**). Then **File → Clone repository… → GitHub.com** → `oyster-broodstock/predictive-phenotyping` → **Clone**. It lands in `Documents/GitHub/predictive-phenotyping`, a normal folder.
+
+For each upload:
+
+1. **Current Branch** (top middle) → **main** → **Fetch origin** (top right); click **Pull origin** if it appears.
+2. **Current Branch → New Branch**: `upload/<EXPERIMENT_ID>-<YYYYMMDD>` → **Create Branch** → **Publish branch**.
+3. **Repository → Show in Finder** (Windows: **Show in Explorer**). Copy your files into `data/<NODE>/<EXPERIMENT_ID>/raw/` (a new experiment: make the folder, with `raw/` and the `README.md`). Edit `metadata/experiments.csv` or your node file in a text editor if needed.
+4. Back in GitHub Desktop, check every path under **Changes**; untick anything you didn't mean to add (`.DS_Store`, `~$…` Excel lock files).
+5. Bottom left: a summary (`Add C1-VIMS-heatpriming 2026-11-11`) → **Commit to upload/…** → **Push origin**.
+6. **Create Pull Request** (or **Branch → Create Pull Request**): the form opens in your browser ([5d](#5d-after-the-pull-request-is-open)).
+7. The report robot adds a commit to your branch: **Fetch origin → Pull origin** before changing anything else. After merging: switch to **main**, pull, and delete the old branch (**Branch → Delete…**).
+
+To check before opening the pull request, open `pipeline/validate.Rmd` in RStudio and click **Knit**: the same checks as the robot.
+
+| You see | Do |
 |---|---|
-| `experiment_id`, `node`, `cycle` | `C1-VIMS-heatpriming`, `VIMS`, `C1` |
-| `title` | `Heat-primed vs control juveniles, resazurin at 36 °C` |
-| `assays` | `resazurin_runs;resazurin_reads;measurements` |
-| `start_date`, `end_date` | `2026-11-11`, `NA` (while it's running) |
-| `status` | `in_progress` |
-| `contact_operator_id` | Your initials |
-| `drive_folder`, `notes` | Link to the Drive folder, or `NA` |
+| "Push rejected" / "newer commits on the remote" | **Pull origin**, then **Push origin** |
+| You committed to `main` | **Branch → New Branch**, choose **Bring my changes**, push the new branch |
+| Merge conflict | Don't fix it yourself: post the link in Slack |
 
-Then **Commit changes… → Commit directly to the `upload/…` branch**. (Edit this file only in GitHub's ✎ editor or a text editor, never Excel: Excel rewrites every date.) If your node's plate reader, operator or oyster source changed, add a row to [`metadata/nodes/<NODE>.csv`](../metadata/nodes/) the same way, with the date it changed in `valid_from`.
+### 5c. Terminal
 
-**Step 5. Open the pull request.** After Step 3 the form is open (if you closed it: the yellow **Compare & pull request** banner on the front page).
+**Once:** check `git --version` (Mac: if it isn't installed, macOS offers to install the developer tools; Windows: install [Git for Windows](https://git-scm.com/download/win)). Then sign in to GitHub from git, either with the [GitHub CLI](https://cli.github.com) (`gh auth login`, then choose HTTPS) or with an [SSH key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh), and clone the repo:
 
-1. **Title:** `<EXPERIMENT_ID> <what> <date>`, e.g. `C1-VIMS-heatpriming resazurin run 2026-11-11`.
-2. **Description:** answer the few questions already there.
-3. **Create pull request**, and post its link in the project Slack channel.
+```bash
+git config --global user.name "Your Name"            # once per computer
+git config --global user.email "you@university.edu"
+cd ~/Documents/GitHub                                 # or wherever you keep repos
+git clone https://github.com/oyster-broodstock/predictive-phenotyping.git
+```
 
-**Step 6. Read the robot's comment.** Within a few minutes the **Validate data** check posts a comment in the pull request's **Conversation** tab: ✅ all good, ⚠️ passed with warnings to read, or ❌ problems to fix ([section 5](#5-if-the-check-finds-a-problem)). The comment updates itself after every new upload to the branch.
+For each upload:
 
-**Step 7. Look at your data report.** The **Experiment reports** check then adds your data report to the branch. Open the **Files changed** tab, find `data_report_<EXPERIMENT_ID>_<date>.md`, and click **⋯ → View file**. Check that the numbers of plates and oysters are right, the raw-fluorescence figure looks sensible (blanks flat, oysters rising), the temperatures stayed near their target, and the **Resazurin SOP checks** (group size, linear phase, survival) look as expected.
+```bash
+cd ~/Documents/GitHub/predictive-phenotyping
+git switch main && git pull                          # start from the latest main
+git switch -c upload/C1-VIMS-heatpriming-20261111    # your branch
 
-**Step 8. The data manager reviews and merges.** You'll get an email if anything needs changing. Once merged, your data are part of the official dataset.
+mkdir -p data/VIMS/C1-VIMS-heatpriming/raw           # new experiment only (plus its README.md)
+cp ~/Desktop/run_20261111/* data/VIMS/C1-VIMS-heatpriming/raw/
+# new experiment / node change: edit metadata/experiments.csv or metadata/nodes/VIMS.csv in a text editor
 
-## 5. If the check finds a problem
+git status                                           # check the list: only your files
+git add data/VIMS/C1-VIMS-heatpriming metadata/experiments.csv
+git commit -m "Add C1-VIMS-heatpriming 2026-11-11"
+git push -u origin upload/C1-VIMS-heatpriming-20261111
+```
+
+Then open the pull request: follow the link `git push` prints, or run `gh pr create --fill --base main` with the GitHub CLI ([5d](#5d-after-the-pull-request-is-open)). The report robot adds a commit to your branch, so run `git pull` before changing anything else. To check locally first: `Rscript -e 'rmarkdown::render("pipeline/validate.Rmd", output_dir = "outputs/html")'`, then open `outputs/html/validate.html`.
+
+### 5d. After the pull request is open
+
+1. **Title:** `<EXPERIMENT_ID> <what> <date>`, e.g. `C1-VIMS-heatpriming resazurin run 2026-11-11`. **Description:** answer the few questions already there. **Create pull request**, and post its link in the project Slack channel.
+2. **Read the robot's comment.** Within a few minutes the **Validate data** check posts a comment in the pull request's **Conversation** tab: ✅ all good, ⚠️ passed with warnings to read, or ❌ problems to fix ([section 6](#6-if-the-check-finds-a-problem)). It updates itself after every new commit to the branch.
+3. **Look at your data report.** The **Experiment reports** check adds your data report to the branch. Open the **Files changed** tab, find `data_report_<EXPERIMENT_ID>_<date>.md`, and click **⋯ → View file**. Check the numbers of plates and oysters, the raw-fluorescence figure (blanks flat, oysters rising), the temperatures, and the **Resazurin SOP checks** (group size, linear phase, survival).
+4. **The data manager reviews and merges.** You'll get an email if anything needs changing. Once merged, your data are part of the official dataset.
+
+### 5e. Fixing files on your branch
+
+Until the pull request is merged you can replace **your own new files**: fix the file and keep the **same name**.
+
+- 🌐 Website: switch the branch menu to your `upload/…` branch, go to the folder, **Add file → Upload files**, **Commit directly to the `upload/…` branch**. To remove a file: open it → **⋯ → Delete file** → commit to your branch.
+- 🖥 Desktop: **Fetch origin → Pull origin**, replace the file in the repo folder, commit, **Push origin**.
+- ⌨️ Terminal: `git pull`, replace the file, `git add`, `git commit -m "Fix sizes"`, `git push`.
+
+The check reruns by itself and its comment updates.
+
+## 6. If the check finds a problem
 
 **Where to look:** the robot's comment in the pull request's **Conversation** tab. It lists every problem in a table: the file (click it to open the file at that row), the row and column, and what's wrong.
 
@@ -136,7 +233,7 @@ Errors: must be fixed
 | 2 | 20261111_VIMS_juv_36C_P04_T1.xlsx                 | Plate '4' started 20261111 has plate-reader files but no rows on the Wells tab … |
 ```
 
-- **Errors** (❌) stop the merge. Fix the file on your computer and upload it again to the same branch with the **same name** ([Step 3](#4-upload-step-by-step), *More files for the same upload later*). The check reruns and the comment updates by itself.
+- **Errors** (❌) stop the merge. Fix the file on your computer and upload it again to the same branch with the **same name** ([section 5e](#5e-fixing-files-on-your-branch)). The check reruns and the comment updates by itself.
 - **Warnings** (⚠️) don't stop the merge, but read them: fix what you can, and explain anything expected in the pull request description or in `sop_deviations`.
 - **"Errors elsewhere in the repo"** and the folded **"older warnings"** are about files your pull request doesn't touch. Nothing for you to do; post the link in Slack if errors there block your merge.
 - The same list is also on the check's page (**Details** next to *Validate data* → **Summary**), and the **Files changed** tab marks problems next to CSV and text files.
@@ -156,16 +253,18 @@ Errors: must be fixed
 | WARNING `fewer than 3 blank wells` / `Randomization is required` | The SOP asks for 3-8 blanks per plate and randomization: explain any departure in `sop_deviations` |
 | WARNING `plate read(s) have no temperature reading` / `more than 2 °C from their target` | Add the missing temperatures; explain a real excursion in `sop_deviations` |
 | WARNING `plate(s) have no T0 file` | Fine if the first read really was later (e.g. `T0.5`); otherwise rename it `T0` |
-| `Experiment is not registered` | Do [Step 4](#4-upload-step-by-step) |
+| `No node metadata file` / `No row in metadata/nodes/<NODE>.csv is in force for plates started …` | Add your node file, or a row whose `valid_from` is on or before that date ([section 2](#2-check-your-nodes-setup-file)) |
+| WARNING `Your node file's row for these plates … has no …` | Bring your node file up to date ([section 2](#2-check-your-nodes-setup-file)) |
+| `Experiment is not registered` | Add it to `metadata/experiments.csv` ([section 5](#5-upload-pick-your-way)) |
 | `Experiment folder needs a README.md` | Add `README.md` next to `raw/` |
 | `raw/ has no subfolders` / `Only … belong in raw/` | Move the file directly into `raw/`; photos and PDFs go on Drive |
 | `Date must be YYYY-MM-DD` (in `experiments.csv`) | Excel changed the dates: fix them in GitHub's ✎ editor |
-| `Committed raw file was modified` | You changed an already-merged file: undo it and add a `_v2` ([section 6](#6-adding-more-later-and-fixing-mistakes)) |
-| `Missing column` / `Unexpected column` in another table | Paste the template's header row back in ([Appendix B](#appendix-b-other-data-tables)) |
+| `Committed raw file was modified` | You changed an already-merged file: undo it and add a `_v2` ([section 7](#7-adding-more-later-and-fixing-mistakes)) |
+| `Missing column` / `Unexpected column` in another table | Paste the template's header row back in ([Appendix A](#appendix-a-other-data-tables)) |
 
 If the comment says **the pipeline tests failed**, the problem is in the code, not your data: post the link in Slack for the data manager.
 
-## 6. Adding more later, and fixing mistakes
+## 7. Adding more later, and fixing mistakes
 
 Merged files in `raw/` are **never edited**, so there's always a record of what was submitted.
 
@@ -173,7 +272,7 @@ Merged files in `raw/` are **never edited**, so there's always a record of what 
 - **A mistake in a merged datasheet:** upload a **complete** corrected copy with `_v2` on the end (`datasheet_C1-VIMS-heatpriming_v2.xlsx`) on a new branch (e.g. `fix/C1-VIMS-heatpriming-sizes`). The highest version is used; v1 stays as the record. Say in the pull request what changed, and add a line to the experiment README's change log.
 - **A bad plate-reader file that's already merged:** tell the data manager; they mark it `EXCLUDED`.
 
-## 7. Names and IDs
+## 8. Names and IDs
 
 You make **one code**: the experiment ID. Everything else is either your own label or made by the code.
 
@@ -184,23 +283,24 @@ You make **one code**: the experiment ID. Everything else is either your own lab
 | Oyster | Nothing: an oyster is its plate and well. A tagged oyster's tag goes in `tag_id` | |
 | Plate | `P01`, `P02` … for each start date | `P03` |
 | People | Initials | `ASH` |
-| Plate reader, gear, site, oyster source | Once per node in [`metadata/nodes/<NODE>.csv`](../metadata/nodes/) | |
+| Plate reader, gear, site, oyster source | Once per node in [`metadata/nodes/<NODE>.csv`](../metadata/nodes/) ([section 2](#2-check-your-nodes-setup-file)) | |
 | Runs and plate IDs | Made by the code: `{NODE}-RZ-{YYYYMMDD}-{nn}` and `…-P{n}` (plates started the same day at the same temperature are one run) | `VIMS-RZ-20261111-01-P3` |
 | Tissue sample | Pre-printed label `C1-<NODE>-S#####` | `C1-UW-S00412` |
 | Branch / pull request | `upload/<EXPERIMENT_ID>-<YYYYMMDD>` / `<EXPERIMENT_ID> <what> <date>` | `upload/C1-VIMS-heatpriming-20261111` |
 
 Every code in use and the next free one for each node: [ID log](../metadata/ID_LOG.md). How each is built: [`metadata/id_scheme.csv`](../metadata/id_scheme.csv). Never reuse an ID.
 
-## 8. Quick reference
+## 9. Quick reference
 
 | | |
 |---|---|
-| Before the run | [Assay preparation](assay_preparation.md) checklist · print the [field sheet](resazurin_field_sheet.pdf) |
+| Before the run | [SOP](sop/resazurin_SOP.md) · [assay preparation](assay_preparation.md) checklist · print the [field sheet](resazurin_field_sheet.pdf) · [node file](#2-check-your-nodes-setup-file) up to date |
 | Where files go | `data/<NODE>/<EXPERIMENT_ID>/raw/` (no subfolders) |
 | Plate-reader files | `<start date>_<Site>_<Stage>_<Temp>_P<##>_T<hours>.xlsx` |
 | Everything else | `datasheet_<EXPERIMENT_ID>.xlsx` ([template](https://github.com/oyster-broodstock/predictive-phenotyping/raw/main/docs/templates/datasheet_TEMPLATE.xlsx)) |
 | Photos, outlines, scans | Drive: `Oyster CAP/03_supporting_data/<NODE>/<EXPERIMENT_ID>/` |
 | Branch | `upload/<EXPERIMENT_ID>-<YYYYMMDD>` |
+| How to upload | [Website](#5a-github-website) · [GitHub Desktop](#5b-github-desktop) · [Terminal](#5c-terminal) |
 | Problems | The robot's comment in the pull request's **Conversation** tab |
 | No SOP deviations | `none` |
 | QC flags | `1` pass · `2` not checked · `3` suspect · `4` fail · `9` missing (3 and 4 need a reason) |
@@ -209,28 +309,7 @@ Every code in use and the next free one for each node: [ID log](../metadata/ID_L
 
 ---
 
-## Appendix A. GitHub Desktop
-
-For frequent uploads, or if you also run the R notebooks. Install [GitHub Desktop](https://desktop.github.com), sign in, then **File → Clone repository… → GitHub.com** → `oyster-broodstock/predictive-phenotyping` → **Clone** (it lands in `Documents/GitHub/predictive-phenotyping`).
-
-For each upload:
-
-1. **Current Branch → main → Fetch origin** (then **Pull origin** if offered).
-2. **Current Branch → New Branch** `upload/<EXPERIMENT_ID>-<YYYYMMDD>` → **Create Branch** → **Publish branch**.
-3. **Repository → Show in Finder / Explorer**; copy your files into `data/<NODE>/<EXPERIMENT_ID>/raw/` (plus `README.md` and the `experiments.csv` row for a new experiment, in a text editor).
-4. Check the paths under **Changes**; untick anything you didn't mean to add (`.DS_Store`, `~$…` lock files). Write a summary → **Commit to upload/…** → **Push origin**.
-5. **Create Pull Request**, then continue at [Step 5](#4-upload-step-by-step).
-6. The report robot adds a commit to your branch: **Fetch origin → Pull origin** before changing anything else. After merging, switch to `main`, pull, and delete the old branch.
-
-To check before opening the pull request: open `pipeline/validate.Rmd` in RStudio and click **Knit** (same checks as the robot).
-
-| You see | Do |
-|---|---|
-| "Push rejected" / "newer commits on the remote" | **Pull origin**, then **Push origin** |
-| You committed to `main` | **Branch → New Branch**, choose **Bring my changes**, push the new branch |
-| Merge conflict | Don't fix it yourself: post the link in Slack |
-
-## Appendix B. Other data tables
+## Appendix A. Other data tables
 
 Tissue samples, physiology and sizes measured without a resazurin run are uploaded as standard tables in the same `raw/` folder.
 
@@ -239,11 +318,11 @@ Tissue samples, physiology and sizes measured without a resazurin run are upload
 - `NA` for anything not measured (no blank cells); dates `YYYY-MM-DD`; numbers without units; values from [`vocab.csv`](../metadata/vocab.csv) copied exactly (`CTRL`, not `control`); `qc_flag` 3 or 4 with a reason in `notes`.
 - Save as **CSV UTF-8** (Excel: **File → Save As → CSV UTF-8**). Format date and ID columns as **Text** before typing. Check it in a text editor: one header line, one line per record.
 
-## Appendix C. The older upload format
+## Appendix B. The older upload format
 
 Uploads before December 2026 used separate CSV sheets instead of the datasheet. They are still read, and you may still use them: `run_sheet_<EXP>.csv` (Runs), `plate_metadata_<EXP>.csv` (Wells; run details may also be columns here), `sizes_<EXP>.csv` (Sizes; `shell_length_mm` is accepted when no area was measured), `temperature_<EXP>.csv` (Temperatures) and `survival_<EXP>.csv` (Survival), with the same columns as the datasheet's tabs ([CSV templates](templates/)). Plate-reader files named `<YYYYMMDD>_plate<n>_T<hours>.txt` work too.
 
-## Appendix D. GitHub words
+## Appendix C. GitHub words
 
 | Word | Means |
 |---|---|

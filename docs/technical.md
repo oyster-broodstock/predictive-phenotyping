@@ -64,7 +64,7 @@ Everything in `outputs/` except `outputs/html/` (knitted notebooks) is committed
 
 ### 1.1 Build: upload files → runs, reads and measurements
 
-People upload two things into the experiment's `data/<NODE>/<EXP>/raw/` folder, all days together (see the [upload guide](upload_guide.md#2-what-you-upload-two-things)): the plate-reader exports and the datasheet. Its tabs follow the Resazurin SOP v0.1 run worksheet (Appendix A). The column list is kept in one place, `pipeline/tools/make_templates.py`, which writes `docs/templates/datasheet_TEMPLATE.xlsx` (with drop-down lists and column notes) and the CSV templates.
+People upload two things into the experiment's `data/<NODE>/<EXP>/raw/` folder, all days together (see the [upload guide](upload_guide.md#3-what-you-upload-two-things)): the plate-reader exports and the datasheet. Its tabs follow the Resazurin SOP v0.1 run worksheet (Appendix A). The column list is kept in one place, `pipeline/tools/make_templates.py`, which writes `docs/templates/datasheet_TEMPLATE.xlsx` (with drop-down lists and column notes) and the CSV templates.
 
 | File / tab | Name | Holds |
 |---|---|---|
@@ -86,7 +86,7 @@ Column names are matched loosely (`build.Rmd`: `META_ALIASES`, `RUN_FIELDS`, `SI
 3. **Reads the exports** with the parser below, keeps only wells in the sheet, and flags overflow reads, `exclude` wells and oysters marked `damaged` on the Survival tab 4. Read times come from the export headers (converted with the node's time zone), or the date + nominal hours when an export has no clock time.
 4. **Builds measurements** from the Sizes tab (`shell_area_mm2`, `image_file`, `feret_mm` and any lengths): one per oyster well, linked to that well's reads. Oysters need no ID: an untagged oyster's `measurement_id` is its plate and well, `{plate_id}-{well}` (e.g. `UW-RZ-20271021-01-P3-B4`), so any number of oysters works; a tagged oyster's is `{animal_id}-{YYYYMMDD}-{nn}`. `unit_id` is an optional free-text label (nothing is registered). In the processed tables an oyster's `animal_key` is its `animal_id`, or `unit|P{n}-well` when it has a unit, or `P{n}-well` (with the `run_id`, unique).
 
-All dates of an experiment are combined and written to `processed/resazurin_runs_*`, `resazurin_reads_*` and `measurements_*` (dated by the last run). A corrected sheet is uploaded as `..._v2.csv`; the highest version of each sheet is used. The same checks the validator reports on a pull request are in `check_experiment()`. For uploads with a datasheet or run sheet it also checks the SOP: run details the SOP asks for (warning), Y/N and number formats, fewer than 3 blanks on a plate (SOP 9.1, warning), randomization marked N (warning), a temperature at every read of every plate (warning), and Survival rows that match an oyster.
+All dates of an experiment are combined and written to `processed/resazurin_runs_*`, `resazurin_reads_*` and `measurements_*` (dated by the last run). A corrected sheet is uploaded as `..._v2.csv`; the highest version of each sheet is used. The same checks the validator reports on a pull request are in `check_experiment()`. For uploads with a datasheet or run sheet it also checks the SOP: run details the SOP asks for (warning), Y/N and number formats, fewer than 3 blanks on a plate (SOP 9.1, warning), randomization marked N (warning), a temperature at every read of every plate (warning), Survival rows that match an oyster, and a node file row in force that still has empty `operator`, `plate_reader_serial`, `gear_type`, `site` or `oyster_source` or is marked unfinished in its notes (warning, pointing to [upload guide §2](upload_guide.md#2-check-your-nodes-setup-file)).
 
 **Built tables in raw/.** Older experiments whose `resazurin_runs`/`resazurin_reads` tables were made by hand stay readable: `process.Rmd` uses tables in `raw/` for experiments without plate metadata sheets.
 
@@ -395,6 +395,7 @@ predictive-phenotyping/
 │   ├── data_reports/<NODE>/<EXPERIMENT_ID>/   dated summary reports
 │   └── analysis/<NODE>/<EXPERIMENT_ID>/       current tables and figures (your own analyses go in analyses/, not here)
 ├── docs/
+│   ├── sop/                    the SOPs (resazurin_SOP.md), revised by pull request; README.md says how
 │   ├── assay_preparation.md    checklist before a run: plan, reagents, instruments, templates
 │   ├── resazurin_field_sheet.pdf   2-page sheet to print and fill in at the bench (source: field_sheet/)
 │   ├── upload_guide.md         everything for uploaders

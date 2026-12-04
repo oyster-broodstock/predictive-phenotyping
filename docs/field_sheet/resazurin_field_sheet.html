@@ -55,7 +55,7 @@
 <div class="page">
   <header>
     <h1>Oyster CAP resazurin assay: field sheet</h1>
-    <div class="sub">Follows the Resazurin SOP v0.1 (draft). § = SOP section.<br>One sheet per run day. Type it into the datasheet afterwards.</div>
+    <div class="sub">Follows the Resazurin SOP v0.1 (docs/sop/resazurin_SOP.md). § = SOP section.<br>One sheet per run day. Type it into the datasheet afterwards.</div>
   </header>
 
   <div class="grid g3">
@@ -195,9 +195,10 @@
   <h2><span class="n">4</span>Upload (within a week)</h2>
   <div class="two">
     <ol class="steps">
-      <li>Put the plate-reader files and the datasheet in one folder.</li>
-      <li>GitHub: <code>oyster-broodstock/predictive-phenotyping</code> → <b>data</b> → your node → your experiment → <b>raw</b>.<br>New experiment: upload a folder named with the experiment ID containing <code>raw/</code> and a <code>README.md</code>, and add a row to <code>metadata/experiments.csv</code>.</li>
-      <li><b>Add file → Upload files</b>; choose <b>Create a new branch</b>, name it <code>upload/&lt;EXPERIMENT_ID&gt;-&lt;YYYYMMDD&gt;</code>; <b>Propose changes</b>.</li>
+      <li>Check your node file is current (<code>metadata/nodes/&lt;NODE&gt;.csv</code>, upload guide §2).</li>
+      <li>Put the plate-reader files and the datasheet in <code>data/&lt;NODE&gt;/&lt;EXPERIMENT_ID&gt;/raw/</code> on a new branch <code>upload/&lt;EXPERIMENT_ID&gt;-&lt;YYYYMMDD&gt;</code>. Pick your way (upload guide §5):
+        <b>website</b> (Add file → Upload files → Create a new branch), <b>GitHub Desktop</b> (New Branch, copy, Commit, Push) or <b>terminal</b> (<code>git switch -c</code>, <code>add</code>, <code>commit</code>, <code>push</code>).</li>
+      <li>New experiment: also a <code>README.md</code> next to <code>raw/</code> and a row in <code>metadata/experiments.csv</code>.</li>
     </ol>
     <ol class="steps" start="4">
       <li>Open the pull request; title <code>&lt;EXPERIMENT_ID&gt; resazurin run &lt;date&gt;</code>; post the link in Slack.</li>
@@ -221,7 +222,7 @@
     </div>
   </div>
   <div class="spacer"></div>
-  <footer><span>Before the run: assay preparation checklist (docs/assay_preparation.md)</span><span>Page 2 of 2</span></footer>
+  <footer><span>Before the run: assay preparation checklist (docs/assay_preparation.md) · node file current (upload guide §2)</span><span>Page 2 of 2</span></footer>
 </div>
 </body>
 </html>

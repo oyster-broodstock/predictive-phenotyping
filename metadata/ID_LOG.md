@@ -2,7 +2,7 @@
 
 Built by [`pipeline/id_log.Rmd`](../pipeline/id_log.Rmd) from `metadata/` and the data in `data/`, and rebuilt automatically on every pull request. **Don't edit this page**: change the source file named in the *Where it goes* column below.
 
-[← Back to the main page](../README.md) · How IDs are built: [upload guide §7](../docs/upload_guide.md#7-names-and-ids) · [`id_scheme.csv`](id_scheme.csv)
+[← Back to the main page](../README.md) · How IDs are built: [upload guide §8](../docs/upload_guide.md#8-names-and-ids) · [`id_scheme.csv`](id_scheme.csv)
 
 **Contents:** [How to get a new code](#how-to-get-a-new-code) · [Next free codes](#next-free-codes) · [Experiments](#experiments) · [Node setups](#node-setups) · [Families](#families) · [Resazurin runs](#resazurin-runs) · [Reagent lots](#reagent-lots) · [Tissue samples](#tissue-samples)
 
@@ -52,7 +52,7 @@ The next number for each node, after the highest already used. Family numbers 90
 
 ## Node setups
 
-Each node's plate reader, usual operator (initials), gear, site and oyster source, from [`metadata/nodes/`](nodes/). A run uses the row in force on the day its plates were started (latest `valid_from` on or before it); a plate metadata sheet column of the same name overrides it. To change something, **add a row** with a new `valid_from` date, so older runs keep their values.
+Each node's plate reader, usual operator (initials), gear, site and oyster source, from [`metadata/nodes/`](nodes/). A run uses the row in force on the day its plates were started (latest `valid_from` on or before it); the datasheet's Runs tab overrides it for one run. **Check your node's rows before every upload** ([how](../docs/upload_guide.md#2-check-your-nodes-setup-file)). To change something, **add a row** with a new `valid_from` date, so older runs keep their values; fill in missing (`NA`) values on the existing row.
 
 | node | valid_from | operator | plate_reader | plate_reader_serial | gain | gear_type | site | oyster_source | notes |
 |---|---|---|---|---|---|---|---|---|---|

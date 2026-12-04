@@ -649,7 +649,7 @@ mine <- if (length(changed)) {
 } else rep(TRUE, nrow(issues))
 repo <- Sys.getenv("GITHUB_REPOSITORY", ""); sha <- Sys.getenv("HEAD_SHA", Sys.getenv("GITHUB_SHA", ""))
 run_url <- if (nzchar(repo)) sprintf("%s/%s/actions/runs/%s", Sys.getenv("GITHUB_SERVER_URL", "https://github.com"), repo, Sys.getenv("GITHUB_RUN_ID")) else ""
-guide <- if (nzchar(repo)) sprintf("%s/%s/blob/main/docs/upload_guide.md#5-if-the-check-finds-a-problem", Sys.getenv("GITHUB_SERVER_URL", "https://github.com"), repo) else "docs/upload_guide.md"
+guide <- if (nzchar(repo)) sprintf("%s/%s/blob/main/docs/upload_guide.md#6-if-the-check-finds-a-problem", Sys.getenv("GITHUB_SERVER_URL", "https://github.com"), repo) else "docs/upload_guide.md"
 esc <- function(s) gsub("\n", " ", gsub("|", "\\|", s, fixed = TRUE))
 where_cell <- function(i) {
   f <- issues$file[i]; tab <- if (grepl("::", f)) sub("^.*::", "", f) else NA; p <- sub("::[^/]*$", "", f)
@@ -684,7 +684,7 @@ if (length(warn_mine)) md <- c(md, "### Warnings: don't block merging, but pleas
 if (!length(err_ix) && !length(err_other) && !length(warn_mine)) md <- c(md, "Every file in this pull request follows the rules. The data manager will review it next.", "")
 if (length(warn_other)) md <- c(md, sprintf("<details><summary>%d older warning%s about files this pull request doesn't change (nothing to do)</summary>", length(warn_other), if (length(warn_other) > 1) "s" else ""), "",
                                 tab_md(warn_other), "", "</details>", "")
-md <- c(md, sprintf("<sub>Checked %d data file(s) with dictionary %s%s. What each message means and how to fix it: [upload guide, section 5](%s).%s</sub>",
+md <- c(md, sprintf("<sub>Checked %d data file(s) with dictionary %s%s. What each message means and how to fix it: [upload guide, section 6](%s).%s</sub>",
                     n_files, dictionary_version(root), if (nzchar(sha)) paste0(" at commit ", substr(sha, 1, 7)) else "", guide,
                     if (nzchar(run_url)) sprintf(" Full report: [this run](%s) \u2192 Summary \u2192 Artifacts \u2192 validation-report.", run_url) else ""))
 writeLines(enc2utf8(md), comment_file, useBytes = TRUE)   # UTF-8 whatever the session's locale

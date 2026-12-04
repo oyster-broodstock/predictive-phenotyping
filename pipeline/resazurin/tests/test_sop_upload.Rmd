@@ -96,6 +96,12 @@ print(probs)
 check(!any(probs$level == "ERROR"), "no errors")
 check(any(grepl("plate read\\(s\\) have no temperature reading.*20261111 3 T4", probs$message)), "warning: P03 has no temperature at T4")
 check(sum(probs$level == "WARNING") == 1, "no other warnings")
+# a node file row with empty fields gets a warning asking the node to bring it up to date
+nfp <- file.path(tmp, "metadata", "nodes", "VIMS.csv"); keep_nf <- readLines(nfp)
+writeLines(c(keep_nf[1], "VIMS,2026-01-01,ASH,Thermo Fisher Varioskan,NA,NA,bag,NA,VIMS hatchery,TEST"), nfp)
+p2 <- check_experiment(raw, exp_id, tmp)
+check(any(grepl("node file's row for these plates \\(valid_from 2026-01-01\\) has no plate_reader_serial, site", p2$message)), "warning: incomplete node file row")
+writeLines(keep_nf, nfp)
 ```
 
 # Build and process

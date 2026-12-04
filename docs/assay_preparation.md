@@ -1,6 +1,6 @@
 # Assay preparation
 
-Everything to have ready **before** a resazurin run, following the Resazurin SOP (v0.1 draft, 29 Oct 2026; on the project Drive in `02_protocols/`). Work down the lists and tick each box. Section numbers in brackets (§) point to the SOP.
+Everything to have ready **before** a resazurin run, following the [Resazurin SOP](sop/resazurin_SOP.md) (v0.1 draft, 29 Oct 2026). Work down the lists and tick each box. Section numbers in brackets (§) point to the SOP.
 
 [← Back to the main page](../README.md) · Next: [upload guide](upload_guide.md) · Print: [2-page field sheet (PDF)](resazurin_field_sheet.pdf)
 
@@ -12,6 +12,7 @@ Everything to have ready **before** a resazurin run, following the Resazurin SOP
 
 | What | Use it for | Get it |
 |---|---|---|
+| **Resazurin SOP** | The method itself; read it before your first run and after each revision | [Read `resazurin_SOP.md`](sop/resazurin_SOP.md) |
 | **Datasheet** (Excel workbook) | Everything you record about the run: run details, plate map, sizes, temperatures, survival. One per experiment | [⬇ Download `datasheet_TEMPLATE.xlsx`](https://github.com/oyster-broodstock/predictive-phenotyping/raw/main/docs/templates/datasheet_TEMPLATE.xlsx) |
 | **Field sheet** (2 pages) | Print it and fill it in by hand at the bench, then type it into the datasheet | [⬇ Download `resazurin_field_sheet.pdf`](https://github.com/oyster-broodstock/predictive-phenotyping/raw/main/docs/resazurin_field_sheet.pdf) |
 | **Experiment README** | A short description of the experiment, for a new experiment only | [View `experiment_README.md`](templates/experiment_README.md) (open it, then **Copy raw file**) |
@@ -66,7 +67,7 @@ Everything to have ready **before** a resazurin run, following the Resazurin SOP
 
 **Plate reader (§5.3, §7, §9.4)**
 
-- [ ] The reader is listed in your node file, [`metadata/nodes/<NODE>.csv`](../metadata/nodes/) (make and model). A new or borrowed reader: add a row there in your upload.
+- [ ] **Your node file is current** ([how to check](upload_guide.md#2-check-your-nodes-setup-file)): [`metadata/nodes/<NODE>.csv`](../metadata/nodes/) has the right plate reader (make, model, serial), usual operator, gear, site and oyster source for the run date. A new or borrowed reader, new gear or a new cohort: add a row in your upload.
 - [ ] **Qualified** with the common instrument-check samples (§7.2): linearity across the colour range, within-run and between-day CV. Results shared with the workgroup.
 - [ ] A read protocol saved under a standard name, e.g. **`OysterCAP_Resazurin_v1`**: fluorescence, endpoint, **top read, lid off**, excitation **528-530 nm**, emission **590-595 nm** (e.g. 528/20 and 590/20 filters).
 - [ ] **Gain fixed** for every read of the run (**no auto-gain** between time points). Write it down.
@@ -108,7 +109,7 @@ Then run the assay following the SOP (the [field sheet](resazurin_field_sheet.pd
 
 ## Open SOP decisions
 
-The SOP is a draft. These are still open (SOP §15), so record what you did on the datasheet and in `sop_deviations`:
+The SOP is a draft. These are still open (SOP §15), so record what you did on the datasheet and in `sop_deviations`. When the workgroup settles one, edit the [SOP](sop/resazurin_SOP.md) with a pull request ([how](sop/README.md)) and update this list.
 
 | Open item | What to record meanwhile |
 |---|---|

@@ -37,7 +37,7 @@ analyses/
 
 ## The rules
 
-1. **Only read the data. Never change it.** Never edit or save files in `data/`, `pipeline/`, `outputs/` or `metadata/` from your script. If you find a mistake in the data, fix it the normal way ([upload guide §6](../docs/upload_guide.md#6-adding-more-later-and-fixing-mistakes)), so everyone's results pick it up.
+1. **Only read the data. Never change it.** Never edit or save files in `data/`, `pipeline/`, `outputs/` or `metadata/` from your script. If you find a mistake in the data, fix it the normal way ([upload guide §7](../docs/upload_guide.md#7-adding-more-later-and-fixing-mistakes)), so everyone's results pick it up.
 2. **Start from the pipeline's tables, not the raw plate-reader files.** They are already checked and cleaned, so your numbers will match the official data report ([which tables](#which-data-to-start-from)).
 3. **Keep everything for one analysis together** in `analyses/<NODE>/<EXPERIMENT_ID>/`: the `.Rmd`, its results page and an `output/` folder.
 4. **Name scripts after what they do:** short, lowercase, underscores, e.g. `auc_vs_size.Rmd` or `family_ranking_talk.Rmd`. Never reuse a name in the same folder.
@@ -47,7 +47,7 @@ analyses/
 
 ## Make a new analysis, step by step
 
-You need R, RStudio and the repo on your computer, either through GitHub Desktop or the terminal ([upload guide, Appendix A](../docs/upload_guide.md#appendix-a-github-desktop)). Once, in RStudio, run `install.packages(c("rmarkdown", "readxl"))`.
+You need R, RStudio and the repo on your computer, either through GitHub Desktop or the terminal ([upload guide, Appendix A](../docs/upload_guide.md#5b-github-desktop)). Once, in RStudio, run `install.packages(c("rmarkdown", "readxl"))`.
 
 **1. Get the latest version and make a branch.** Name the branch `analysis/<EXPERIMENT_ID>-<topic>`, e.g. `analysis/C1-UW-rzfamilytest-auc-vs-size`.
 

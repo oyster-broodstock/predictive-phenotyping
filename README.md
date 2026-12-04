@@ -8,14 +8,14 @@ The shared home for the Oyster CAP project's resazurin metabolic assays and rela
 
 ## Running a resazurin assay: four steps
 
-Follow the **Resazurin SOP** (v0.1 draft, 29 Oct 2026; on the project Drive in `02_protocols/`). This repo gives you a checklist, a sheet to print, a datasheet to fill in, and the upload steps.
+Follow the **[Resazurin SOP](docs/sop/resazurin_SOP.md)** (v0.1 draft, 29 Oct 2026). The SOP now lives here and is revised on GitHub ([how to propose a change](docs/sop/README.md)). This repo also gives you a checklist, a sheet to print, a datasheet to fill in, and the upload steps.
 
 | | Step | Use |
 |---|---|---|
-| **1** | **Prepare**: plan the run, make the reagents, set up the reader and incubator, download the templates | 📋 [Assay preparation checklist](docs/assay_preparation.md) |
+| **1** | **Prepare**: plan the run, make the reagents, set up the reader and incubator, check your [node file](docs/upload_guide.md#2-check-your-nodes-setup-file), download the templates | 📋 [Assay preparation checklist](docs/assay_preparation.md) |
 | **2** | **Run the assay** and write everything down at the bench | 🖨 [Field sheet (2-page PDF to print)](docs/resazurin_field_sheet.pdf) |
 | **3** | **Record**: export the plate-reader files with the SOP names and type the field sheet into the datasheet | 📊 [Datasheet template (Excel)](https://github.com/oyster-broodstock/predictive-phenotyping/raw/main/docs/templates/datasheet_TEMPLATE.xlsx) |
-| **4** | **Upload** the files on GitHub; a robot checks them and comments on anything to fix | 📘 [Upload guide](docs/upload_guide.md) |
+| **4** | **Upload** the files; a robot checks them and comments on anything to fix. Pick your way: 🌐 [website](docs/upload_guide.md#5a-github-website) · 🖥 [GitHub Desktop](docs/upload_guide.md#5b-github-desktop) · ⌨️ [terminal](docs/upload_guide.md#5c-terminal) | 📘 [Upload guide](docs/upload_guide.md) |
 
 ```
  1. Prepare  →  2. Run the assay  →  3. Plate-reader files     →  4. Upload to a branch  →  Robot comments  →  Data manager
@@ -35,10 +35,12 @@ The pipeline does the rest: it builds the standard tables, corrects for blanks a
 
 | I want to… | Go here |
 |---|---|
+| **Read or revise the SOP** | [Resazurin SOP](docs/sop/resazurin_SOP.md) · [how to revise it](docs/sop/README.md) |
 | **Get ready for a run** | [Assay preparation](docs/assay_preparation.md) |
-| **Upload a run** (first time: start at section 1) | [Upload guide](docs/upload_guide.md) |
-| **Fix a problem the robot found** | [Upload guide §5](docs/upload_guide.md#5-if-the-check-finds-a-problem) |
-| **Add another day, or correct merged data** | [Upload guide §6](docs/upload_guide.md#6-adding-more-later-and-fixing-mistakes) |
+| **Check or update my node's setup** (plate reader, operator, gear, site, oyster source) | [Upload guide §2](docs/upload_guide.md#2-check-your-nodes-setup-file) |
+| **Upload a run** (first time: start at section 1) | [Upload guide](docs/upload_guide.md): on the [website](docs/upload_guide.md#5a-github-website), with [GitHub Desktop](docs/upload_guide.md#5b-github-desktop) or in a [terminal](docs/upload_guide.md#5c-terminal) |
+| **Fix a problem the robot found** | [Upload guide §6](docs/upload_guide.md#6-if-the-check-finds-a-problem) |
+| **Add another day, or correct merged data** | [Upload guide §7](docs/upload_guide.md#7-adding-more-later-and-fixing-mistakes) |
 | **Find a code (experiment, family, run) or get a new one** | [ID log](metadata/ID_LOG.md) |
 | **See the results for an experiment** | [`outputs/data_reports/`](outputs/data_reports/): one report per experiment, with figures |
 | **Analyse the data in R** | [Using the data in R](#using-the-data-in-r) below, and the [analysis guide](analyses/README.md) |
@@ -52,7 +54,7 @@ The pipeline does the rest: it builds the standard tables, corrects for blanks a
 | | **GitHub** (this repo) | **Google Drive** | **Slack** |
 |---|---|---|---|
 | For | The permanent, checked record | Working files and anything that isn't a table | Coordination |
-| Holds | Plate-reader files, datasheets, data tables, code, guides | Photos, ImageJ outlines, notebook scans, randomization files, draft SOPs, large or proprietary instrument files (Gen5 `.xpt`) | Pull request links, questions |
+| Holds | Plate-reader files, datasheets, data tables, code, **SOPs** (drafts and approved versions), guides | Photos, ImageJ outlines, notebook scans, randomization files, large or proprietary instrument files (Gen5 `.xpt`) | Pull request links, questions |
 
 The **experiment ID** (e.g. `C1-VIMS-heatpriming`) ties everything together: the GitHub folder, the Drive folder (`Oyster CAP/03_supporting_data/<NODE>/<EXPERIMENT_ID>/`), the file names and the pull request.
 

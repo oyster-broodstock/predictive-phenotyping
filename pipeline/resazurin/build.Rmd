@@ -484,6 +484,18 @@ check_experiment <- function(dir, exp_id, root = repo_root()) {
   }
   # The SOP v0.1 checks below apply to uploads that use the datasheet (or a run sheet); older uploads are left as they were
   sop_upload <- length(fl$runs) > 0 || length(fl$books) > 0
+  # the node file row(s) these plates use should be complete (upload guide section 2)
+  if (sop_upload && ns$found && any(!is.na(ns$row))) {
+    setup <- read_node_setup(ns$node, root)
+    rr <- unique(na.omit(ns$row))
+    cols <- c("operator", "plate_reader_serial", "gear_type", "site", "oyster_source")
+    empty <- cols[vapply(cols, function(k) any(is.na(setup[[k]][rr])), TRUE)]
+    todo <- any(grepl("(?i)to fill in|to confirm|placeholder", setup$notes[rr], perl = TRUE))
+    if (length(empty) || todo)
+      add("WARNING", file.path(root, nf), paste0("Your node file's row for these plates (valid_from ", paste(setup$valid_from[rr], collapse = ", "), ") ",
+                                                 if (length(empty)) paste0("has no ", paste(empty, collapse = ", ")) else "is marked as unfinished in its notes",
+                                                 ". Check it is current and fill it in (upload guide section 2)"))
+  }
   # SOP-required run details that are still empty after the Runs tab and the node file (the run is flagged 9 until filled in)
   sop_fields <- c(life_stage = "life_stage", temperature_c = "temperature_c", stock_id = "stock_id", solution_batch_id = "solution_batch_id",
                   salinity_ppt = "salinity_ppt", reagent_lot = "resazurin_lot", volume_ul = "volume_ul", gain = "gain",
