@@ -147,8 +147,17 @@ data/VIMS/C1-VIMS-rzpilot/
 #   depth 4: data/<node>/<experiment>/<stage>/<file>   (raw/ and processed/ files; no subfolders)
 PHOTO_DIR <- "size_photos"
 
-# Dates in the metadata files (experiments.csv, nodes/<NODE>.csv) may be written YYYYMMDD (20261111), which Excel
-# leaves alone when it saves a CSV, or YYYY-MM-DD. This returns YYYY-MM-DD for either; anything else is unchanged.
+# Dates that people type (metadata/experiments.csv, metadata/nodes/<NODE>.csv, the datasheet) are written YYYYMMDD
+# (20261111): Excel leaves 8 digits alone when it saves a CSV, but rewrites dashed dates (2026-11-11 -> 11/11/26).
+# valid_yyyymmdd() is the rule the validator applies; as_iso_date() turns them into YYYY-MM-DD for the code and for the
+# built (processed) tables, which keep the dictionary's YYYY-MM-DD.
+valid_yyyymmdd <- function(x) {
+  x <- trimws(as.character(x))
+  ok <- !is.na(x) & grepl("^[0-9]{8}$", x)
+  d <- as.Date(x[ok], "%Y%m%d")
+  ok[ok] <- !is.na(d) & format(d, "%Y%m%d") == x[ok]
+  ok
+}
 as_iso_date <- function(x) {
   x <- trimws(as.character(x))
   x <- sub("^([0-9]{8})\\.0+$", "\\1", x)   # 20261111.0 (a number column saved by Excel)

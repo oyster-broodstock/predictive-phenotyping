@@ -318,8 +318,8 @@ experiments,node,2,Owning node (HUB for cross-node),categorical,,UW | VIMS | TAM
 experiments,cycle,3,Production cycle,categorical,,vocab:cycle,cycle,no,,,,,yes,C1,shared,,,,Proposed,
 experiments,title,4,Human-readable title,string,,,,no,,,,,yes,,shared,,,,Proposed,
 experiments,assays,5,Semicolon list of tables expected,string,,,,no,,,,,yes,resazurin_runs;resazurin_reads,shared,,,,Proposed,
-experiments,start_date,6,Start,date,,YYYY-MM-DD,,no,,,,,yes,20271020,shared,,,,Proposed,"YYYYMMDD (e.g. 20271020) or YYYY-MM-DD: Excel keeps YYYYMMDD as typed when it saves a CSV, but rewrites dashed dates (2026-12-04)"
-experiments,end_date,7,End (NA while running),date,,YYYY-MM-DD,,no,,,,,no,,shared,,,,Proposed,YYYYMMDD or YYYY-MM-DD; NA while running (2026-12-04)
+experiments,start_date,6,Start,date,,YYYYMMDD,,no,,,,,yes,20271020,shared,,,,Proposed,"YYYYMMDD only (e.g. 20271020): Excel keeps 8 digits as typed when it saves a CSV, but rewrites dashed dates (2026-12-04)"
+experiments,end_date,7,End (NA while running),date,,YYYYMMDD,,no,,,,,no,,shared,,,,Proposed,YYYYMMDD only; NA while running (2026-12-04)
 experiments,status,8,Status,categorical,,planned | in_progress | complete,experiments.status,no,,,,,yes,complete,shared,,,,Proposed,
 experiments,contact_operator_id,9,Point of contact: initials (free text; no registration),string,,max 100 chars,,no,,,,100,yes,ASH,shared,,,,Proposed,Was an operator ID until 2026-12-02; operators are no longer registered
 experiments,drive_folder,10,Link to the Drive folder with instrument exports and images,string,,,,no,,,,,no,,shared,,,,Proposed,

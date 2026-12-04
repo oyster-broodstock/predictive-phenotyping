@@ -169,7 +169,7 @@ rename_aliases <- function(df, aliases) {
   df
 }
 
-# Each node's setup: metadata/nodes/<NODE>.csv, one row per period, starting on valid_from (YYYYMMDD or YYYY-MM-DD).
+# Each node's setup: metadata/nodes/<NODE>.csv, one row per period, starting on valid_from (YYYYMMDD).
 # Plate sheet column (run field) <- node file column
 NODE_FIELDS <- c(operator_id = "operator", instrument_id = "plate_reader", instrument_serial = "plate_reader_serial",
                  gain = "gain", gear_type = "gear_type", site = "site", oyster_source = "oyster_source")
@@ -180,7 +180,7 @@ read_node_setup <- function(node, root = repo_root()) {
   if (!file.exists(p)) return(NULL)
   d <- read_sheet(p)
   for (k in NODE_COLS) if (!k %in% names(d)) d[[k]] <- NA_character_
-  d$valid_from <- as_iso_date(d$valid_from)          # YYYYMMDD or YYYY-MM-DD
+  d$valid_from <- as_iso_date(d$valid_from)          # YYYYMMDD -> YYYY-MM-DD for the code
   d$valid_from_date <- as.Date(d$valid_from, "%Y-%m-%d")
   d[order(d$valid_from_date), , drop = FALSE]
 }
@@ -321,7 +321,7 @@ read_run_sheet <- function(path) {
   r$plate <- ifelse(is.na(r$plate), NA_character_, normalize_plate(r$plate))
   r$date <- as_yyyymmdd(r$date)
   for (k in c("solution_prep_date")) r[[k]] <- ifelse(grepl("^[0-9]{5}(\\.0+)?$", r[[k]]),
-                                                      format(as.Date(as.numeric(r[[k]]), origin = "1899-12-30"), "%Y-%m-%d"), r[[k]])
+                                                      format(as.Date(as.numeric(r[[k]]), origin = "1899-12-30"), "%Y%m%d"), r[[k]])
   r
 }
 
@@ -479,8 +479,8 @@ check_experiment <- function(dir, exp_id, root = repo_root()) {
       }
       bad <- !is.na(r$container) & !tolower(r$container) %in% c("plate", "cup")
       if (any(bad)) rflag("ERROR", bad, "container must be plate or cup")
-      bad <- !is.na(r$solution_prep_date) & is.na(as.Date(r$solution_prep_date, "%Y-%m-%d", optional = TRUE))
-      if (any(bad)) rflag("ERROR", bad, "solution_prep_date must be YYYY-MM-DD")
+      bad <- !is.na(r$solution_prep_date) & !valid_yyyymmdd(r$solution_prep_date)
+      if (any(bad)) rflag("ERROR", bad, "solution_prep_date must be YYYYMMDD, e.g. 20261110 (8 digits, no dashes)")
     }
   }
   # The SOP v0.1 checks below apply to uploads that use the datasheet (or a run sheet); older uploads are left as they were
@@ -745,6 +745,7 @@ build_date <- function(date, m, s, exports, excluded, exp_id, sv = NULL) {
     for (k in c("randomized_families", "randomized_loading", "randomized_positions"))
       if (!is.na(run[[k]])) run[[k]] <- if (toupper(trimws(run[[k]])) %in% c("Y", "YES", "TRUE")) "Y" else "N"
     if (!is.na(run$container)) run$container <- tolower(run$container)
+    if (!is.na(run$solution_prep_date)) run$solution_prep_date <- as_iso_date(run$solution_prep_date)   # YYYYMMDD on the datasheet
     # SOP versions are written 0.1; the dictionary stores semver (0.1.0)
     if (grepl("^[0-9]+\\.[0-9]+$", run$protocol_version)) run$protocol_version <- paste0(run$protocol_version, ".0")
     # SOP 6.3: the working solution always holds Pen/Strep + Fungizone; a lot number is enough to say so

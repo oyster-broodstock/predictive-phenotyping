@@ -10,7 +10,7 @@
 | **Node** | |
 | **Contact (initials)** | |
 | **Cycle** | C1 |
-| **Dates** | YYYY-MM-DD to YYYY-MM-DD |
+| **Dates** | YYYYMMDD to YYYYMMDD |
 | **SOP version(s)** | e.g. Resazurin SOP v0.1 |
 | **Status** | planned / in_progress / complete |
 | **Drive folder** | <link to Drive: photos, ImageJ outlines, randomization file, notebook scans> |
@@ -47,4 +47,4 @@ Anything flagged 3 (suspect) or 4 (fail), and why.
 
 ## Change log
 
-- YYYY-MM-DD: v1 submitted (PR #...)
+- YYYYMMDD: v1 submitted (PR #...)

@@ -64,7 +64,7 @@ exp_id <- "C1-ARS-uploadtest"
 # reformatted by Excel in a pull request) is reported by the validator, not mistaken for a broken test.
 ex <- read_csv_text(file.path(tmp, "metadata", "experiments.csv"))[0, ]
 ex <- rbind(ex, data.frame(experiment_id = exp_id, node = "ARS", cycle = "C1", title = "Upload test",
-                           assays = "resazurin_runs;resazurin_reads;measurements", start_date = "2027-10-25", end_date = "2027-10-26",
+                           assays = "resazurin_runs;resazurin_reads;measurements", start_date = "20271025", end_date = "20271026",
                            status = "complete", contact_operator_id = "AB", drive_folder = "NA", notes = "TEST"))
 write_csv_std(ex, file.path(tmp, "metadata", "experiments.csv"))
 raw <- file.path(tmp, "data", "ARS", exp_id, "raw"); dir.create(raw, recursive = TRUE)
@@ -72,8 +72,8 @@ file.copy(file.path(tmp, "docs", "templates", "experiment_README.md"), file.path
 
 # node setup: a new plate reader and operator from 2027-10-26
 writeLines(c("node,valid_from,operator,plate_reader,plate_reader_serial,gain,gear_type,site,oyster_source,notes",
-             "ARS,2027-01-01,AB,Reader One,SN-1,NA,bag,PAC-NET,ARS hatchery,TEST",
-             "ARS,2027-10-26,CD,Reader Two,SN-2,NA,bag,PAC-NET,ARS hatchery,TEST"), file.path(tmp, "metadata", "nodes", "ARS.csv"))
+             "ARS,20270101,AB,Reader One,SN-1,NA,bag,PAC-NET,ARS hatchery,TEST",
+             "ARS,20271026,CD,Reader Two,SN-2,NA,bag,PAC-NET,ARS hatchery,TEST"), file.path(tmp, "metadata", "nodes", "ARS.csv"))
 units <- sprintf("bag %d", 1:3)   # free-text bag labels: optional, not registered anywhere
 write_export <- function(name, t) {
   v <- matrix(round(c(rep(100, 3), 100 * (1 + 0.02 * t * runif(9, 0.5, 1.5))), 2), nrow = 3)   # col 1 blanks
@@ -199,9 +199,17 @@ check(!is.null(st) && grepl("No sample well with this date, plate and well", err
 writeLines(keep, m2f)
 
 nf <- file.path(tmp, "metadata", "nodes", "ARS.csv"); keep_nf <- readLines(nf)
-writeLines(sub("2027-01-01", "2027-10-26", keep_nf[1:2]), nf)
+writeLines(sub("20270101", "20271026", keep_nf[1:2]), nf)
 st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
 check(!is.null(st) && grepl("is in force for plates started 20271025", errors_of(st)), "error: no node file row in force on a plate's start date")
+writeLines(c(keep_nf[1:2], sub("20271026", "2027-10-26", keep_nf[3])), nf)
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("valid_from must be the first day this setup was used, as YYYYMMDD", errors_of(st)), "error: a dashed valid_from (dates are YYYYMMDD only)")
+exf <- file.path(tmp, "metadata", "experiments.csv"); keep_ex <- readLines(exf)
+writeLines(sub("20271025", "10/25/27", keep_ex), exf)   # what Excel does to dates
+st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
+check(!is.null(st) && grepl("Date must be YYYYMMDD", errors_of(st)), "error: an Excel-style date in experiments.csv")
+writeLines(keep_ex, exf)
 writeLines(c(keep_nf, keep_nf[3]), nf)
 st <- render_rmd("pipeline/validate.Rmd", fail_on_errors = TRUE)
 check(!is.null(st) && grepl("Two rows start on the same valid_from", errors_of(st)), "error: two node file rows with the same valid_from")

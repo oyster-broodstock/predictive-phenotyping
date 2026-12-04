@@ -115,6 +115,6 @@ modify_field,resazurin_summary,alive_post_assay,,Alive at the last survival chec
 modify_field,resazurin_metabolism,size_mm,,Size used for normalization (shell area mm2 or shell length mm; see resazurin_summary.size_metric),,,,,,,,Proposed,SOP v0.1 (2026-12-04)
 modify_field,resazurin_metabolism,blank_fold_change,,Mean T0-normalized fold change of the blanks in the same plate (or blank_group) and timepoint (SOP 13.3),,,,,,,,Proposed,SOP v0.1: each blank normalized to its own T0 (2026-12-04)
 add_vocab,resazurin_summary.size_metric,area,,"Projected shell area (mm2), SOP 11",,,,,,,,Proposed,Default under SOP v0.1
-modify_field,measurements,shell_length_mm,,,,,,N,,,,Proposed,"Not required: SOP v0.1 measures projected shell area (shell_area_mm2) instead; length is optional (2026-12-04)"
-modify_field,experiments,start_date,,,,,,,20271020,,,Proposed,"YYYYMMDD (e.g. 20271020) or YYYY-MM-DD: Excel keeps YYYYMMDD as typed when it saves a CSV, but rewrites dashed dates (2026-12-04)"
-modify_field,experiments,end_date,,,,,,,,,,Proposed,"YYYYMMDD or YYYY-MM-DD; NA while running (2026-12-04)"
+modify_field,measurements,shell_length_mm,,,,,,N,,,,Proposed,Not required: SOP v0.1 measures projected shell area (shell_area_mm2) instead; length is optional (2026-12-04)
+modify_field,experiments,start_date,,,,,YYYYMMDD,,20271020,,,Proposed,"YYYYMMDD only (e.g. 20271020): Excel keeps 8 digits as typed when it saves a CSV, but rewrites dashed dates (2026-12-04)"
+modify_field,experiments,end_date,,,,,YYYYMMDD,,,,,Proposed,YYYYMMDD only; NA while running (2026-12-04)

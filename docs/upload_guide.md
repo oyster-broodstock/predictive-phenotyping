@@ -158,7 +158,7 @@ Nothing to install.
    - **Existing experiment:** open it, then `raw`.
    - **New experiment:** stay in the node folder. On your computer, make a folder named with the experiment ID, with a folder named `raw` (holding your files) and the `README.md` inside it.
 3. **Add file → Upload files**, and drag in your files (or, for a new experiment, the whole experiment folder). Wait until every file is listed; check the paths look like `data/VIMS/C1-VIMS-heatpriming/raw/…`. At most 100 files at a time: add the rest as in step 6.
-4. Under **Commit changes**: write `Add C1-VIMS-heatpriming 2026-11-11`, choose **Create a new branch for this commit and start a pull request**, name the branch `upload/<EXPERIMENT_ID>-<YYYYMMDD>`, and click **Propose changes**. The pull request form opens ([5d](#5d-after-the-pull-request-is-open)).
+4. Under **Commit changes**: write `Add C1-VIMS-heatpriming 20261111`, choose **Create a new branch for this commit and start a pull request**, name the branch `upload/<EXPERIMENT_ID>-<YYYYMMDD>`, and click **Propose changes**. The pull request form opens ([5d](#5d-after-the-pull-request-is-open)).
 5. **New experiment, or a node file change:** switch the branch menu (top left of the file list) to your `upload/…` branch, open [`metadata/experiments.csv`](../metadata/experiments.csv) (or your node file), click the pencil ✎, make the change, then **Commit changes… → Commit directly to the `upload/…` branch**.
 6. **More files for the same upload:** switch the branch menu to your `upload/…` branch, go to the folder, **Add file → Upload files**, and choose **Commit directly to the `upload/…` branch**.
 
@@ -172,7 +172,7 @@ For each upload:
 2. **Current Branch → New Branch**: `upload/<EXPERIMENT_ID>-<YYYYMMDD>` → **Create Branch** → **Publish branch**.
 3. **Repository → Show in Finder** (Windows: **Show in Explorer**). Copy your files into `data/<NODE>/<EXPERIMENT_ID>/raw/` (a new experiment: make the folder, with `raw/` and the `README.md`). Edit `metadata/experiments.csv` or your node file in a text editor if needed.
 4. Back in GitHub Desktop, check every path under **Changes**; untick anything you didn't mean to add (`.DS_Store`, `~$…` Excel lock files).
-5. Bottom left: a summary (`Add C1-VIMS-heatpriming 2026-11-11`) → **Commit to upload/…** → **Push origin**.
+5. Bottom left: a summary (`Add C1-VIMS-heatpriming 20261111`) → **Commit to upload/…** → **Push origin**.
 6. **Create Pull Request** (or **Branch → Create Pull Request**): the form opens in your browser ([5d](#5d-after-the-pull-request-is-open)).
 7. The report robot adds a commit to your branch: **Fetch origin → Pull origin** before changing anything else. After merging: switch to **main**, pull, and delete the old branch (**Branch → Delete…**).
 
@@ -208,7 +208,7 @@ cp ~/Desktop/run_20261111/* data/VIMS/C1-VIMS-heatpriming/raw/
 
 git status                                           # check the list: only your files
 git add data/VIMS/C1-VIMS-heatpriming metadata/experiments.csv
-git commit -m "Add C1-VIMS-heatpriming 2026-11-11"
+git commit -m "Add C1-VIMS-heatpriming 20261111"
 git push -u origin upload/C1-VIMS-heatpriming-20261111
 ```
 
@@ -216,7 +216,7 @@ Then open the pull request: follow the link `git push` prints, or run `gh pr cre
 
 ### 5d. After the pull request is open
 
-1. **Title:** `<EXPERIMENT_ID> <what> <date>`, e.g. `C1-VIMS-heatpriming resazurin run 2026-11-11`. **Description:** answer the few questions already there. **Create pull request**, and post its link in the project Slack channel.
+1. **Title:** `<EXPERIMENT_ID> <what> <date>`, e.g. `C1-VIMS-heatpriming resazurin run 20261111`. **Description:** answer the few questions already there. **Create pull request**, and post its link in the project Slack channel.
 2. **Read the robot's comment.** Within a few minutes the **Validate data** check posts a comment in the pull request's **Conversation** tab: ✅ all good, ⚠️ passed with warnings to read, or ❌ problems to fix ([section 6](#6-if-the-check-finds-a-problem)). It updates itself after every new commit to the branch.
 3. **Look at your data report.** The **Experiment reports** check adds your data report to the branch. Open the **Files changed** tab, find `data_report_<EXPERIMENT_ID>_<date>.md`, and click **⋯ → View file**. Check the numbers of plates and oysters, the raw-fluorescence figure (blanks flat, oysters rising), the temperatures, and the **Resazurin SOP checks** (group size, linear phase, survival).
 4. **The data manager reviews and merges.** You'll get an email if anything needs changing. Once merged, your data are part of the official dataset.

@@ -175,13 +175,13 @@ check_table <- function(path, table) {
     bad <- switch(s$type,
       decimal  = v & is.na(suppressWarnings(as.numeric(x))),
       integer  = v & !grepl("^-?[0-9]+$", x),
-      date     = v & !valid_date(if (startsWith(path, "metadata/")) as_iso_date(x) else x),
+      date     = v & !(if (startsWith(path, "metadata/")) valid_yyyymmdd(x) else valid_date(x)),
       datetime = v & !valid_datetime(x),
       boolean  = v & !x %in% c("TRUE", "FALSE"),
       rep(FALSE, length(x)))
     msg <- switch(s$type,
       decimal = "Not a number (use . as decimal separator, no units in cells)", integer = "Not a whole number",
-      date = if (startsWith(path, "metadata/")) "Date must be YYYYMMDD, e.g. 20261111 (YYYY-MM-DD also works, but Excel changes dashed dates when it saves a CSV)" else "Date must be YYYY-MM-DD", datetime = "Datetime must be ISO 8601 with offset, e.g. 2027-10-21T09:00:00-07:00",
+      date = if (startsWith(path, "metadata/")) "Date must be YYYYMMDD: 8 digits, no dashes or slashes, e.g. 20261111 (if Excel turned it into 11/11/26, retype it)" else "Date must be YYYY-MM-DD", datetime = "Datetime must be ISO 8601 with offset, e.g. 2027-10-21T09:00:00-07:00",
       boolean = "Must be TRUE or FALSE", "")
     add_rows("ERROR", path, f, msg, rown[bad])
     if (nzchar(s$vocab)) {
@@ -237,7 +237,7 @@ for (t in registry_tables) {
 }
 experiments <- reg$experiments
 if (!is.null(experiments)) {
-  # start_date / end_date may be YYYYMMDD or YYYY-MM-DD; compare them as YYYY-MM-DD
+  # start_date / end_date are YYYYMMDD; compare them as YYYY-MM-DD
   for (k in intersect(c("start_date", "end_date"), names(experiments))) experiments[[k]] <- as_iso_date(experiments[[k]])
   done_no_end <- experiments$status == "complete" & is_na(experiments$end_date)
   add_rows("ERROR", "metadata/experiments.csv", "end_date", "Experiment marked complete but has no end_date",
@@ -248,7 +248,7 @@ if (!is.null(experiments)) {
 
 # Node metadata files
 
-Each node describes its setup once, in `metadata/nodes/<NODE>.csv`: one row per period, starting on `valid_from` (YYYY-MM-DD), with the plate reader (required), its serial number, gain, the usual operator's initials, gear type, site and oyster source. A run uses the row in force on the day its plates were started; a column of the same name in the plate metadata sheet overrides it. Whether an experiment has a node file with a row in force is checked with the experiment's sheets, below.
+Each node describes its setup once, in `metadata/nodes/<NODE>.csv`: one row per period, starting on `valid_from` (YYYYMMDD), with the plate reader (required), its serial number, gain, the usual operator's initials, gear type, site and oyster source. A run uses the row in force on the day its plates were started; a column of the same name in the plate metadata sheet overrides it. Whether an experiment has a node file with a row in force is checked with the experiment's sheets, below.
 
 ```{r node-files}
 node_dir <- file.path(root, "metadata", "nodes")
@@ -266,9 +266,9 @@ for (f in list.files(node_dir, full.names = TRUE)) {
   if ("node" %in% names(d)) add_rows("ERROR", p, "node", paste0("node must be ", nm, " (the file name)"), rows[d$node != nm])
   if ("valid_from" %in% names(d)) {
     vf <- as_iso_date(d$valid_from)
-    bad <- !valid_date(vf)
-    add_rows("ERROR", p, "valid_from", paste0("valid_from must be the first day this setup was used, as YYYYMMDD, e.g. 20261101",
-                                              " (YYYY-MM-DD also works, but Excel changes dashed dates when it saves a CSV)"), rows[bad])
+    bad <- !valid_yyyymmdd(d$valid_from)
+    add_rows("ERROR", p, "valid_from", paste0("valid_from must be the first day this setup was used, as YYYYMMDD: 8 digits, no dashes or slashes, e.g. 20261101",
+                                              " (if Excel turned it into 11/1/26, retype it)"), rows[bad])
     add_rows("ERROR", p, "valid_from", "Two rows start on the same valid_from date", rows[duplicated(vf)])
   }
   if ("plate_reader" %in% names(d)) add_rows("ERROR", p, "plate_reader", "plate_reader is required (make and model, e.g. Agilent BioTek Synergy HTX)", rows[is_na(d$plate_reader) | is_blank(d$plate_reader)])

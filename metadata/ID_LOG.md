@@ -36,7 +36,7 @@ The next number for each node, after the highest already used. Family numbers 90
 
 ## Experiments
 
-10 registered, in [`experiments.csv`](experiments.csv).
+11 registered, in [`experiments.csv`](experiments.csv).
 
 | experiment_id | node | title | status | start_date | end_date | contact |
 |---|---|---|---|---|---|---|
@@ -44,6 +44,7 @@ The next number for each node, after the highest already used. Family numbers 90
 | C1-HUB-ring1 | HUB | Cycle 1 resazurin ring trial RT-C1-1 (MOCK) | complete | 2028-02-15 | 2028-02-15 | HUB-OP01 |
 | C1-NOAA-rzpilot | NOAA | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-23 | 2027-10-23 | NOAA-OP04 |
 | C1-TAMU-rzpilot | TAMU | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-19 | 2027-10-19 | TAMU-OP04 |
+| C1-UW-bobbyqc | UW | MOCK: test of the upload instructions and QC (resazurin at 20 and 36 C) | complete | 2026-12-03 | 2026-12-03 | SR |
 | C1-UW-rzfamilytest | UW | TEST: resazurin across families | complete | 2025-09-03 | 2025-09-04 | UW-OP01 |
 | C1-UW-rzpilot | UW | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-21 | 2027-10-21 | UW-OP04 |
 | C1-UW-rzqctest | UW | MOCK: test of the upload instructions and QC (resazurin at 20 and 36 C) | complete | 2026-12-03 | 2026-12-03 | SR |
@@ -123,10 +124,10 @@ Each node's plate reader, usual operator (initials), gear, site and oyster sourc
 | C1-TAMU-F003 | 5 | C1-TAMU-rzpilot |
 | C1-TAMU-F004 | 3 | C1-TAMU-rzpilot |
 | C1-TAMU-F005 | 2 | C1-TAMU-rzpilot |
-| C1-UW-F001 | 10 | C1-UW-rzqctest |
-| C1-UW-F002 | 10 | C1-UW-rzqctest |
-| C1-UW-F003 | 10 | C1-UW-rzqctest |
-| C1-UW-F004 | 10 | C1-UW-rzqctest |
+| C1-UW-F001 | 20 | C1-UW-bobbyqc, C1-UW-rzqctest |
+| C1-UW-F002 | 20 | C1-UW-bobbyqc, C1-UW-rzqctest |
+| C1-UW-F003 | 20 | C1-UW-bobbyqc, C1-UW-rzqctest |
+| C1-UW-F004 | 20 | C1-UW-bobbyqc, C1-UW-rzqctest |
 | C1-VIMS-F001 | 5 | C1-VIMS-rzpilot |
 | C1-VIMS-F002 | 4 | C1-VIMS-rzpilot |
 | C1-VIMS-F003 | 4 | C1-VIMS-rzpilot |
@@ -152,7 +153,7 @@ Built by the code from each experiment's plate metadata sheet (one per start dat
 | UW-RZ-20261202-01 | C1-UW-bobbyqc | 2026-12-02 | 20 |  | Agilent BioTek Synergy HTX | R-26-014A | 9 |
 | UW-RZ-20261202-02 | C1-UW-bobbyqc | 2026-12-02 | 36 |  | Agilent BioTek Synergy HTX | R-26-014A | 9 |
 | UW-RZ-20261203-01 | C1-UW-rzqctest | 2026-12-03 | 20 |  | Agilent BioTek Synergy HTX | R-26-014B | 9 |
-| UW-RZ-20261203-02 | C1-UW-rzqctest | 2026-12-03 | 36 |  | Agilent BioTek Synergy HTX | R-26-014B | 3 |
+| UW-RZ-20261203-02 | C1-UW-rzqctest | 2026-12-03 | 36 |  | Agilent BioTek Synergy HTX | R-26-014B | 9 |
 | TAMU-RZ-20271019-01 | C1-TAMU-rzpilot | 2027-10-19 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
 | VIMS-RZ-20271020-01 | C1-VIMS-rzpilot | 2027-10-20 | 20 |  | Thermo Scientific (model to confirm; writes SkanIt exports) | R-27-001A | 3 |
 | UW-RZ-20271021-01 | C1-UW-rzpilot | 2027-10-21 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |

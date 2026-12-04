@@ -21,7 +21,7 @@ def put(tab, rows):
 date = "20261111"
 shared = dict(date=date, temperature_c=36, life_stage="juvenile", species="CVIR", container="plate", sop_version="0.1",
               operator="ASH", resazurin_lot="MKCT1234", stock_id="STK-2026-01", solution_batch_id="WS-20261110-A",
-              solution_prep_date="2026-11-10", salinity_ppt=24, solution_temp_c=4.5, dmso_lot="SHBQ5678",
+              solution_prep_date="20261110", salinity_ppt=24, solution_temp_c=4.5, dmso_lot="SHBQ5678",
               antibiotic_lot="2512345", volume_ul=1000, read_protocol="OysterCAP_Resazurin_v1", excitation_nm=530,
               emission_nm=590, excitation_bandwidth_nm=20, emission_bandwidth_nm=20, gain=50, incubator_id="INC-2",
               logger_id="HOBO-07", randomized_families="Y", randomized_loading="Y", randomized_positions="Y",

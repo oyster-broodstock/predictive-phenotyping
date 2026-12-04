@@ -102,7 +102,7 @@ writeBin(as.raw(1:200), file.path(dirname(raw), "size_photos", "P01_A2.jpg"))
 check(!any(grepl("size_photos", list_data_files(tmp)$path)), "size_photos/ is skipped by the inventory (so never checked)")
 # a node file row with empty fields gets a warning asking the node to bring it up to date
 nfp <- file.path(tmp, "metadata", "nodes", "VIMS.csv"); keep_nf <- readLines(nfp)
-writeLines(c(keep_nf[1], "VIMS,2026-01-01,ASH,Thermo Fisher Varioskan,NA,NA,bag,NA,VIMS hatchery,TEST"), nfp)
+writeLines(c(keep_nf[1], "VIMS,20260101,ASH,Thermo Fisher Varioskan,NA,NA,bag,NA,VIMS hatchery,TEST"), nfp)
 p2 <- check_experiment(raw, exp_id, tmp)
 check(any(grepl("node file's row for these plates \\(valid_from 2026-01-01\\) has no plate_reader_serial, site", p2$message)), "warning: incomplete node file row")
 writeLines(keep_nf, nfp)

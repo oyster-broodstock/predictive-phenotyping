@@ -1,10 +1,10 @@
-<!-- Title: <EXPERIMENT_ID> <what> <date>, e.g. C1-VIMS-heatpriming resazurin run 2026-11-11
+<!-- Title: <EXPERIMENT_ID> <what> <date>, e.g. C1-VIMS-heatpriming resazurin run 20261111
      Help: docs/upload_guide.md. Adding an analysis script instead of data? Replace everything below with what it does and where it is. -->
 
 ## What is in this upload
 
 - **Experiment ID:** <!-- e.g. C1-VIMS-heatpriming -->
-- **Plates and dates:** <!-- e.g. 6 plates started 2026-11-11, 9 reads each -->
+- **Plates and dates:** <!-- e.g. 6 plates started 20261111, 9 reads each -->
 - **Deviations from the SOP:** <!-- copy sop_deviations from the Runs tab, or write: none -->
 - **Drive folder** (photos, ImageJ outlines, randomization file): <!-- link -->
 - **Anything the reviewer should know:** <!-- e.g. plate P04 read twice at T1, file marked EXCLUDED; or a correction (_v2) and why -->
