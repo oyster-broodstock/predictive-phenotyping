@@ -1,8 +1,8 @@
 # Data report: C1-VIMS-tumbledemo
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 7614136
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 2964e07
 
-**C1-VIMS-tumbledemo** (VIMS node) has 50 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261112), 12 plate(s) and 99 animal(s) analysed. Validation: **0 error(s)**, 2 warning(s) for this experiment. ANOVA on AUC (corrected_fc): temp_c (between plates) F = 1.87, p = 0.214; tumbled (between plates) F = 0.4719, p = 0.514; temp_c:tumbled (between plates) F = 0.2442, p = 0.636; tumbled (within plates) F = 7.023, p = 0.010; temp_c:tumbled (within plates) F = 0.07288, p = 0.788.
+**C1-VIMS-tumbledemo** (VIMS node) has 50 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261112), 12 plate(s) and 99 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (corrected_fc): temp_c (between plates) F = 1.87, p = 0.214; tumbled (between plates) F = 0.4719, p = 0.514; temp_c:tumbled (between plates) F = 0.2442, p = 0.636; tumbled (within plates) F = 7.023, p = 0.010; temp_c:tumbled (within plates) F = 0.07288, p = 0.788.
 
 > **Note:** No shell sizes, so results use the blank-corrected fold change (`corrected_fc`), not size-normalized metabolism.
 
@@ -41,10 +41,7 @@ Experiment README: [README.md](../../../../data/VIMS/C1-VIMS-tumbledemo/README.m
 
 ## Validation
 
-| level | file | row | field | message |
-|---|---|---|---|---|
-| WARNING | data/VIMS/C1-VIMS-tumbledemo/raw |  |  | No size sheet (sizes_C1-VIMS-tumbledemo.csv): results will not be normalized by shell size |
-| WARNING | data/VIMS/C1-VIMS-tumbledemo/raw/20261112_plate9_T1.xlsx |  |  | 1 plate(s) have no T0 file, so their first read is used as the baseline (20261112 plate 9: T1). If the first read really was at 0 h, rename it T0 |
+All checks passed for this experiment.
 
 ## Resazurin runs
 

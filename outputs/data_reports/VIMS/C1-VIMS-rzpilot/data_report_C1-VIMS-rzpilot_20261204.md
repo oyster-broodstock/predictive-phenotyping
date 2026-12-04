@@ -1,6 +1,6 @@
 # Data report: C1-VIMS-rzpilot
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 7614136
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 2964e07
 
 **C1-VIMS-rzpilot** (VIMS node) has 9 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271020), 1 plate(s) and 20 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): priming_treatment F = 0.709, p = 0.414; family_id F = 0.8605, p = 0.511.
 

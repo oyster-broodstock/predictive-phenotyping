@@ -1,8 +1,8 @@
 # Data report: C1-TAMU-rzpilot
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 7614136
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 2964e07
 
-**C1-TAMU-rzpilot** (TAMU node) has 9 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271019), 1 plate(s) and 19 animal(s) analysed. Validation: **0 error(s)**, 1 warning(s) for this experiment. ANOVA on AUC (metabolism): priming_treatment F = 0.3251, p = 0.578; family_id F = 5.373, p = 0.009.
+**C1-TAMU-rzpilot** (TAMU node) has 9 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271019), 1 plate(s) and 19 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): priming_treatment F = 0.3251, p = 0.578; family_id F = 5.373, p = 0.009.
 
 > **Note:** 1 plate/timepoint(s) averaged more than 2 °C from their target incubation temperature (see Incubation temperatures).
 
@@ -42,9 +42,7 @@ Experiment README: [README.md](../../../../data/TAMU/C1-TAMU-rzpilot/README.md)
 
 ## Validation
 
-| level | file | row | field | message |
-|---|---|---|---|---|
-| WARNING | data/TAMU/C1-TAMU-rzpilot/raw/temperature_C1-TAMU-rzpilot.csv |  |  | 1 plate/timepoint(s) averaged more than 2 °C from their target temperature: 20271019 1 T3 22.5 °C (target 20) |
+All checks passed for this experiment.
 
 ## Resazurin runs
 

@@ -1,6 +1,6 @@
 # Data report: C1-NOAA-rzpilot
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 7614136
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 2964e07
 
 **C1-NOAA-rzpilot** (NOAA node) has 11 raw file(s), with 1 resazurin run(s) started on 1 date(s) (20271023), 1 plate(s) and 20 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): priming_treatment F = 0.6376, p = 0.443; family_id F = 0.299, p = 0.950.
 

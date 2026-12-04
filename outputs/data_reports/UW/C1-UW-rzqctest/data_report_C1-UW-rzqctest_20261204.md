@@ -1,8 +1,8 @@
 # Data report: C1-UW-rzqctest
 
-2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 7614136
+2026-12-04 · made by `pipeline/experiment_report.Rmd` · dictionary v0.1+amendments · rz-pipeline v2.0.0 · commit 2964e07
 
-**C1-UW-rzqctest** (UW node) has 14 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261203), 2 plate(s) and 39 animal(s) analysed. Validation: **0 error(s)**, 1 warning(s) for this experiment. ANOVA on AUC (metabolism): temp_c F = 67.54, p = <0.001; treatment F = 1.307, p = 0.261; family_id F = 2.004, p = 0.133.
+**C1-UW-rzqctest** (UW node) has 14 raw file(s), with 2 resazurin run(s) started on 1 date(s) (20261203), 2 plate(s) and 39 animal(s) analysed. Validation: **0 error(s)**, 0 warning(s) for this experiment. ANOVA on AUC (metabolism): temp_c F = 67.54, p = <0.001; treatment F = 1.307, p = 0.261; family_id F = 2.004, p = 0.133.
 
 > **Note:** Each `temp_c` group was on its own plate, so group and plate effects can't be separated. The tests treat animals as replicates; a difference could come from the plate rather than the treatment.
 > **Note:** 1 plate/timepoint(s) averaged more than 2 °C from their target incubation temperature (see Incubation temperatures).
@@ -43,9 +43,7 @@ Experiment README: [README.md](../../../../data/UW/C1-UW-rzqctest/README.md)
 
 ## Validation
 
-| level | file | row | field | message |
-|---|---|---|---|---|
-| WARNING | data/UW/C1-UW-rzqctest/raw/temperature_C1-UW-rzqctest.csv |  |  | 1 plate/timepoint(s) averaged more than 2 °C from their target temperature: 20261203 2 T3 33.4 °C (target 36) |
+All checks passed for this experiment.
 
 ## Resazurin runs
 
