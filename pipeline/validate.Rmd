@@ -7,7 +7,6 @@ output:
     code_folding: hide
 params:
   base: ""
-  allow_raw_changes: FALSE
 ---
 
 This notebook checks every data file in the repo against the Oyster CAP data dictionary. All rules come from `metadata/`: `data_dictionary.csv`, `tables.csv`, `vocab.csv`, the experiment registry and the node metadata files. Those files are built from the EC-reviewed workbook by `pipeline/tools/build_dictionary.py`. The **[Result](#result)** section at the end lists every problem, with file, row and column.
@@ -23,8 +22,7 @@ This notebook checks every data file in the repo against the Oyster CAP data dic
 
 **Parameters**
 
-- `base`: a git ref such as `origin/main`. When set, any already-committed file in a `raw/` folder that was changed, renamed or deleted relative to `base` is an error. Raw data are write-once.
-- `allow_raw_changes`: when `TRUE`, or when the PR has the `raw-change-approved` label, those changes are reported as warnings instead.
+- `base`: a git ref such as `origin/main`. When set, a file in a `raw/` folder that was deleted relative to `base` is reported as a warning, and the pull-request comment lists the problems in the files changed since `base` first. Raw files may be corrected in place: git keeps every version.
 
 ERRORs fail the check; WARNINGs are reported but don't fail it.
 
@@ -519,27 +517,23 @@ for (t in failed_tables)
 ```
 
 
-# Raw files are write-once
+# Deleted raw files
 
-```{r write-once}
+Files in `raw/` may be corrected or renamed in place: git keeps every earlier version, so nothing is lost (see a file's **History** on GitHub). When `base` is set, a raw file that a pull request **deletes** is reported as a warning, so a reviewer can check that the deletion was meant.
+
+```{r raw-deletions}
 if (!is.null(base_ref)) {
-  allow <- isTRUE(params$allow_raw_changes) || tolower(Sys.getenv("ALLOW_RAW_CHANGES", "false")) == "true"
-  diff <- tryCatch(system2("git", c("-C", shQuote(root), "diff", "--name-status", "--no-renames",
+  diff <- tryCatch(system2("git", c("-C", shQuote(root), "diff", "--name-status", "--find-renames",
                                    paste0(base_ref, "...HEAD"), "--", "data"), stdout = TRUE, stderr = TRUE),
                    error = function(e) character())
   status <- attr(diff, "status")
   if (!is.null(status) && status != 0) {
-    warn("(git)", paste("Could not compare with", base_ref, "- raw-file immutability not checked"))
+    warn("(git)", paste("Could not compare with", base_ref, "- deleted raw files not checked"))
   } else {
     for (line in diff) {
       st <- substr(line, 1, 1); p <- sub("^[A-Z][0-9]*\t", "", line)
-      if (st %in% c("M", "D") && grepl("^data/[^/]+/[^/]+/raw/", p)) {
-        msg <- paste0("Committed raw file was ", if (st == "M") "modified" else "deleted or renamed",
-                      ". Raw files are write-once: for a correction, add a new _v{n+1} file instead. If this change is intended",
-                      " (e.g. renaming a misnamed export), a maintainer adds the 'raw-change-approved' label to the pull request",
-                      " and this becomes a warning")
-        if (allow) warn(p, paste(msg, "(allowed by the 'raw-change-approved' label)")) else err(p, msg)
-      }
+      if (st == "D" && grepl("^data/[^/]+/[^/]+/raw/", p))
+        warn(p, "Raw file deleted: its data are no longer in the dataset (git keeps the old copy). Fine if that was intended")
     }
   }
 }

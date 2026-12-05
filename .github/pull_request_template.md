@@ -7,7 +7,7 @@
 - **Plates and dates:** <!-- e.g. 6 plates started 20261111, 9 reads each -->
 - **Deviations from the SOP:** <!-- copy sop_deviations from the Runs tab, or write: none -->
 - **Drive folder** (photos, ImageJ outlines, randomization file): <!-- link -->
-- **Anything the reviewer should know:** <!-- e.g. plate P04 read twice at T1, file marked EXCLUDED; or a correction (_v2) and why -->
+- **Anything the reviewer should know:** <!-- e.g. plate P04 read twice at T1, file marked EXCLUDED; or which merged file you corrected, and why -->
 
 ## Checklist
 

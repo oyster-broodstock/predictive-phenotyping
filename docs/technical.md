@@ -69,7 +69,7 @@ People upload two things into the experiment's `data/<NODE>/<EXP>/raw/` folder, 
 | File / tab | Name | Holds |
 |---|---|---|
 | Plate-reader exports | `<YYYYMMDD>_..._P<##>_T<hours>.<xlsx/csv/txt>` (SOP 9.7) or `<YYYYMMDD>_plate<n>_T<hours>.<ext>`; date = the day the plate was started | One plate at one timepoint |
-| Datasheet | `datasheet_<EXP>.xlsx` (several are combined; `_v2` replaces `_v1`). Each tab is read as a sheet (`file.xlsx::Tab` in messages) | the five tabs below |
+| Datasheet | `datasheet_<EXP>.xlsx` (several are combined; a file named `..._v2` replaces the same name without it, but correcting the file in place is the normal way). Each tab is read as a sheet (`file.xlsx::Tab` in messages) | the five tabs below |
 | ↳ **Runs** (or `run_sheet_<EXP>.csv`) | | One row per plate, or per start date with `plate` empty (a plate's own row wins): `temperature_c`, `life_stage`, `species`, `container` (plate/cup), `sop_version`, `operator`, lots (`resazurin_lot`, `dmso_lot`, `antibiotic_lot`), `stock_id`, `solution_batch_id`, `solution_prep_date`, `salinity_ppt`, `solution_temp_c`, `volume_ul`, `read_protocol`, ex/em and bandwidths, `gain`, `incubator_id`, `incubator_position`, `logger_id`, `randomized_families`/`_loading`/`_positions` (Y/N), `fill_start`/`fill_end`, `sop_deviations`, `run_qc_flag`/`run_notes`, `signed_off_by`. Merged onto the wells by `merge_run_sheet()`; values win over the same columns on the Wells tab |
 | ↳ **Wells** (or `plate_metadata_<EXP>.csv`) | | One row per used well: `date`, `plate`, `well`, `well_type` (sample/blank), `family_id`, `treatment` and any extra columns (group factors), optional `tank` (→ `unit_id`), `tag_id` (→ `animal_id`), `sample_id`, `cup_id`, `blank_group`, `exclude`/`exclude_reason`, `notes`. Older uploads also carry the run details here |
 | ↳ **Sizes** (or `sizes_<EXP>.csv`) | | One row per oyster: `date`, `plate`, `well`, `shell_area_mm2` (SOP 11), `image_file`, optional `feret_mm`, `qc_flag`, `notes`; older uploads `shell_length_mm` |
@@ -86,7 +86,7 @@ Column names are matched loosely (`build.Rmd`: `META_ALIASES`, `RUN_FIELDS`, `SI
 3. **Reads the exports** with the parser below, keeps only wells in the sheet, and flags overflow reads, `exclude` wells and oysters marked `damaged` on the Survival tab 4. Read times come from the export headers (converted with the node's time zone), or the date + nominal hours when an export has no clock time.
 4. **Builds measurements** from the Sizes tab (`shell_area_mm2`, `image_file`, `feret_mm` and any lengths): one per oyster well, linked to that well's reads. Oysters need no ID: an untagged oyster's `measurement_id` is its plate and well, `{plate_id}-{well}` (e.g. `UW-RZ-20271021-01-P3-B4`), so any number of oysters works; a tagged oyster's is `{animal_id}-{YYYYMMDD}-{nn}`. `unit_id` is an optional free-text label (nothing is registered). In the processed tables an oyster's `animal_key` is its `animal_id`, or `unit|P{n}-well` when it has a unit, or `P{n}-well` (with the `run_id`, unique).
 
-All dates of an experiment are combined and written to `processed/resazurin_runs_*`, `resazurin_reads_*` and `measurements_*` (dated by the last run). A corrected sheet is uploaded as `..._v2.csv`; the highest version of each sheet is used. The same checks the validator reports on a pull request are in `check_experiment()`. For uploads with a datasheet or run sheet it also checks the SOP: run details the SOP asks for (warning), Y/N and number formats, fewer than 3 blanks on a plate (SOP 9.1, warning), randomization marked N (warning), a temperature at every read of every plate (warning), Survival rows that match an oyster, and a node file row in force that still has empty `operator`, `plate_reader_serial`, `gear_type`, `site` or `oyster_source` or is marked unfinished in its notes (warning, pointing to [upload guide §2](upload_guide.md#2-check-your-nodes-setup-file)).
+All dates of an experiment are combined and written to `processed/resazurin_runs_*`, `resazurin_reads_*` and `measurements_*` (dated by the last run). A sheet is corrected by editing it in place (git keeps the old version). Older uploads used `..._v2` copies; where both exist, the highest version of a sheet is used. The same checks the validator reports on a pull request are in `check_experiment()`. For uploads with a datasheet or run sheet it also checks the SOP: run details the SOP asks for (warning), Y/N and number formats, fewer than 3 blanks on a plate (SOP 9.1, warning), randomization marked N (warning), a temperature at every read of every plate (warning), Survival rows that match an oyster, and a node file row in force that still has empty `operator`, `plate_reader_serial`, `gear_type`, `site` or `oyster_source` or is marked unfinished in its notes (warning, pointing to [upload guide §2](upload_guide.md#2-check-your-nodes-setup-file)).
 
 **Built tables in raw/.** Older experiments whose `resazurin_runs`/`resazurin_reads` tables were made by hand stay readable: `process.Rmd` uses tables in `raw/` for experiments without plate metadata sheets.
 
@@ -317,9 +317,9 @@ Go to **Settings → Rules → Rulesets → New ruleset → New branch ruleset**
 
 Edit `.github/CODEOWNERS`: replace the placeholder usernames and remove the leading `# `. Code owners are automatically requested as reviewers.
 
-### 3.4 Label for exceptional raw-file changes
+### 3.4 Corrections to raw files
 
-Go to **Issues → Labels → New label** and create `raw-change-approved`. When a PR has this label, the validator reports changes to merged raw files as warnings instead of errors. Use it only for deliberate restructures (like the 2026-12 restructure PR) and never for ordinary corrections, which should be `_v{n+1}` files.
+Since 2026-12-05, files in `raw/` may be corrected or renamed in place through a pull request; git's history is the record of what was submitted and when (a file's **History** on GitHub, or `git log -p -- <file>`). No label is needed. The validator only warns when a pull request **deletes** a raw file, so the reviewer can confirm it was meant. The `raw-change-approved` label used before is no longer read, and can be deleted under **Issues → Labels**.
 
 ### 3.5 Actions permissions
 
@@ -353,7 +353,7 @@ The rules the validator checks, the full folder map and the tables, moved here f
 | | Rule | Example |
 |---|---|---|
 | Experiment ID | `C{cycle}-{NODE}-{shortname}`, shortname in lowercase letters and numbers | `C1-UW-heatpriming` |
-| Folders | `data/<NODE>/<EXPERIMENT_ID>/` with `README.md`, `raw/` (what you upload; no subfolders; never edited after merging), `processed/` (made by code) and, optionally, `size_photos/` (a few reference photos, not checked). One experiment = one folder, however many days it runs | `data/UW/C1-UW-heatpriming/raw/` |
+| Folders | `data/<NODE>/<EXPERIMENT_ID>/` with `README.md`, `raw/` (what you upload; no subfolders; corrected in place when needed, git keeps every version), `processed/` (made by code) and, optionally, `size_photos/` (a few reference photos, not checked). One experiment = one folder, however many days it runs | `data/UW/C1-UW-heatpriming/raw/` |
 | Resazurin files | Plate-reader files `<YYYYMMDD>_<Site>_<Stage>_<Temp>_P<##>_T<hours>.<xlsx/csv/txt>` (SOP 9.7; date = day the plate was started; `<YYYYMMDD>_plate<n>_T<hours>` also works) and `datasheet_<EXPERIMENT_ID>.xlsx` (tabs Runs, Wells, Sizes, Temperatures, Survival). Older uploads: separate `plate_metadata_`, `sizes_`, `temperature_`, `run_sheet_`, `survival_<EXPERIMENT_ID>.csv` | `20261111_VIMS_juv_36C_P03_T1.5.xlsx` |
 | Other tables | `{table}_{EXPERIMENT_ID}_{YYYYMMDD}_v{n}.csv` (date = day collected), in dictionary column order | `samples_C1-UW-heatpriming_20271021_v1.csv` |
 | File types | CSV (UTF-8) for tables; plate-reader files, the datasheet and the resazurin sheets may be `.xlsx`. Max 10 MB | |
@@ -366,7 +366,7 @@ The rules the validator checks, the full folder map and the tables, moved here f
 | QC flags | `1` pass · `2` not checked · `3` suspect · `4` fail · `9` missing. 3 and 4 need a reason; required values may be `NA` only when flagged 4 or 9. Flag, never delete | |
 | SOP deviations | Required for every run; `none` if none | |
 | Bad plate-reader file | Keep it; add `EXCLUDED` to its name | `…_T0_EXCLUDED-read-twice.txt` |
-| Corrections | Never edit a merged file; add a complete `_v2` beside it (highest version is used) | `…_v2.csv` |
+| Corrections | Fix the merged file and upload it with the same name, on a new branch; git keeps every earlier version (a file's **History** on GitHub). Note the change in the pull request and the experiment README's change log. A deleted raw file is a warning | |
 | Access | Only *Shared* fields here: *Restricted* fields (storage locations, exact coordinates) stay `NA`; *Confidential* tables never appear | |
 | Not on GitHub | Photos and ImageJ outlines, PDFs, notebook scans, randomization files, working spreadsheets, proprietary instrument files (Gen5 `.xpt`): on Drive, linked from the experiment README. Exception: a few size photos may go in `data/<NODE>/<EXPERIMENT_ID>/size_photos/` (SOP 11.1); `list_data_files()` skips that folder, so it is never checked, inventoried or analyzed | |
 
