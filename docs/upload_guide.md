@@ -223,7 +223,7 @@ Then open the pull request: follow the link `git push` prints, or run `gh pr cre
 
 ### 5e. Fixing files on your branch
 
-Until the pull request is merged you can replace **your own new files**: fix the file and keep the **same name**.
+To fix a file, correct it and upload it again with the **same name**; it replaces the old one. This works before or after merging (after merging, do it on a new branch; see [section 7](#7-adding-more-later-and-fixing-mistakes)).
 
 - 🌐 Website: switch the branch menu to your `upload/…` branch, go to the folder, **Add file → Upload files**, **Commit directly to the `upload/…` branch**. To remove a file: open it → **⋯ → Delete file** → commit to your branch.
 - 🖥 Desktop: **Fetch origin → Pull origin**, replace the file in the repo folder, commit, **Push origin**.
@@ -271,18 +271,18 @@ Errors: must be fixed
 | `Experiment folder needs a README.md` | Add `README.md` next to `raw/` |
 | `raw/ has no subfolders` / `Only … belong in raw/` | Move the file directly into `raw/`; photos and PDFs go on Drive, or a few size photos in `size_photos/` next to `raw/` |
 | `Date must be YYYYMMDD` (in `experiments.csv` or a node file) | Write the date as 8 digits, e.g. `20261111`. If Excel turned it into `11/11/26`, retype it as `20261111` |
-| `Committed raw file was modified` / `deleted or renamed` | You changed a file that's already on `main`. A correction: undo it and add a `_v2` ([section 7](#7-adding-more-later-and-fixing-mistakes)). A deliberate change (e.g. renaming a misnamed export): ask a maintainer to add the `raw-change-approved` label to the pull request; the check reruns and the error becomes a warning |
+| WARNING `Raw file deleted` | Your branch deletes a file that's on `main`. Fine if you meant it (git keeps the old copy); otherwise put it back |
 | `Missing column` / `Unexpected column` in another table | Paste the template's header row back in ([Appendix A](#appendix-a-other-data-tables)) |
 
 If the comment says **the pipeline tests failed**, the problem is in the code, not your data: post the link in Slack for the data manager.
 
 ## 7. Adding more later, and fixing mistakes
 
-Merged files in `raw/` are **never edited**, so there's always a record of what was submitted.
+Files that are already merged can simply be corrected. **Git keeps every earlier version**, so nothing is lost: on GitHub, open a file and click **History** to see each change, who made it and when, and any earlier version.
 
-- **Another day of the same experiment:** upload the new plate-reader files to the same `raw/` folder, with a **new datasheet for just the new plates**, named with the new date on the end: `datasheet_C1-VIMS-heatpriming_20261118.xlsx`. All of an experiment's datasheets are combined.
-- **A mistake in a merged datasheet:** upload a **complete** corrected copy with `_v2` on the end (`datasheet_C1-VIMS-heatpriming_v2.xlsx`) on a new branch (e.g. `fix/C1-VIMS-heatpriming-sizes`). The highest version is used; v1 stays as the record. Say in the pull request what changed, and add a line to the experiment README's change log.
-- **A bad plate-reader file that's already merged:** tell the data manager; they mark it `EXCLUDED`.
+- **Another day of the same experiment:** upload the new plate-reader files to the same `raw/` folder, with either an updated datasheet (add the new plates to it) or a second datasheet for just the new plates, named with the new date on the end: `datasheet_C1-VIMS-heatpriming_20261118.xlsx`. All of an experiment's datasheets are combined.
+- **A mistake in a merged file:** on a new branch (e.g. `fix/C1-VIMS-heatpriming-sizes`), correct the file and upload it with the **same name** so it replaces the old one ([section 5e](#5e-fixing-files-on-your-branch)), then open a pull request. Say in the pull request what changed and why, and add a line to the experiment README's change log.
+- **A bad plate-reader file** (wrong gain, read twice): rename it with `EXCLUDED` in the name, e.g. `…_P03_T1_EXCLUDED-read-twice.xlsx`, so it's kept but skipped. Or delete it if it's of no use; git keeps the old copy.
 
 ## 8. Names and IDs
 
@@ -316,7 +316,7 @@ Every code in use and the next free one for each node: [ID log](../metadata/ID_L
 | Problems | The robot's comment in the pull request's **Conversation** tab |
 | No SOP deviations | `none` |
 | QC flags | `1` pass · `2` not checked · `3` suspect · `4` fail · `9` missing (3 and 4 need a reason) |
-| Correction after merge | A complete `_v2` file next to v1; never edit v1 |
+| Correction after merge | Fix the file and upload it with the same name, on a new branch; git keeps the old version |
 | Help | Project Slack channel, with your pull request link |
 
 ---
