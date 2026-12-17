@@ -1,0 +1,13 @@
+date,plate,well,well_type,family_id,treatment,tank,tag_id,sample_id,cup_id,blank_group,exclude,exclude_reason,notes
+20261210,P01,A1,sample,F12,none,,,,,,,,
+20261210,P01,A2,sample,F12,none,,,,,,,,
+20261210,P01,A3,sample,F12,none,,,,,,,,
+20261210,P01,A4,sample,F12,none,,,,,,,,
+20261210,P01,B1,sample,F12,none,,,,,,,,
+20261210,P01,B2,sample,F12,none,,,,,,,,
+20261210,P01,B3,sample,F12,none,,,,,,,,
+20261210,P01,B4,sample,F12,none,,,,,,,,
+20261210,P01,C1,sample,F12,none,,,,,,,,
+20261210,P01,C2,sample,F12,none,,,,,,,,
+20261210,P01,C3,sample,F12,none,,,,,,,,
+20261210,P01,C4,blank,,,,,,,,,,
