@@ -300,22 +300,25 @@ These settings live on github.com, not in files, so they have to be set by a rep
 Go to **Settings → Rules → Rulesets → New ruleset → New branch ruleset**.
 
 - **Name:** `protect-main`. **Enforcement:** Active.
+- **Bypass list:** **Add bypass → Repository admin** (bypass mode *Always*). Keep the data manager as the only admin (**Settings → Collaborators and teams**: everyone else *Write*), so only they can merge.
 - **Target branches:** Add target → *Include default branch*.
 - Tick these rules:
+  - **Restrict updates**: only the bypass list (the data manager) can push to or merge into `main`.
   - **Restrict deletions**
   - **Block force pushes**
-  - **Require a pull request before merging**, with *Required approvals* = 1 and *Dismiss stale approvals when new commits are pushed*. Also tick *Require review from Code Owners* once CODEOWNERS is filled in (3.3).
+  - **Require a pull request before merging**, with *Required approvals* = **0** and *Require review from Code Owners* **unticked**. Every change still goes through a pull request (so the check runs and there is a record), but no separate reviewer is needed: the data manager merging it is the approval. (GitHub never lets you approve your own pull request, so 1 required approval would mean asking someone else every time.)
   - **Require status checks to pass**: click *Add checks* and choose **validate** (the check appears after the workflow has run once, so open any PR first).
-- **Bypass list:** add yourself (Repository admin) **only** if you want to be able to merge in an emergency.
 - Click **Create**.
+
+When merging, the data manager reads the robot's comment and the data report first. If the check is red but the merge has to happen anyway, the admin bypass shows a *Merge without waiting for requirements* box; use it only deliberately.
 
 ### 3.2 Settings → General
 
 - **Pull Requests:** tick *Automatically delete head branches*. Optionally untick *Allow merge commits* and keep *Allow squash merging*, so each upload is one commit on `main`.
 
-### 3.3 CODEOWNERS
+### 3.3 CODEOWNERS (optional)
 
-Edit `.github/CODEOWNERS`: replace the placeholder usernames and remove the leading `# `. Code owners are automatically requested as reviewers.
+`.github/CODEOWNERS` is all commented out, so nobody is asked to review automatically. To have someone notified of pull requests touching part of the repo, replace a placeholder username and remove the leading `# ` on that line. They are then *requested* as reviewers; because *Require review from Code Owners* is off, their approval is not required to merge.
 
 ### 3.4 Corrections to raw files
 
