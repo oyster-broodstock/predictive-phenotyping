@@ -8,3 +8,6 @@ data/UW/C1-UW-rzfamilytest/raw/temperature_C1-UW-rzfamilytest_20250903.csv,from 
 data/UW/C1-UW-rzqctest/raw/temperature_C1-UW-rzqctest.csv,from their target temperature,"MOCK data: deliberate excursion to test the temperature check (explained in run_notes)",AH,20261204
 data/VIMS/C1-VIMS-tumbledemo/raw,No size sheet,"VIMS demo (20261112): no sizes were measured; results use corrected fold change",AH,20261204
 data/VIMS/C1-VIMS-tumbledemo/raw/,have no T0 file,"VIMS demo: plate 9's T0 export was a copy of plate 8's and is excluded",AH,20261204
+data/UW/C1-UW-rztemptesterl/,No temperature log,"Test run (20261210) to try the protocol; temperatures were not logged per read",AH,20261223
+data/UW/C1-UW-rztemptesterl/,No survival checks,"Test run (20261210) to try the protocol; survival was not scored",AH,20261223
+data/UW/C1-UW-rztemptesterl/,fewer than 3 blank wells,"Test run (20261210): one blank well on the 12-well plate",AH,20261223
