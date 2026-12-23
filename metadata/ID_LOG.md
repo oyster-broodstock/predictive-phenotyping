@@ -68,7 +68,7 @@ Each node's plate reader, usual operator (initials), gear, site and oyster sourc
 
 ## Families
 
-62 in use, from the `family_id` column of the plate metadata sheets.
+63 in use, from the `family_id` column of the plate metadata sheets.
 
 | family_id | oysters | experiments |
 |---|---|---|
@@ -134,6 +134,7 @@ Each node's plate reader, usual operator (initials), gear, site and oyster sourc
 | C1-VIMS-F003 | 4 | C1-VIMS-rzpilot |
 | C1-VIMS-F004 | 4 | C1-VIMS-rzpilot |
 | C1-VIMS-F005 | 3 | C1-VIMS-rzpilot |
+| F12 | 11 | C1-UW-rztemptesterl |
 
 ## Resazurin runs
 
@@ -155,6 +156,7 @@ Built by the code from each experiment's plate metadata sheet (one per start dat
 | UW-RZ-20261202-02 | C1-UW-bobbyqc | 2026-12-02 | 36 |  | Agilent BioTek Synergy HTX | R-26-014A | 9 |
 | UW-RZ-20261203-01 | C1-UW-rzqctest | 2026-12-03 | 20 |  | Agilent BioTek Synergy HTX | R-26-014B | 9 |
 | UW-RZ-20261203-02 | C1-UW-rzqctest | 2026-12-03 | 36 |  | Agilent BioTek Synergy HTX | R-26-014B | 9 |
+| UW-RZ-20261210-01 | C1-UW-rztemptesterl | 2026-12-10 | 36 | ERL | Agilent BioTek Synergy HTX | SHBS3736 | 2 |
 | TAMU-RZ-20271019-01 | C1-TAMU-rzpilot | 2027-10-19 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
 | VIMS-RZ-20271020-01 | C1-VIMS-rzpilot | 2027-10-20 | 20 |  | Thermo Scientific (model to confirm; writes SkanIt exports) | R-27-001A | 3 |
 | UW-RZ-20271021-01 | C1-UW-rzpilot | 2027-10-21 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
@@ -176,6 +178,7 @@ Resazurin lots used so far, from the `reagent_lot` column of the plate metadata 
 | R-26-014B | 2026-12-03 | 2026-12-03 | 2 | C1-UW-rzqctest |
 | R-27-001A | 2025-09-03 | 2027-10-23 | 7 | C1-ARS-rzpilot, C1-NOAA-rzpilot, C1-TAMU-rzpilot, C1-UW-rzfamilytest, C1-UW-rzpilot, C1-VIMS-rzpilot |
 | R-28-002A | 2028-02-15 | 2028-02-15 | 5 | C1-HUB-ring1 |
+| SHBS3736 | 2026-12-10 | 2026-12-10 | 1 | C1-UW-rztemptesterl |
 
 ## Tissue samples
 
