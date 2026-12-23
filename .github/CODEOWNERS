@@ -1,6 +1,7 @@
 # Who is automatically asked to review each part of the repo.
 # Replace the usernames below with real GitHub usernames (keep the @), then delete the leading "# ".
-# With branch protection's "Require review from Code Owners", these people must approve.
+# Optional: people listed here are notified (requested as reviewers) but their approval is NOT required to merge,
+# because the main ruleset has "Require review from Code Owners" off and 0 required approvals (docs/technical.md 3.1).
 #
 # *              @DATA-MANAGER-USERNAME
 # /metadata/     @DATA-MANAGER-USERNAME
