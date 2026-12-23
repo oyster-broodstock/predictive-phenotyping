@@ -1,3 +1,0 @@
-table,record,qc_flag,notes,file
-resazurin_runs,UW-RZ-20261202-01,9,"plates: 1 = P1; built from 5 export(s) started 20261202 (grid); no clock time in the exports, so read_datetime = date + nominal hours; not in the plate metadata sheet or node file: gain",data/UW/C1-UW-bobbyqc/processed/resazurin_runs_C1-UW-bobbyqc_20261202_v1.csv
-resazurin_runs,UW-RZ-20261202-02,9,"plates: 2 = P1; built from 5 export(s) started 20261202 (grid); no clock time in the exports, so read_datetime = date + nominal hours; not in the plate metadata sheet or node file: gain",data/UW/C1-UW-bobbyqc/processed/resazurin_runs_C1-UW-bobbyqc_20261202_v1.csv

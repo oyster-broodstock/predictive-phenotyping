@@ -63,7 +63,7 @@ Each node's plate reader, usual operator (initials), gear, site and oyster sourc
 | HUB | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  | MOCK: placeholder setup for ring trials |
 | NOAA | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  | MOCK: placeholder setup; NOAA to fill in |
 | TAMU | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  | MOCK: placeholder setup; TAMU to fill in |
-| UW | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  |  |
+| UW | 2025-01-01 | 1 | Agilent BioTek Synergy HTX | Agilent Synergy | Default | Farm specific | Puget Sound | General excess |  |
 | VIMS | 2025-01-01 |  | Thermo Scientific (model to confirm; writes SkanIt exports) |  |  |  |  |  | From the old instrument registry (VIMS-PR02); confirm model and serial, fill in gear, site and oyster source |
 
 ## Families
@@ -151,13 +151,13 @@ Built by the code from each experiment's plate metadata sheet (one per start dat
 | UW-RZ-20250904-01 | C1-UW-rzfamilytest | 2025-09-04 | 36 | UW-OP04 | UW-PR01 | R-27-001A | 2 |
 | VIMS-RZ-20261112-01 | C1-VIMS-tumbledemo | 2026-11-12 | 36 | VIMS-OP01 | VIMS-PR02 |  | 9 |
 | VIMS-RZ-20261112-02 | C1-VIMS-tumbledemo | 2026-11-12 | 24 | VIMS-OP01 | VIMS-PR02 |  | 9 |
-| UW-RZ-20261202-01 | C1-UW-bobbyqc | 2026-12-02 | 20 |  | Agilent BioTek Synergy HTX | R-26-014A | 9 |
-| UW-RZ-20261202-02 | C1-UW-bobbyqc | 2026-12-02 | 36 |  | Agilent BioTek Synergy HTX | R-26-014A | 9 |
-| UW-RZ-20261203-01 | C1-UW-rzqctest | 2026-12-03 | 20 |  | Agilent BioTek Synergy HTX | R-26-014B | 9 |
-| UW-RZ-20261203-02 | C1-UW-rzqctest | 2026-12-03 | 36 |  | Agilent BioTek Synergy HTX | R-26-014B | 9 |
+| UW-RZ-20261202-01 | C1-UW-bobbyqc | 2026-12-02 | 20 | 1 | Agilent BioTek Synergy HTX | R-26-014A | 2 |
+| UW-RZ-20261202-02 | C1-UW-bobbyqc | 2026-12-02 | 36 | 1 | Agilent BioTek Synergy HTX | R-26-014A | 2 |
+| UW-RZ-20261203-01 | C1-UW-rzqctest | 2026-12-03 | 20 | 1 | Agilent BioTek Synergy HTX | R-26-014B | 2 |
+| UW-RZ-20261203-02 | C1-UW-rzqctest | 2026-12-03 | 36 | 1 | Agilent BioTek Synergy HTX | R-26-014B | 3 |
 | TAMU-RZ-20271019-01 | C1-TAMU-rzpilot | 2027-10-19 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
 | VIMS-RZ-20271020-01 | C1-VIMS-rzpilot | 2027-10-20 | 20 |  | Thermo Scientific (model to confirm; writes SkanIt exports) | R-27-001A | 3 |
-| UW-RZ-20271021-01 | C1-UW-rzpilot | 2027-10-21 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
+| UW-RZ-20271021-01 | C1-UW-rzpilot | 2027-10-21 | 20 | 1 | Agilent BioTek Synergy HTX | R-27-001A | 2 |
 | ARS-RZ-20271022-01 | C1-ARS-rzpilot | 2027-10-22 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
 | NOAA-RZ-20271023-01 | C1-NOAA-rzpilot | 2027-10-23 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
 | ARS-RZ-20280215-01 | C1-HUB-ring1 | 2028-02-15 | 20 | ARS-OP04 | ARS-PR01 | R-28-002A | 1 |
