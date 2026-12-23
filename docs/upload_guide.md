@@ -332,7 +332,7 @@ Tissue samples, physiology and sizes measured without a resazurin run are upload
 
 ## Appendix B. The older upload format
 
-Uploads before December 2026 used separate CSV sheets instead of the datasheet. They are still read, and you may still use them: `run_sheet_<EXP>.csv` (Runs), `plate_metadata_<EXP>.csv` (Wells; run details may also be columns here), `sizes_<EXP>.csv` (Sizes; `shell_length_mm` is accepted when no area was measured), `temperature_<EXP>.csv` (Temperatures) and `survival_<EXP>.csv` (Survival), with the same columns as the datasheet's tabs ([CSV templates](templates/)). Plate-reader files named `<YYYYMMDD>_plate<n>_T<hours>.txt` work too.
+Uploads before December 2026 used separate CSV sheets instead of the datasheet. They are still read, and you may still use them: `run_sheet_<EXP>.csv` or `runs_<EXP>.csv` (Runs), `plate_metadata_<EXP>.csv` or `wells_<EXP>.csv` (Wells; run details may also be columns here), `sizes_<EXP>.csv` (Sizes; `shell_length_mm` is accepted when no area was measured), `temperature_<EXP>.csv` (Temperatures) and `survival_<EXP>.csv` (Survival), with the same columns as the datasheet's tabs ([CSV templates](templates/)). Plate-reader files named `<YYYYMMDD>_plate<n>_T<hours>.txt` work too.
 
 ## Appendix C. GitHub words
 

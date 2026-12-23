@@ -60,10 +60,10 @@ source_rmd(file.path(root, "pipeline", "resazurin", "layout.Rmd"))
 Column names are matched loosely: case, spaces and dots don't matter, and common alternatives are accepted (`type` for `well_type`, `temperature` for `temperature_c`, `length.mm` for `shell_length_mm`). Wells may be written `A1` or `A01`. Plate names are matched by their number, so `plate1`, `Plate 1` and `plate-1` are the same plate, and in an export name the `plate…` part is found wherever it is (`20250610_21C_plate1_T0.txt` is plate 1).
 
 ```{r sheets}
-METADATA_RE <- "(?i)^plate_?(metadata|map).*\\.(csv|xlsx|xls)$"
+METADATA_RE <- "(?i)^(plate_?(metadata|map).*|wells([_. -].*)?)\\.(csv|xlsx|xls)$"   # wells_<EXP>.csv = the Wells tab saved as CSV
 SIZES_RE    <- "(?i)^sizes?([_. -].*)?\\.(csv|xlsx|xls)$"
 TEMPS_RE    <- "(?i)^temperatures?([_. -].*)?\\.(csv|xlsx|xls)$"
-RUNSHEET_RE <- "(?i)^run_?sheets?([_. -].*)?\\.(csv|xlsx|xls)$"
+RUNSHEET_RE <- "(?i)^(run_?sheets?|runs)([_. -].*)?\\.(csv|xlsx|xls)$"   # runs_<EXP>.csv = the Runs tab saved as CSV
 SURVIVAL_RE <- "(?i)^survival([_. -].*)?\\.(csv|xlsx|xls)$"
 DATASHEET_RE <- "(?i)^datasheet([_. -].*)?\\.xlsx$"
 # Every upload sheet (not a plate-reader export)
@@ -418,7 +418,7 @@ check_experiment <- function(dir, exp_id, root = repo_root()) {
   for (f in c(fl$meta, fl$sizes)) {
     if (!is.na(sheet_tab(f))) next
     want <- if (f %in% fl$meta) "plate_metadata" else "sizes"
-    if (!startsWith(basename(f), paste0(want, "_", exp_id)))
+    if (!startsWith(basename(f), paste0(want, "_", exp_id)) && !(f %in% fl$meta && startsWith(basename(f), paste0("wells_", exp_id))))
       add("WARNING", f, paste0("Name it ", want, "_", exp_id, ".csv so it is easy to find"))
   }
 
@@ -553,7 +553,9 @@ check_experiment <- function(dir, exp_id, root = repo_root()) {
       if (any(no_img)) add("WARNING", s$.file[which(no_img)[1]], paste0(sum(no_img), " size(s) have no image_file: the SOP (11.1) asks for the image of every measured oyster"))
       if (any(is.na(s$date))) sflag("ERROR", is.na(s$date), "date is missing: use the plate's start date (YYYYMMDD), as in the metadata sheet")
       key_s <- paste(s$date, s$plate, s$well); key_m <- paste(m$date, m$plate, m$well)[samp]
-      nomatch <- !key_s %in% key_m & !is.na(s$date)
+      # a row with no size at all (e.g. a blank well left in the template) is ignored
+      has_size <- rowSums(!is.na(s[, intersect(c("shell_area_mm2", "feret_mm", "shell_length_mm", "shell_width_mm", "shell_depth_mm", "total_weight_g"), names(s)), drop = FALSE])) > 0
+      nomatch <- !key_s %in% key_m & !is.na(s$date) & has_size
       if (any(nomatch)) sflag("ERROR", nomatch, "No sample well with this date, plate and well on the Wells tab")
       if (any(duplicated(key_s))) sflag("ERROR", duplicated(key_s), "The same date, plate and well appear twice")
       fl3 <- s$qc_flag %in% c("3", "4") & is.na(s$notes)
@@ -575,7 +577,7 @@ check_experiment <- function(dir, exp_id, root = repo_root()) {
     if (!is.null(tl)) {
       tflag <- function(level, rows, msg) for (f in unique(tl$.file[rows])) add(level, f, msg, tl$.row[rows & tl$.file == f])
       for (f in fl$temps) {
-        if (is.na(sheet_tab(f)) && !startsWith(basename(f), paste0("temperature_", exp_id))) add("WARNING", f, paste0("Name it temperature_", exp_id, ".csv so it is easy to find"))
+        if (is.na(sheet_tab(f)) && !grepl(paste0("^temperatures?_", exp_id), basename(f))) add("WARNING", f, paste0("Name it temperature_", exp_id, ".csv so it is easy to find"))
         for (k in c("date", "plate", "timepoint_h", "temperature_c"))
           if (all(is.na(tl[[if (k == "timepoint_h") "timepoint_raw" else k]][tl$.file == f])))
             add("ERROR", f, paste0("Missing column '", k, "' or no values in it (see docs/templates/temperature_TEMPLATE.csv)"))

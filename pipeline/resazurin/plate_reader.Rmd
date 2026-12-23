@@ -434,7 +434,7 @@ list_export_files <- function(dir, pattern = EXPORT_EXT_RE, recursive = FALSE) {
   f <- f[!dir.exists(f)]
   b <- basename(f)
   f[grepl(pattern, b, perl = TRUE) & !grepl(STANDARD_TABLE_RE, b) &
-    !grepl("(?i)layout|imagej|plate_?map|plate_?metadata|^datasheet|^run_?sheets?([_. -]|\\.)|^survival([_. -]|\\.)|^sizes?([_. -]|\\.)|^temperatures?([_. -]|\\.)|design", b, perl = TRUE) & !startsWith(b, "~$")]
+    !grepl("(?i)layout|imagej|plate_?map|plate_?metadata|^datasheet|^run_?sheets?([_. -]|\\.)|^runs([_. -]|\\.)|^wells([_. -]|\\.)|^survival([_. -]|\\.)|^sizes?([_. -]|\\.)|^temperatures?([_. -]|\\.)|design", b, perl = TRUE) & !startsWith(b, "~$")]
 }
 ```
 
