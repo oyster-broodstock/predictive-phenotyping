@@ -23,7 +23,7 @@ Appendices: [A. Other data tables](#appendix-a-other-data-tables) · [B. The old
 ## 1. One-time setup
 
 1. **Make a GitHub account** at [github.com/signup](https://github.com/signup), with your university email.
-2. **Send your username to the lead data manager**, who adds you to the repo. Accept the email invitation.
+2. **Send your username to the lead data manager**, who adds you to the repo. Accept the email invitation. Upload to a branch of this repo, not to a fork (your own copy under your username): the report robot can't add the data report to a pull request from a fork.
 3. **Bookmark the repo:** `https://github.com/oyster-broodstock/predictive-phenotyping`.
 4. **Choose how you'll upload** ([section 5](#5-upload-pick-your-way)) and do that way's one-time setup.
 

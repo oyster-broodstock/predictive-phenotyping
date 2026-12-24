@@ -177,6 +177,8 @@ The analysis folder is replaced on every run; data reports are kept, one per dat
 
 **Automatically on pull requests.** The `Experiment reports` workflow (`.github/workflows/reports.yml`) runs this notebook for each experiment whose raw data a pull request changes, and commits the processed tables, analysis outputs and data report to the pull request. See [repo setup](#3-repo-setup-admins-one-time) for the one-time token it needs.
 
+**Pull requests from a fork** (an uploader's own copy of the repo, e.g. `someone/predictive-phenotyping`) can't receive commits from the workflow, so it skips them. Add uploaders as collaborators so they upload to a branch of this repo instead. To make reports for data that arrived without them, run the workflow by hand: **Actions → Experiment reports → Run workflow** on `main`, with the experiment ID(s) or empty for all. Because `main` is protected, the run pushes its results to a new branch `reports/<date>-run<n>` and opens a pull request for the data manager to merge (opening it automatically needs the `REPORTS_TOKEN` secret, 3.6; without it the run leaves the branch and a warning, and you open the pull request yourself).
+
 ### 1.4 Analyze: families and phenotype prediction
 
 ```bash
