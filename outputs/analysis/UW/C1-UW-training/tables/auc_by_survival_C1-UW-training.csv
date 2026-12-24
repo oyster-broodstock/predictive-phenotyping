@@ -1,0 +1,2 @@
+metric,status,n,mean_auc,sd
+metabolism,survived,11,0.00892875157081818,0.00252843697256227

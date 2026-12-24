@@ -1,0 +1,2 @@
+metric,group,n,peak_value,time_to_peak,vmax,time_to_vmax,final_value,auc_early,auc_late,metabolic_scope,stability_cv
+metabolism,all animals,11,0.0192800404681818,1,0.0221251151227273,0.75,0.0192800404681818,0.00205437072672727,0.00687438084354545,0.0192800404681818,1.06352473518182

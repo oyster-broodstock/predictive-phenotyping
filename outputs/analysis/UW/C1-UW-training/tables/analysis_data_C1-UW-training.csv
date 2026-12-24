@@ -1,0 +1,12 @@
+run_id,plate_id,well,animal_key,unit_id,animal_id,family_id,group,auc_total,trajectory_class,qc_flag
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,A1,P1-A1,NA,NA,F12,all animals,0.01352736173,monotonic_increase,1
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,A2,P1-A2,NA,NA,F12,all animals,0.005858225857,monotonic_increase,1
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,A3,P1-A3,NA,NA,F12,all animals,0.006754441679,monotonic_increase,1
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,A4,P1-A4,NA,NA,F12,all animals,0.008308147527,monotonic_increase,1
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,B1,P1-B1,NA,NA,F12,all animals,0.009579578701,monotonic_increase,1
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,B2,P1-B2,NA,NA,F12,all animals,0.01078739374,monotonic_increase,1
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,B3,P1-B3,NA,NA,F12,all animals,0.007132827847,monotonic_increase,1
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,B4,P1-B4,NA,NA,F12,all animals,0.006173351761,monotonic_increase,1
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,C1,P1-C1,NA,NA,F12,all animals,0.01253138353,monotonic_increase,1
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,C2,P1-C2,NA,NA,F12,all animals,0.00929361834,monotonic_increase,1
+UW-RZ-20261223-01,UW-RZ-20261223-01-P1,C3,P1-C3,NA,NA,F12,all animals,0.008269936567,monotonic_increase,1
