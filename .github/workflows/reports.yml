@@ -15,12 +15,13 @@ on:
   workflow_dispatch:
     inputs:
       experiment:
-        description: "Experiment ID(s), comma-separated. Empty = every experiment. Run this on a branch, not main."
+        description: "Experiment ID(s), comma-separated. Empty = every experiment. Run on main, the results arrive as a pull request."
         required: false
         default: ""
 
 permissions:
   contents: write
+  pull-requests: write   # when run on main, the results are opened as a pull request (main itself is protected)
 
 concurrency:
   group: reports-${{ github.head_ref || github.ref_name }}
@@ -32,7 +33,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.head_ref || github.ref_name }}
           fetch-depth: 0
@@ -91,17 +92,29 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         env:
           EXPERIMENTS: ${{ steps.exps.outputs.list }}
+          GH_TOKEN: ${{ secrets.REPORTS_TOKEN || github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A data/*/*/processed outputs/analysis outputs/data_reports metadata/ID_LOG.md
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "Experiment reports and ID log: ${EXPERIMENTS:-no raw data changed}"
-          git push
+          # main is protected (only the data manager can update it), so a run on main pushes its results to a new
+          # branch and opens a pull request for the data manager to merge; a run on any other branch pushes to it
+          if [ "$GITHUB_REF_NAME" = "${{ github.event.repository.default_branch }}" ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            b="reports/$(date -u +%Y%m%d)-run${GITHUB_RUN_NUMBER}"
+            git push origin "HEAD:refs/heads/$b"
+            gh pr create --base "$GITHUB_REF_NAME" --head "$b" \
+              --title "Experiment reports and ID log: ${EXPERIMENTS:-all experiments} ($(date -u +%Y%m%d))" \
+              --body "Made by the *Experiment reports* workflow run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} on main. Only processed tables, analysis outputs, data reports and the ID log changed. Merge when the check is green." \
+              || echo "::warning::Results pushed to branch $b, but the pull request could not be opened automatically. Open it from that branch on GitHub (to let this workflow open it, add the REPORTS_TOKEN secret: docs/technical.md 3.6)"
+          else
+            git push
+          fi
 
       - name: Upload the HTML report
         if: always() && steps.guard.outputs.skip != 'true' && steps.exps.outputs.skip != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: experiment-report
           path: outputs/html/
