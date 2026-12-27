@@ -1,0 +1,4 @@
+date,plate,plate_raw,run_id,plate_id,timepoint_h,well,temperature_c,target_c,time_out,read_time,time_in,instrument_id,operator_id,notes
+20261223,1,P01,UW-RZ-20261223-01,UW-RZ-20261223-01-P1,0,NA,17.4,36,NA,NA,NA,NA,NA,NA
+20261223,1,P01,UW-RZ-20261223-01,UW-RZ-20261223-01-P1,0.5,NA,30,36,NA,NA,NA,NA,NA,NA
+20261223,1,P01,UW-RZ-20261223-01,UW-RZ-20261223-01-P1,1,NA,32.7,36,NA,NA,NA,NA,NA,NA

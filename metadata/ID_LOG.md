@@ -36,7 +36,7 @@ The next number for each node, after the highest already used. Family numbers 90
 
 ## Experiments
 
-12 registered, in [`experiments.csv`](experiments.csv).
+13 registered, in [`experiments.csv`](experiments.csv).
 
 | experiment_id | node | title | status | start_date | end_date | contact |
 |---|---|---|---|---|---|---|
@@ -50,6 +50,7 @@ The next number for each node, after the highest already used. Family numbers 90
 | C1-UW-rzqctest | UW | MOCK: test of the upload instructions and QC (resazurin at 20 and 36 C) | complete | 2026-12-03 | 2026-12-03 | SR |
 | C1-UW-rztemptest | UW | TEST: resazurin at six temperatures (21-45 C) on seed oysters | complete | 2025-06-01 | 2025-08-20 | UW-OP01 |
 | C1-UW-rztemptesterl | UW | protocol test | complete | 2026-12-10 | 2026-12-10 | ERL |
+| C1-UW-training | UW | Training reassuring assays | complete | 2026-12-23 | 2026-12-23 | SJW |
 | C1-VIMS-rzpilot | VIMS | Cycle 1 resazurin pilot (MOCK) | complete | 2027-10-20 | 2027-10-20 | VIMS-OP04 |
 | C1-VIMS-tumbledemo | VIMS | USDA team demo: tumbled vs not tumbled oysters at 36 and ~24 C (12-well plates) | complete | 2026-11-12 | 2026-11-12 | VIMS-OP01 |
 
@@ -63,7 +64,7 @@ Each node's plate reader, usual operator (initials), gear, site and oyster sourc
 | HUB | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  | MOCK: placeholder setup for ring trials |
 | NOAA | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  | MOCK: placeholder setup; NOAA to fill in |
 | TAMU | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  | MOCK: placeholder setup; TAMU to fill in |
-| UW | 2025-01-01 |  | Agilent BioTek Synergy HTX |  |  |  |  |  |  |
+| UW | 2025-01-01 | 1 | Agilent BioTek Synergy HTX | Agilent Synergy | Default | Farm specific | Puget Sound | General excess |  |
 | VIMS | 2025-01-01 |  | Thermo Scientific (model to confirm; writes SkanIt exports) |  |  |  |  |  | From the old instrument registry (VIMS-PR02); confirm model and serial, fill in gear, site and oyster source |
 
 ## Families
@@ -134,7 +135,7 @@ Each node's plate reader, usual operator (initials), gear, site and oyster sourc
 | C1-VIMS-F003 | 4 | C1-VIMS-rzpilot |
 | C1-VIMS-F004 | 4 | C1-VIMS-rzpilot |
 | C1-VIMS-F005 | 3 | C1-VIMS-rzpilot |
-| F12 | 11 | C1-UW-rztemptesterl |
+| F12 | 22 | C1-UW-rztemptesterl, C1-UW-training |
 
 ## Resazurin runs
 
@@ -157,6 +158,7 @@ Built by the code from each experiment's plate metadata sheet (one per start dat
 | UW-RZ-20261203-01 | C1-UW-rzqctest | 2026-12-03 | 20 |  | Agilent BioTek Synergy HTX | R-26-014B | 9 |
 | UW-RZ-20261203-02 | C1-UW-rzqctest | 2026-12-03 | 36 |  | Agilent BioTek Synergy HTX | R-26-014B | 9 |
 | UW-RZ-20261210-01 | C1-UW-rztemptesterl | 2026-12-10 | 36 | ERL | Agilent BioTek Synergy HTX | SHBS3736 | 2 |
+| UW-RZ-20261223-01 | C1-UW-training | 2026-12-23 | 36 | 1 | Agilent BioTek Synergy HTX | SHBS3736 | 9 |
 | TAMU-RZ-20271019-01 | C1-TAMU-rzpilot | 2027-10-19 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
 | VIMS-RZ-20271020-01 | C1-VIMS-rzpilot | 2027-10-20 | 20 |  | Thermo Scientific (model to confirm; writes SkanIt exports) | R-27-001A | 3 |
 | UW-RZ-20271021-01 | C1-UW-rzpilot | 2027-10-21 | 20 |  | Agilent BioTek Synergy HTX | R-27-001A | 2 |
@@ -178,7 +180,7 @@ Resazurin lots used so far, from the `reagent_lot` column of the plate metadata 
 | R-26-014B | 2026-12-03 | 2026-12-03 | 2 | C1-UW-rzqctest |
 | R-27-001A | 2025-09-03 | 2027-10-23 | 7 | C1-ARS-rzpilot, C1-NOAA-rzpilot, C1-TAMU-rzpilot, C1-UW-rzfamilytest, C1-UW-rzpilot, C1-VIMS-rzpilot |
 | R-28-002A | 2028-02-15 | 2028-02-15 | 5 | C1-HUB-ring1 |
-| SHBS3736 | 2026-12-10 | 2026-12-10 | 1 | C1-UW-rztemptesterl |
+| SHBS3736 | 2026-12-10 | 2026-12-23 | 2 | C1-UW-rztemptesterl, C1-UW-training |
 
 ## Tissue samples
 
